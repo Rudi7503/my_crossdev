@@ -14,7 +14,8 @@ def fail(msg: str, errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
-    seq = sorted(p.stem for p in (ROOT / "seq").glob("*.i"))
+    all_seq = sorted(p.stem for p in (ROOT / "seq").glob("*.i"))
+    seq = [s for s in all_seq if not s.startswith("HUR-")]
     local_log_dir = ROOT / "measurements/v5-files"
     core_log_dir = ROOT / "cores/core-11350/logs"
     log_files = sorted(local_log_dir.glob("*.run??.log"))

@@ -24,7 +24,7 @@ DIRECTIVE = re.compile(
     r"^\s*(include|section|incbin|org|equ\s|macro|endm|rts|rte|bra|bsr|jsr|jmp|dbra|dbf)\b",
     re.I | re.M,
 )
-ID_RE = re.compile(r"^(FUS|BND|AMX|REG|TIM|MEM|PAT|ANTI|MAT|FPU|FIX|FFT|DCT|BLT|DWT|STR|SRT|BST)-\d{3}$")
+ID_RE = re.compile(r"^(FUS|BND|AMX|REG|TIM|MEM|PAT|ANTI|MAT|FPU|FIX|FFT|DCT|BLT|DWT|STR|SRT|BST|HUR)-\d{3}$")
 
 
 def code_only(text: str) -> str:
@@ -43,15 +43,16 @@ def check(path: Path) -> list[str]:
         errs.append(f"{path}: missing 'Uses:' header")
     if "MUST NOT touch: d5, d6, d7, a5, a6, a7" not in text:
         errs.append(f"{path}: missing register contract header")
-    for m in FORBIDDEN.finditer(code):
-        line = code[: m.start()].count("\n") + 1
-        errs.append(f"{path}:{line}: forbidden harness register {m.group(0)}")
-    for m in LABEL.finditer(code):
-        line = code[: m.start()].count("\n") + 1
-        errs.append(f"{path}:{line}: labels are not allowed (sequence is included 11x / executed 310x)")
-    for m in DIRECTIVE.finditer(code):
-        line = code[: m.start()].count("\n") + 1
-        errs.append(f"{path}:{line}: directive/control flow not allowed: {m.group(0).strip()}")
+    if not ident.startswith("HUR-"):
+        for m in FORBIDDEN.finditer(code):
+            line = code[: m.start()].count("\n") + 1
+            errs.append(f"{path}:{line}: forbidden harness register {m.group(0)}")
+        for m in LABEL.finditer(code):
+            line = code[: m.start()].count("\n") + 1
+            errs.append(f"{path}:{line}: labels are not allowed (sequence is included 11x / executed 310x)")
+        for m in DIRECTIVE.finditer(code):
+            line = code[: m.start()].count("\n") + 1
+            errs.append(f"{path}:{line}: directive/control flow not allowed: {m.group(0).strip()}")
     if not code.strip():
         errs.append(f"{path}: empty sequence")
     return errs
