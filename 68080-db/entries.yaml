@@ -1138,3 +1138,51 @@ entries:
   seq: seq/HUR-111.i
   logs: 1
   status: gemessen
+- id: HUR-112
+  title: TileCache Slot-Check Original (64 Slots: sequentielles cmp.w + swap + cmp.w)
+  doc: 27-hurrican-blitting.md
+  seq: seq/HUR-112.i
+  logs: 0
+  status: gebaut-v6
+- id: HUR-113
+  title: TileCache Slot-Check Optimiert (64 Slots: direkter 32-Bit cmp.l, Standalone V4 1.11x Speedup)
+  doc: 27-hurrican-blitting.md
+  seq: seq/HUR-113.i
+  logs: 0
+  status: gebaut-v6
+- id: HUR-114
+  title: 13x16 Masked Sprite Blit Skalar (Pixel-fuer-Pixel Colorkey $F81F Loop)
+  doc: 27-hurrican-blitting.md
+  seq: seq/HUR-114.i
+  logs: 0
+  status: gebaut-v6
+- id: HUR-115
+  title: 13x16 Masked Sprite Blit AMMX storeilm (16 Zeilen SIMD, Standalone V4 3.72x Speedup)
+  doc: 27-hurrican-blitting.md
+  seq: seq/HUR-115.i
+  logs: 0
+  status: gebaut-v6
+- id: HUR-116
+  title: Opaque Copy 16-Byte (2-Quad) Loop (1600 Byte / 800 Pixel)
+  doc: 27-hurrican-blitting.md
+  seq: seq/HUR-116.i
+  logs: 0
+  status: gebaut-v6
+- id: HUR-117
+  title: Opaque Copy 64-Byte (8-Quad DDR3-Burst) Loop (1600 Byte / 800 Pixel)
+  doc: 27-hurrican-blitting.md
+  seq: seq/HUR-117.i
+  logs: 0
+  status: gebaut-v6
+- id: HUR-118
+  title: Fragmentiertes Black-Run Clearing (640 Pixel in 16-Byte Segment-Loops)
+  doc: 27-hurrican-blitting.md
+  seq: seq/HUR-118.i
+  logs: 0
+  status: gebaut-v6
+- id: HUR-119
+  title: Contiguous Black-Run Clearing (640 Pixel via 20x 64-Byte DDR3-Burst, Standalone V4 4.46x Speedup)
+  doc: 27-hurrican-blitting.md
+  seq: seq/HUR-119.i
+  logs: 0
+  status: gebaut-v6
