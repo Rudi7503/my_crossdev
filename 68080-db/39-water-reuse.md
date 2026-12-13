@@ -31,4 +31,4 @@ Warmup und drei Läufe pro Kern. Tabelle nach mittlerem PERF-CCC aus drei Läufe
 | REUSE | 2215272 | 1059500 | 17700 | 0 | 0 | 0 | 0 | 0 | 0.486 | 98.36 | 1.64 | 0.00 | 2215.272 |
 | PAIR | 2318104 | 1059500 | 17700 | 0 | 0 | 0 | 0 | 0 | 0.465 | 98.36 | 1.64 | 0.00 | 2318.104 |
 
-Im Harness gewinnt REUSE. Im Spiel sinkt der Anteil der zweiten Pipeline von rund 11 auf 6 Prozent. Cache- und Sprungzähler sowie IEP3 melden null. Ein bestimmter Grund für die Wartezeiten lässt sich daraus nicht ableiten. Die Messsequenzen liegen in seq/W4-*.i und die Rohprotokolle in log-v6/W4-*.run*.log.
+Im Harness gewinnt REUSE. Im Spiel sinkt der Anteil der zweiten Pipeline von rund 11 auf 6 Prozent. Cache- und Sprungzähler sowie IEP3 melden null. Ein bestimmter Grund für die Wartezeiten lässt sich daraus nicht ableiten. Die Messsequenzen liegen in seq-v6/W4-*.i und die Rohprotokolle in log-v6/W4-*.run*.log.

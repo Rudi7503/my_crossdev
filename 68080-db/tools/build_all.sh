@@ -5,6 +5,7 @@
 #   ./tools/build_all.sh            # build all entries (build/ + bin/)
 #   BUILD_DIR=build-v2 BIN_DIR=bin-v2 ./tools/build_all.sh
 #   VASM=/path/to/vasmm68k_mot ./tools/build_all.sh
+#   HARNESS=harness-v6.asm BUILD_DIR=build-v6 BIN_DIR=bin-v6 ./tools/build_all.sh
 #
 # Requirements:
 #   - vasmm68k_mot with 68080/AMMX support (tested: vasm 2.0d, 1.8c)
@@ -48,6 +49,11 @@ fi
 
 mkdir -p "$BUILD_DIR" "$BIN_DIR"
 python3 tools/check_sequences.py seq/
+sequences=(seq/*.i)
+if [[ ${HARNESS##*/} == harness-v6.asm ]]; then
+    python3 tools/check_v6.py
+    sequences+=(seq-v6/*.i)
+fi
 
 # Preflight: make sure this vasm accepts -m68080 and the CCC mnemonic.
 tmpdir=$(mktemp -d)
@@ -67,7 +73,7 @@ fi
 
 count=0
 : >"$BUILD_DIR/manifest.txt"
-for seq in seq/*.i; do
+for seq in "${sequences[@]}"; do
     [[ -e "$seq" ]] || continue
     id=$(basename "$seq" .i)
     out="$BUILD_DIR/${id}.asm"

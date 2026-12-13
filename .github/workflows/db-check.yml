@@ -27,6 +27,9 @@ jobs:
       - name: Sequence guard
         working-directory: 68080-db
         run: python3 tools/check_sequences.py seq/
+      - name: Core 12900 v6 sequences and measurements
+        working-directory: 68080-db
+        run: python3 tools/check_v6.py
       - name: Documentation and link consistency
         working-directory: 68080-db
         run: python3 tools/check_docs.py

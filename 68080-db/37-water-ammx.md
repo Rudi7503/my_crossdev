@@ -37,4 +37,4 @@ Core 12900, PCR 1088/1. Harness v6 mit Warmup und drei Durchläufen je Variante.
 
 G16 gewinnt im kleinen, wiederholten Test. Der zweite Decoder arbeitet mit, die dritte Pipeline und die vier Cache- und Sprungzähler melden durchgehend null. Daraus lassen sich weder Cache-Trefferraten noch die Ursache einzelner Wartezyklen ableiten. Im Spiel steigen die Quelldaten pro Pixel von vier auf acht Bytes. Die Messung im kleinen Puffer überschätzt den Gewinn in der Szene.
 
-Die sechs Sequenzen liegen in `seq/W2-*.i`, die 18 Messprotokolle in `log-v6/W2-*.run*.log`.
+Die sechs Sequenzen liegen in `seq-v6/W2-*.i`, die 18 Messprotokolle in `log-v6/W2-*.run*.log`.

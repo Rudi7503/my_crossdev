@@ -39,4 +39,4 @@ Alle sechs Schleifen bestanden jeweils 1024 Vergleiche mit der C-Referenz für d
 
 M16 und M32 sind praktisch gleichauf. R32 hatte in drei Läufen einen kleineren Median als R16, ohne mehr Bytes je Befehl zu übertragen. Die Registerfüllungen nutzen die zweite Pipeline anteilig stärker als die direkten Kopien. IEP3 und die Cache- und Sprungzähler lieferten null. Aussagen über die Ursache einzelner Wartezeiten sind damit nicht möglich.
 
-Die Sequenzen stehen unter seq/MF-*.i und die Messprotokolle unter log-v6/MF-*.run*.log.
+Die Sequenzen stehen unter seq-v6/MF-*.i und die Messprotokolle unter log-v6/MF-*.run*.log.

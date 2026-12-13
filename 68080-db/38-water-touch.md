@@ -15,11 +15,14 @@ Je Test ein Reboot, 240 Bilder zum Aufwärmen und vier Blöcke je 60 Bilder pro 
 
 ## Harness v6
 
-Warmup und drei Messungen je Schleife. Gezeigt ist der mittlere Lauf nach PERF-CCC für 100 mal zehn Sequenzen. W3b verwendet denselben G16-Kern wie W2. Die Änderung der Zeilenschritte ist nur in der Szene erfasst. Der erste fehlerhafte TOUCH-Test belegte D5, das Startzeitregister des Harness. Die korrigierte Sequenz verwendet D1 und D2. Nur die Wiederholung ist ausgewertet.
+Warmup und drei Messungen je Schleife. Gezeigt ist der mittlere Lauf nach PERF-CCC für 100 mal zehn Sequenzen. W3b verwendet denselben G16-Kern wie W2. Die Änderung der Zeilenschritte ist nur in der Szene erfasst. Die Tabelle enthält nur den gültigen G16-Lauf.
 
 | Kern | CCC | IEP1 | IEP2 | IEP3 | DCH | DCM | BPC | BPW | IPC | Anton % | Bruno % | Cesar % | Takte/128 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | G16 | 516747 | 197300 | 17700 | 0 | 0 | 0 | 0 | 0 | 0.416 | 91.77 | 8.23 | 0.00 | 516.747 |
-| T16 | 551902 | 231300 | 18700 | 0 | 0 | 0 | 0 | 0 | 0.453 | 92.52 | 7.48 | 0.00 | 551.902 |
 
-T16 erhöht die Befehlszahl und den IPC, benötigt aber mehr Takte als G16. Die zweite Pipeline ist aktiv. Die Nullwerte für IEP3, Cache und Sprungvorhersage erlauben keine Aussage über Cachetreffer oder die Ursache von Wartezeiten.
+### Korrektur des T16-Mikrotests
+
+Beim ersten Versuch wurde D5 als Zeitregister überschrieben. Nach der Umstellung auf D1 und D2 griffen zwei TOUCH-Befehle weiterhin auf A6 (ExecBase) zu. Die zweite Quelle des Harness liegt in A4. Deshalb ist der frühere Vergleich mit G16 ungültig. Der separate Spieltest verwendet A6 als zweite Texturquelle und bleibt davon unberührt.
+
+Die [ursprüngliche Sequenz](tests/archive/W3-T16/W3-T16.i) und ihre drei Logs liegen zur Nachvollziehbarkeit in `tests/archive/W3-T16/`. Die [korrigierte Sequenz](seq-v6/W3-T16.i) wartet auf eine neue Hardwaremessung. Die G16-Protokolle liegen in `log-v6/W3-G16.run*.log`.
