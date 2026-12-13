@@ -282,3 +282,5 @@ Die Lizenzierung gilt nur für `68080-db/`; `Projects/`, `Compilers/` und
 - [38. AMMX-Wasser mit TOUCH und Zeilenabstand](38-water-touch.md)
 
 - [39. AMMX-Wasser mit wiederverwendeten Texturdaten](39-water-reuse.md)
+
+- [40. MOVE16 und AMMX-Befehlsbreite auf Core 12900](40-ammx-128.md)
