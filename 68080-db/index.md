@@ -147,3 +147,5 @@ steht in [`HANDOFF.md`](HANDOFF.md).
 - [40. MOVE16 und AMMX-Befehlsbreite auf Core 12900](40-ammx-128.md)
 
 - [41. MOVE8, MOVE16 und MOVE32 auf Core 12900](41-move-family.md)
+
+- [42. AMMX64 und vorgemischte Wassertexturen auf Core 12900](42-water-premix.md)
