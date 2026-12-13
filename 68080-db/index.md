@@ -145,3 +145,5 @@ steht in [`HANDOFF.md`](HANDOFF.md).
 - [39. AMMX-Wasser mit wiederverwendeten Texturdaten](39-water-reuse.md)
 
 - [40. MOVE16 und AMMX-Befehlsbreite auf Core 12900](40-ammx-128.md)
+
+- [41. MOVE8, MOVE16 und MOVE32 auf Core 12900](41-move-family.md)
