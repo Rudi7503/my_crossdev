@@ -276,3 +276,5 @@ Die Lizenzierung gilt nur für `68080-db/`; `Projects/`, `Compilers/` und
 - [10-adpcm.md](10-adpcm.md) – verifizierte ADPCM-4-Bit-Case-Study (gut/schlecht, Messwerte)
 
 - [11-adpcm-candidates.md](11-adpcm-candidates.md) – ADPCM-Instruktionskandidaten, gemessen vs. geschätzt
+
+- [37. AMMX-Wasser mit RGB565 auf Core 12900](37-water-ammx.md)
