@@ -288,3 +288,5 @@ Die Lizenzierung gilt nur für `68080-db/`; `Projects/`, `Compilers/` und
 - [41. MOVE8, MOVE16 und MOVE32 auf Core 12900](41-move-family.md)
 
 - [42. AMMX64 und vorgemischte Wassertexturen auf Core 12900](42-water-premix.md)
+
+- [43. AMMX64 und geteilte Wasserstreifen auf Core 12900](43-water-strips.md)
