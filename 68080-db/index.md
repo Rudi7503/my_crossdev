@@ -139,3 +139,5 @@ steht in [`HANDOFF.md`](HANDOFF.md).
 - **SAGA GFXMODE VBL-Frequenzen & Ruckelfreies Triple-Buffering:** [`36`](36-vbl-frequencies-and-triple-buffering.md)
 
 - [37. AMMX-Wasser mit RGB565 auf Core 12900](37-water-ammx.md)
+
+- [38. AMMX-Wasser mit TOUCH und Zeilenabstand](38-water-touch.md)

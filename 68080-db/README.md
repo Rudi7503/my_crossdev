@@ -278,3 +278,5 @@ Die Lizenzierung gilt nur für `68080-db/`; `Projects/`, `Compilers/` und
 - [11-adpcm-candidates.md](11-adpcm-candidates.md) – ADPCM-Instruktionskandidaten, gemessen vs. geschätzt
 
 - [37. AMMX-Wasser mit RGB565 auf Core 12900](37-water-ammx.md)
+
+- [38. AMMX-Wasser mit TOUCH und Zeilenabstand](38-water-touch.md)
