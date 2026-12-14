@@ -68,3 +68,20 @@ Alle zehn kanonischen v5-Läufe je Sequenz:
 | `FIX-002` | [01](cores/core-11350/logs/FIX-002.run01.log) [02](cores/core-11350/logs/FIX-002.run02.log) [03](cores/core-11350/logs/FIX-002.run03.log) [04](cores/core-11350/logs/FIX-002.run04.log) [05](cores/core-11350/logs/FIX-002.run05.log) [06](cores/core-11350/logs/FIX-002.run06.log) [07](cores/core-11350/logs/FIX-002.run07.log) [08](cores/core-11350/logs/FIX-002.run08.log) [09](cores/core-11350/logs/FIX-002.run09.log) [10](cores/core-11350/logs/FIX-002.run10.log) |
 | `FIX-003` | [01](cores/core-11350/logs/FIX-003.run01.log) [02](cores/core-11350/logs/FIX-003.run02.log) [03](cores/core-11350/logs/FIX-003.run03.log) [04](cores/core-11350/logs/FIX-003.run04.log) [05](cores/core-11350/logs/FIX-003.run05.log) [06](cores/core-11350/logs/FIX-003.run06.log) [07](cores/core-11350/logs/FIX-003.run07.log) [08](cores/core-11350/logs/FIX-003.run08.log) [09](cores/core-11350/logs/FIX-003.run09.log) [10](cores/core-11350/logs/FIX-003.run10.log) |
 
+---
+
+## 4. A6000 (Core 12900): 32-Bit `MAAC.L` Matrixmultiplikation (`ACC0` & `ACC1`)
+
+Getestet auf echter **Apollo A6000 Hardware (Core 12900, `192.168.178.51`)** mit Harness v6 (`100/100` Läufe deterministisch) und verifiziert gegen eine 64-Bit-C-Referenz (`50` Zufallsmatrizen à 16×32-Bit, max. Abweichung `±1` LSB durch 48-Bit-Akkumulator-Trunkierung):
+
+| ID | Methode (4×4 Matrixmultiplikation) | Takte (10×) | **Takte / 4×4 MatMul** | `IEP1` (Anton) | `IEP2` (Bruno) | Speedup vs. `MULS.L` |
+|:---|:---|---:|---:|---:|---:|---:|
+| [`MAT-005`](seq-v6/MAT-005.i) | Klassisch 32×32→64 (`muls.l` + `add`/`addx`) | 3220 | **322 Takte** | 191.300 | 63.500 | 1.00× (Baseline) |
+| [`MAT-003`](seq/MAT-003.i) | FPU 32-Bit Float (`fmul` + `fadd`) | 1840 | **184 Takte** | 302.900 | 500 | 1.75× |
+| [`MAT-004`](seq-v6/MAT-004.i) | **Neue `MAAC.L` Dual-ACC (`ACC0`+`ACC1`)** | **1480** | **148 Takte** | **152.600** | **8.500** | **2.18× vs. `MULS.L` / 1.24× vs. FPU** |
+| [`FIX-003`](seq/FIX-003.i) | AMMX 16-Bit Fixed-Point (`pmulh` + `paddw`) | 570 | **57 Takte** | 54.500 | 500 | 5.65× (nur 16-Bit) |
+
+- **Architektur-Fazit:** Mit den neuen `MAAC.L`-Instruktionen (`$4C1B`/`$4C1C`, Dual-Akkumulator `ACC0`/`ACC1`) erreicht eine **32-Bit Fixed-Point 4×4 Matrixmultiplikation 148 Takte** — sie ist damit **2,18× schneller als klassisches `muls.l`** und **20 % schneller als die 32-Bit-FPU (`184 Takte`)**.
+- **Rohlogs (A6000, Core 12900):** [`MAT-004_a6000.log`](log-v6/MAT-004_a6000.log), [`MAT-005_a6000.log`](log-v6/MAT-005_a6000.log), [`MAT-003_a6000.log`](log-v6/MAT-003_a6000.log), [`FIX-003_a6000.log`](log-v6/FIX-003_a6000.log).
+
+
