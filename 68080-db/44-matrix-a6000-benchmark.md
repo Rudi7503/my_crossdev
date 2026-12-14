@@ -53,3 +53,26 @@
 - [`MAT-001_a6000.log`](log-v6/MAT-001_a6000.log) | [`MAT-002_a6000.log`](log-v6/MAT-002_a6000.log) | [`MAT-003_a6000.log`](log-v6/MAT-003_a6000.log)
 - [`MAT-004_a6000.log`](log-v6/MAT-004_a6000.log) | [`MAT-005_a6000.log`](log-v6/MAT-005_a6000.log) | [`MAT-006_a6000.log`](log-v6/MAT-006_a6000.log)
 - [`FIX-001_a6000.log`](log-v6/FIX-001_a6000.log) | [`FIX-002_a6000.log`](log-v6/FIX-002_a6000.log) | [`FIX-003_a6000.log`](log-v6/FIX-003_a6000.log)
+
+---
+
+## 5. Verschränkung auf dem A6000 (Core 12900): AMMX + `MAAC.L` / `MULS.L` / `FPU`
+
+Test mit je zwei parallelen 2×2-Matrizen (nacheinander vs. instruktionsweise verschränkt):
+
+| Kombination | Modus | Loop-Takte (`SUMMARY` Min / Avg) | `PERF` CCC | `IEP1` (Pipe 1) | `IEP2` (Pipe 2) | Gewinn durch Verschränkung |
+|:---|:---|---:|---:|---:|---:|:---|
+| **AMMX + `MAAC.L`** | Nacheinander | 57,5 / 58,8 | 56.264 | 46.500 | 2.500 | — |
+| **AMMX + `MAAC.L`** | **Verschränkt** | **49,5 / 50,7** | **48.510** | **38.500** | **8.500** | **-13,9 % Takte (+3,4× Pipe 2)** |
+| **AMMX + `MULS.L`** | Nacheinander | 168,4 / 181,8 | 156.409 | 39.400 | 7.500 | — |
+| **AMMX + `MULS.L`** | **Verschränkt** | **145,0 / 154,6** | **132.492** | **38.500** | **8.500** | **-13,9 % Takte** |
+| **2× AMMX (`E0..E7` + `E8..E15`)** | Nacheinander | **139,7 / 148,1** | 127.641 | 30.400 | 500 | — |
+| **2× AMMX (`E0..E7` + `E8..E15`)** | Verschränkt | 140,4 / 153,5 | 109.628 | 30.400 | 500 | 0 % (reine Pipe-1-Konkurrenz) |
+| **FPU + AMMX** | Nacheinander vs. Verschränkt | **140,4** vs. 155,3 | 127.771 vs. 146.294 | 62.900 / 62.600 | 500 / 500 | **-10,6 % langsamer** |
+| **FPU + `MULS.L`** | Nacheinander vs. Verschränkt | **201,7** vs. 336,1 | 177.671 vs. 160.004 | 71.900 / 66.700 | 7.500 / 12.500 | **-66 % langsamer** (Ressourcen-Stall) |
+
+### Fazit zur Verschränkung
+- **Gewinner: `AMMX` + `MAAC.L` verschränkt (`49,5 Takte` für beide Matrizen zusammen!)**  
+  Da AMMX (`E`-Register) und `MAAC.L` (`D`-Register + `ACC0/ACC1`) auf völlig getrennten Registersätzen arbeiten, paart Pipe 2 (Bruno) die Integer-Loads/`lea` von `MAAC.L` mit den AMMX-Befehlen auf Pipe 1 (`IEP2` steigt von `2.500` auf `8.500`), während beide Recheneinheiten latenzfrei überlappen.
+- **Verlierer: `FPU + AMMX` und `FPU + MULS.L`** — diese sollten auf dem 68080 immer sauber getrennt (nacheinander) ausgeführt werden.
+
