@@ -70,6 +70,8 @@ Test mit je zwei parallelen 2×2-Matrizen (nacheinander vs. instruktionsweise ve
 | **2× AMMX (`E0..E7` + `E8..E15`)** | Verschränkt | 140,4 / 153,5 | 109.628 | 30.400 | 500 | 0 % (reine Pipe-1-Konkurrenz) |
 | **FPU + AMMX** | Nacheinander vs. Verschränkt | **140,4** vs. 155,3 | 127.771 vs. 146.294 | 62.900 / 62.600 | 500 / 500 | **-10,6 % langsamer** |
 | **FPU + `MULS.L`** | Nacheinander vs. Verschränkt | **201,7** vs. 336,1 | 177.671 vs. 160.004 | 71.900 / 66.700 | 7.500 / 12.500 | **-66 % langsamer** (Ressourcen-Stall) |
+| **3-Wege: AMMX + `MAAC.L` + `MULS.L`** | Nacheinander | 158,9 / 170,5 | 111.427 | 69.500 | 7.500 | — |
+| **3-Wege: AMMX + `MAAC.L` + `MULS.L`** | **Verschränkt** | **150,3 / 159,1** | **99.047** | **57.500** | **12.500** | **-6,7 % Loop (-11,1 % PERF)** |
 
 ### Fazit zur Verschränkung
 - **Gewinner: `AMMX` + `MAAC.L` verschränkt (`49,5 Takte` für beide Matrizen zusammen!)**  
