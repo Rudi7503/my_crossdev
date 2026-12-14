@@ -100,3 +100,20 @@ Test mit je zwei parallelen 2×2-Matrizen (nacheinander vs. instruktionsweise ve
 | **`MAAC.L` 32-Bit** (2 Vektoren in `ACC0/1`) | 32-Bit Fixed | **163,0 Takte** | **40,75 Takte** | 160.500 / 3.600 | Jeder Matrix-Wert 1× je Vektorpaar geladen |
 | **FPU 32-Bit Float** ([`MAT-003`](seq/MAT-003.i)) | 32-Bit Float | **184,0 Takte** *(inkl. Load)* | **46,00 Takte** *(~42 ohne Load)* | 302.900 / 500 | Bei fester Matrix in `E0..E15` ~16 Takte weniger |
 
+---
+
+## 7. Skalarprodukt (4D Dot-Product) & Kreuzprodukt (3D Cross-Product) auf A6000 (Core 12900)
+
+| Operation | Methode | Format | **Takte (A6000)** | `IEP1` / `IEP2` | Speedup vs. FPU |
+|:---|:---|:---|---:|---:|---:|
+| **4D-Skalarprodukt** | FPU Float (`4×fmul` + `3×fadd`) | 32-Bit Float | **25,9 Takte** | 10.500 / 500 | 1,00× |
+| **4D-Skalarprodukt** | **`MAAC.L`** (`4×maac` → `ACC0`) | 32-Bit Fixed | **17,0 Takte** | 14.500 / 500 | **1,52× (-34 %)** |
+| **4D-Skalarprodukt** | **AMMX SIMD** (`pmulh` + `vperm`/`paddw`) | 16-Bit Fixed | **12,0 Takte** | 7.500 / 500 | **2,16×** |
+| **3D-Kreuzprodukt** | **`MAAC.L` + `MSAC.L`** (`ACC0` & `ACC1`) | 32-Bit Fixed | **30,0 Takte** | 28.600 / 1.500 | 0,80× |
+| **3D-Kreuzprodukt** | FPU Float (`6×fmul` + `3×fsub`) | 32-Bit Float | **23,9 Takte** | 31.900 / 500 | 1,00× |
+| **3D-Kreuzprodukt** | **AMMX SIMD** (`vperm` + `2×pmulh` + `psubw`) | 16-Bit Fixed | **11,0 Takte** | 8.500 / 500 | **2,17×** |
+
+- **Skalarprodukt-Sieger (32-Bit):** **`MAAC.L` (`17,0 Takte`)** ist **34 % schneller** als die FPU (`25,9`), weil die 4 Multiplikationen direkt in `ACC0` aufsummieren ohne FPU-Add-Latenzkette.
+- **Kreuzprodukt-Sieger (32-Bit):** **FPU (`23,9 Takte`)** schlägt `MAAC/MSAC` (`30,0`), da die FPU alle 6 Produkte + 3 Subtraktionen ohne `ACC`-Auslese-Zwischenschritt überlappt.
+- **Gesamtsieger (16-Bit):** **AMMX SIMD** (`12,0 Takte` Dot / **`11,0 Takte` Cross**), da alle 3 Kreuzprodukt-Komponenten gleichzeitig in 4 Lanes berechnet werden.
+
