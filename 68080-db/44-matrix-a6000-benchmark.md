@@ -1,0 +1,54 @@
+# 44 – Matrixmultiplikation Komplettvergleich auf Apollo A6000 (Core 12900)
+
+**Hardware-Target:** Apollo A6000 (`192.168.178.51`, Core 12900, PCR `1088/1`)  
+**Messharness:** Harness v6 (`100` Messläufe à `10` entrollte Durchläufe, `Forbid()`-Isolation, `CCC`/`IEP1`/`IEP2` Performance-Counter)  
+**Vergleichs-Referenz:** Vampire V4 Standalone (Core 11350) aus [`12-matrix.md`](12-matrix.md)
+
+---
+
+## 1. 4×4 Matrixmultiplikation ($C = A \cdot B$) — Alle Verfahren im direkten Vergleich
+
+| Methode / ID | Format & Präzision | Takte (A6000 Core 12900) | Takte (V4 Core 11350) | `IEP1` / `IEP2` (1000 Läufe, A6000) | Speedup vs. C (599) | Speedup vs. `MULS.L` (`>>32`) |
+|:---|:---|---:|---:|---:|---:|---:|
+| **GCC `-O2` C-Ref** *(Float)* | 32-Bit IEEE Float | — | **599,0 Takte** | — | 1,00× | — |
+| **FPU Baseline** *(nicht entrollt)* | 32-Bit IEEE Float | — | **476,0 Takte** | — | 1,26× | — |
+| [`MAT-006`](seq-v6/MAT-006.i) (`muls.l` + `swap`) | **16.16 Fixed-Point** (`>>16`, bit-exakt 64-Bit) | **354,0 Takte** | — | 223.300 / 79.500 | 1,69× | 0,91× |
+| [`MAT-005`](seq-v6/MAT-005.i) (`muls.l` + `add`/`addx`) | **32-Bit Fixed-Point** (`>>32`, bit-exakt 64-Bit) | **322,0 Takte** | — | 191.300 / 63.500 | 1,86× | 1,00× |
+| [`MAT-003`](seq/MAT-003.i) (FPU entrollt) | **32-Bit IEEE Float** | **184,0 Takte** | **184,0 Takte** | 302.900 / 500 | 3,26× | 1,75× |
+| [`MAT-004`](seq-v6/MAT-004.i) (**Neue `MAAC.L` Dual-ACC**) | **32-Bit Fixed-Point** (`Q32`/`Q31` oder `Q16.16 × Q2.30`) | **148,0 Takte** | *(nur Core ≥12900)* | 152.600 / 8.500 | **4,05×** | **2,18×** *(1,24× vs. FPU)* |
+| [`FIX-003`](seq/FIX-003.i) (AMMX SIMD `pmulh`+`paddw`) | **16-Bit Fixed-Point** (4×16-Bit parallel) | **57,0 Takte** | **54,0 Takte** | 54.500 / 500 | **10,51×–11,09×** | **5,65×** |
+
+---
+
+## 2. Skalierung über Matrixgrößen (2×2, 3×3, 4×4 — live auf A6000 Core 12900)
+
+| Größe | FPU Float (`MAT-001..003`) | `IEP1` / `IEP2` (FPU) | AMMX 16-Bit (`FIX-001..003`) | `IEP1` / `IEP2` (AMMX) | Speedup AMMX vs. FPU |
+|:---:|---:|---:|---:|---:|---:|
+| **2×2** | **28,0 Takte** ([`MAT-001`](seq/MAT-001.i)) | 46.900 / 500 | **17,0 Takte** ([`FIX-001`](seq/FIX-001.i)) | 14.500 / 500 | **1,65×** |
+| **3×3** | **86,9 Takte** ([`MAT-002`](seq/MAT-002.i)) | 133.900 / 500 | **34,0 Takte** ([`FIX-002`](seq/FIX-002.i)) | 31.500 / 500 | **2,56×** |
+| **4×4** | **184,0 Takte** ([`MAT-003`](seq/MAT-003.i)) | 302.900 / 500 | **57,0 Takte** ([`FIX-003`](seq/FIX-003.i)) | 54.500 / 500 | **3,23×** |
+
+*(Alle A6000-Messungen liefen 100/100 Läufe stabil mit `MIN == MAX == AVG`.)*
+
+---
+
+## 3. Hardware-Erkenntnisse & Einsatzempfehlung
+
+1. **AMMX 16-Bit (`FIX-001`..`FIX-003` — `17` / `34` / `57` Takte):**
+   - Schnellste Methode überhaupt, wenn 16-Bit-Genauigkeit ausreicht (2D-Rotationen, Farben, kurze Vektoren, Audio-Bänder).
+2. **Neue `MAAC.L` (`MAT-004` — `148` Takte für 4×4):**
+   - Durch `ACC0` + `ACC1` entfallen alle `add`/`addx`-Ketten (**2,18× schneller als `muls.l` (`>>32`)** und **2,39× schneller als `muls.l` 16.16**).
+   - **20 % schneller als die 32-Bit-FPU (`184` Takte)**, solange die Daten im Q31/Q32-Format oder als `Q16.16 × Q2.30` vorliegen.
+   - Hardware-Modi auf Core 12900 verifiziert: `bits[3:2]=0/2` (`>>32`), `bits[3:2]=1` (`>>31` Scale-Up), `bits[3:2]=3` (`>>33` Scale-Down); 48-Bit-Akkumulator (max. `±1` LSB Differenz bei vollen 32-Bit-Zufallszahlen).
+3. **FPU 32-Bit Float (`MAT-003` — `184` Takte):**
+   - Beste Wahl für beliebige Dynamikbereiche, Matrix-Inversionen oder Cross-Core-Kompatibilität vor Core 12900.
+4. **Klassisch `MULS.L` 16.16 (`MAT-006` — `354` Takte):**
+   - Nötig, wenn **unskaliertes `16.16 × 16.16 → 16.16`** (Bits `[47:16]`) exakt ohne FPU berechnet werden muss.
+
+---
+
+## 4. A6000 Rohlogs (`log-v6/`)
+
+- [`MAT-001_a6000.log`](log-v6/MAT-001_a6000.log) | [`MAT-002_a6000.log`](log-v6/MAT-002_a6000.log) | [`MAT-003_a6000.log`](log-v6/MAT-003_a6000.log)
+- [`MAT-004_a6000.log`](log-v6/MAT-004_a6000.log) | [`MAT-005_a6000.log`](log-v6/MAT-005_a6000.log) | [`MAT-006_a6000.log`](log-v6/MAT-006_a6000.log)
+- [`FIX-001_a6000.log`](log-v6/FIX-001_a6000.log) | [`FIX-002_a6000.log`](log-v6/FIX-002_a6000.log) | [`FIX-003_a6000.log`](log-v6/FIX-003_a6000.log)
