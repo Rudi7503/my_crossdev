@@ -78,3 +78,25 @@ Test mit je zwei parallelen 2×2-Matrizen (nacheinander vs. instruktionsweise ve
   Da AMMX (`E`-Register) und `MAAC.L` (`D`-Register + `ACC0/ACC1`) auf völlig getrennten Registersätzen arbeiten, paart Pipe 2 (Bruno) die Integer-Loads/`lea` von `MAAC.L` mit den AMMX-Befehlen auf Pipe 1 (`IEP2` steigt von `2.500` auf `8.500`), während beide Recheneinheiten latenzfrei überlappen.
 - **Verlierer: `FPU + AMMX` und `FPU + MULS.L`** — diese sollten auf dem 68080 immer sauber getrennt (nacheinander) ausgeführt werden.
 
+---
+
+## 6. 3×3 & 4×4 `AMMX + MAAC.L` sowie konstante 4×4 Transformationsmatrix (A6000 Core 12900)
+
+### A. 3×3 und 4×4 `AMMX + MAAC.L` (nacheinander vs. verschränkt)
+
+| Test | Modus | Takte (`SUMMARY`) | `IEP1` / `IEP2` | Ersparnis |
+|:---|:---|---:|---:|:---|
+| **3×3 `MAAC.L` alleine** | Einzel-MatMul | **84,0 Takte** *(vs. 86,9 FPU)* | 84.600 / 6.500 | **-2,9 Takte vs. FPU** |
+| **3×3 `AMMX + MAAC.L`** | Nacheinander (`34,0 + 84,0`) | 118,0 Takte | 116.100 / 7.000 | — |
+| **3×3 `AMMX + MAAC.L`** | **Verschränkt** | **111,0 Takte** | **109.500 / 12.500** | **-7,0 Takte (-5,9 %)** |
+| **4×4 `AMMX + MAAC.L`** | Nacheinander (`57,0 + 148,0`) | 205,0 Takte | 207.100 / 9.000 | — |
+| **4×4 `AMMX + MAAC.L`** | **Verschränkt** | **192,0 Takte** | **196.500 / 12.500** | **-13,0 Takte (-6,3 %)** |
+
+### B. Typischer 3D-Fall: Konstante 4×4 Transformationsmatrix × 4 Vektoren
+
+| Methode | Format | Takte für 4 Vektoren | **Takte pro 4D-Vektor** | `IEP1` / `IEP2` | Hinweis |
+|:---|:---|---:|---:|---:|:---|
+| **AMMX 16-Bit** ($M$ fest in `E0..E3`) | 16-Bit Fixed | **57,0 Takte** (`PERF`) | **14,25 Takte** | 54.500 / 500 | `E0..E3` bleiben geladen, 0 Matrix-Reloads |
+| **`MAAC.L` 32-Bit** (2 Vektoren in `ACC0/1`) | 32-Bit Fixed | **163,0 Takte** | **40,75 Takte** | 160.500 / 3.600 | Jeder Matrix-Wert 1× je Vektorpaar geladen |
+| **FPU 32-Bit Float** ([`MAT-003`](seq/MAT-003.i)) | 32-Bit Float | **184,0 Takte** *(inkl. Load)* | **46,00 Takte** *(~42 ohne Load)* | 302.900 / 500 | Bei fester Matrix in `E0..E15` ~16 Takte weniger |
+
