@@ -151,3 +151,5 @@ steht in [`HANDOFF.md`](HANDOFF.md).
 - [42. AMMX64 und vorgemischte Wassertexturen auf Core 12900](42-water-premix.md)
 
 - [43. AMMX64 und geteilte Wasserstreifen auf Core 12900](43-water-strips.md)
+
+- [45. Weiche Taschenlampe mit PMULA auf Core 12900](45-soft-lamp-pmula.md)
