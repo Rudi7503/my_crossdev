@@ -1003,3 +1003,28 @@ Messungen auf echter Apollo 68080 Vampire V4 Hardware (Core 11350) mit Harness v
 
 #### 2. Zufalls-Wackeln `ShakeOn` (`hurrican.s` Zeile 11285):
 - **Korrektur:** In `vasm` Motorola-Syntax `divul.l <ea>, Dr:Dq` ist der erste Operand `Dr` der Rest und der zweite Operand `Dq` der 32-Bit-Dividend/Quotient. Die Anweisung wurde auf `divul.l #10, d1:d0` korrigiert, sodass der Rest (0..9) direkt in `d0` landet und mit `addq.l #5, d0` den Bereich 5..14 Pixel/Frame liefert.
+
+### Vollbild-Taschenlampe auf dem A6000
+
+Core 12900, Höhle am Wasserfall, RGB565 mit 640 × 480 Pixeln und
+Originalmaske als vorberechnete 32-Bit-PMULA-Faktoren. Alle Varianten
+bestanden den Pixelvergleich gegen die C-Referenz.
+
+| Zeichnen | Lampenpass | AMMX-Mischkern |
+|---|---:|---:|
+| Bisherige Spannen | 7,197 ms | 5,644 ms |
+| Vollbreite pro Zeile mit SUBQ/BNE | 6,671 ms | 6,330 ms |
+| Vollbreite pro Zeile mit DBRA.L | 6,657 ms | 6,329 ms |
+| Ein DBRA.L über 76.800 Vierergruppen | 6,175 ms | 6,166 ms |
+
+Der letzte Wert verwendet eine zusammenhängende Maske für die aktuelle
+Bildschirmposition. Der einmalige Aufbau kostete in diesem Test rund
+9,9 ms zusätzlich und wird bei einer Verschiebung der Maske erneut fällig.
+
+Harness v5 maß auf demselben Core für eine warme 640-Pixel-Zeile bei
+beiden Branch-Varianten 647 Nettozyklen. Im separaten Zählerdurchgang
+ergaben sich 648 Anton-Befehle je Aufruf und auf Bruno 323 mit SUBQ/BNE
+bzw. 162 mit DBRA.L. Der Rückgang auf Bruno ändert den Zeilendurchsatz kaum.
+
+[SUBQ/BNE](measurements/v5-files/LAMP160-BNE.run01.log) ·
+[DBRA.L](measurements/v5-files/LAMP160-DBRA.run01.log)

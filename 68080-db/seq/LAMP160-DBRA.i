@@ -1,0 +1,15 @@
+        ifnd LAMP4_MAC
+LAMP4_MAC equ 1
+LAMP4_RUN macro
+        lea scratch_a,a1
+        lea scratch_b,a0
+        move.l #159,d0
+.loop\@:
+        unpack1632 (a1),e8:e9
+        pmula (a0)+,e8,e8
+        pmula (a0)+,e9,e9
+        pack3216 e8,e9,(a1)+
+        dbra.l d0,.loop\@
+        endm
+        endif
+        LAMP4_RUN
