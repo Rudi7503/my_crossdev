@@ -1,3 +1,5 @@
+; HUR-120 - 640-pixel RGB565 lamp row, LAMP160-BNE
+; Uses: d0, a0, a1, e8, e9. MUST NOT touch: d5, d6, d7, a5, a6, a7
         ifnd LAMP4_MAC
 LAMP4_MAC equ 1
 LAMP4_RUN macro

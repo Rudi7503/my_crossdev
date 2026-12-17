@@ -1028,3 +1028,35 @@ bzw. 162 mit DBRA.L. Der Rückgang auf Bruno ändert den Zeilendurchsatz kaum.
 
 [SUBQ/BNE](measurements/v5-files/LAMP160-BNE.run01.log) ·
 [DBRA.L](measurements/v5-files/LAMP160-DBRA.run01.log)
+
+### Vollbild-Bandbreite und Befehlsreihenfolge
+
+A6000, Core 12900, Harness v5, zwei entgegengesetzte Testreihenfolgen mit
+je 100 Messungen nach Warmup. Synthetische Puffer mit Nullwerten.
+Wiederverwendete Zeilen behalten die Instruktionen bei und setzen den
+Zeilenvorschub auf null.
+
+| 640 × 480 Pixel | ms pro Durchlauf |
+|---|---:|
+| Beide Puffer vollständig durchlaufen | 6,260 |
+| Alphazeile wiederholen | 5,671 |
+| Alpha im Register, Bildpuffer vollständig durchlaufen | 5,498 |
+| Bildzeile wiederholen | 3,450 |
+| Beide Zeilen wiederholen | 3,204 |
+| Bildzeile wiederholen, Alpha im Register | 3,204 |
+| Zwei Vierergruppen nacheinander | 6,265 |
+| Zwei Vierergruppen verschränken | 5,850 |
+
+Für diese Messlängen läuft das AVG-Feld des Standard-Harness durch die
+16-Bit-Quotientenbegrenzung über. AVG wurde aus allen 100 Einzelwerten
+berechnet. Die Hardwarezähler sind unverändert. Cache- und
+Sprungvorhersagezähler standen bei null. Die Bildpuffermessung umfasst
+Lesen und Schreiben zusammen.
+
+[Messreihen und Hardwarezähler](measurements/v5-files/Hurrican-Lamp-Memory-Harness.csv)
+
+Im Spiel mit Originalmaske an derselben Wasserfallposition waren beide
+Acht-Pixel-Kerne pixelgenau zur C-Referenz. Der Mischkern sank von
+6,315 ms bei serieller Anordnung auf 5,997 ms bei verschränkter
+Anordnung, der gesamte Lampenpass von 6,642 auf 6,322 ms. Beide
+Varianten verwenden 480 Zeilenaufrufe und denselben Alpha-Datenstrom.
