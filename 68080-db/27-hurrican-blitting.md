@@ -1060,3 +1060,37 @@ Acht-Pixel-Kerne pixelgenau zur C-Referenz. Der Mischkern sank von
 6,315 ms bei serieller Anordnung auf 5,997 ms bei verschränkter
 Anordnung, der gesamte Lampenpass von 6,642 auf 6,322 ms. Beide
 Varianten verwenden 480 Zeilenaufrufe und denselben Alpha-Datenstrom.
+
+### CPU-Speicherzugriffe im A6000
+
+Core 12900, 99 MHz, Harness v5. 33 synthetische Varianten mit jeweils
+600 KiB Nutzdaten pro Messwert, 100 Warmup- und 100 Messdurchläufen
+je Variante und Testreihenfolge. Beide Reihenfolgen wurden ausgeführt.
+Kopierraten geben die kopierte Nutzmenge an. Lesen und Schreiben zusammen
+erzeugen doppelt so viele logische Bytes.
+
+| Zugriff | Nutzdatenrate |
+|---|---:|
+| AMMX LOAD mit Postinkrement | 696–697 MB/s |
+| AMMX STORE mit Postinkrement | 776–778 MB/s |
+| CLR.L, 8 Langwörter pro Schleifendurchlauf | 777 MB/s |
+| AMMX LOAD/STORE im Wechsel | 361 MB/s |
+| Vier AMMX LOAD, dann vier STORE | 364 MB/s |
+| MOVE.L Speicher zu Speicher | 326 MB/s |
+| MOVEM.L, 16 Byte pro Transfer | 223 MB/s |
+| MOVE16, 32 oder 64 Byte pro Schleifendurchlauf | rund 530 MB/s |
+
+Entrollen von 8 auf 32 oder 64 Byte brachte den einfachen AMMX-Strömen
+keinen relevanten Vorteil. Ein Offset von 8 oder 16 Byte änderte diese
+Raten kaum. Ein Zwei-Byte-Offset senkte die Laderate auf 689 MB/s. Die
+Wiederverwendung zweier 3840-Byte-Puffer hob die AMMX-Kopierrate
+auf 386 MB/s.
+
+Bei vier LOAD mit festen Displacements und einem identischen
+Adressupdate je Durchlauf betrug die Nutzdatenrate bei 8, 16, 32 und
+64 Byte Abstand 209, 120, 66 und 34 MB/s. Das ist ein Vergleich der
+kompletten Adressierungs- und Zugriffsschleifen. Die Cache- und
+Sprungvorhersagezähler lieferten null. Die Daten erlauben keine direkte
+Ableitung der Cacheline- oder Burst-Größe.
+
+[Vollständige Einzelreihen einschließlich Hardwarezählern](measurements/v5-files/A6000-Memory-Matrix.csv)
