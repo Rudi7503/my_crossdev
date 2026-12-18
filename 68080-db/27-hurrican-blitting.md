@@ -1118,3 +1118,39 @@ ein. Die Cache-Zähler liefern weiterhin keine direkte Aufschlüsselung.
 [Spielmessung](measurements/v5-files/Hurrican-Cave-Postincrement.csv) ·
 [Harness Displacements](measurements/v5-files/LINE0-PRE.post1.log) ·
 [Harness Postinkrement](measurements/v5-files/LINE0-POST.post1.log)
+
+### Postinkrement im Cave-Wasserfall
+
+A6000, Core 12900, 99 MHz, Spielerstart (1830, 1000), Kamera (1545, 760).
+Pro Fassung 240 Messframes. Die Taschenlampe verwendet in beiden Varianten
+den 16-Pixel-Kern mit Postinkrement. Der Wasserfall-Blitter verwendet
+wahlweise getrennte Lese- und Schreibzeiger. Zwei Rendervergleiche mit
+demselben Ausgangsbild und demselben Animationszustand ergaben jeweils
+null abweichende RGB565-Pixel.
+
+| Pass | Vorher | Postinkrement |
+|---|---:|---:|
+| DrawFalls gesamt, mit Messinstrumentierung | 3,435 ms | 2,826 ms |
+| Grundmischung, 1920 Zeilenaufrufe | 2,622 ms | 2,015 ms |
+| Wand-Redraw, 25 Aufrufe | 0,112 ms | 0,109 ms |
+| Übrige Wasserfallarbeit | 0,701 ms | 0,702 ms |
+| Glanz im Standardlauf | 0 Aufrufe | 0 Aufrufe |
+
+Harness v5 mit synthetischen 60-Pixel-Streifen reproduzierte den
+Zeitgewinn des Spielpfads kaum. Die isolierte Grundmischung lag in
+beiden Varianten bei rund 44.000 Nettozyklen pro 480 Streifen. Isolierter
+Glanz lag bei rund 44.000 Zyklen. Die 3,435 ms oben sind die gemessene
+Kontrolle desselben instrumentierten Builds.
+
+[Spielmessung einschließlich Pipeline-Zählern](measurements/v5-files/Hurrican-Cave-Waterfall-Postincrement.csv) ·
+[Harness Grundmischung](measurements/v5-files/WF-MIXP.run01.log) ·
+[Harness Glanz](measurements/v5-files/WF-GLOWP.run01.log)
+
+Bei erzwungenem separatem Glanz (FuseOn=0, nur Kontrollbuild) liefen
+25 Glanzaufrufe je Frame. Der Glanz sank von 2,128 auf 2,005 ms, der
+gesamte Wasserfallpass von 5,630 auf 4,864 ms. Jeweils null Unterschiede
+in beiden Paarvergleichen dieses Kontrollbuilds. Dieser Lauf aktiviert
+einen zusätzlichen Zeichendurchgang und ist kein direkter
+Vorher-Nachher-Vergleich mit dem Standardlauf.
+
+[Kontrolllauf mit separatem Glanz](measurements/v5-files/Hurrican-Cave-Waterfall-Separate-Gloss.csv)
