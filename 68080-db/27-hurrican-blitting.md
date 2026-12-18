@@ -1181,3 +1181,38 @@ abwechselnd hellen und schwarzen Blöcken rund 2 Prozent zurück.
 [Spielmessung einschließlich Pipeline-Zählern](measurements/v5-files/Hurrican-Cave-Beam-Additive-Sweep.csv) ·
 [Harness helle Blöcke](measurements/v5-files/AB-LP.run01.log) ·
 [Harness abwechselnde Blöcke](measurements/v5-files/AB-MP.run01.log)
+
+### Schwarzblockprüfung im additiven Dauerstrahl
+
+Am Cave-Wasserfall wurden drei CPU-Blittervarianten mit demselben
+Winkeldurchlauf verglichen. Getrennte Postinkrement-Zeiger bleiben
+erhalten. Die zweite Variante setzt den Lesezeiger nur pro Zeile,
+die dritte lässt außerdem die Prüfung auf vollständig schwarze
+16-Pixel-Blöcke weg. Null Pixelabweichungen in den Einzelvergleichen
+mit einem beziehungsweise acht sichtbaren Segmenten.
+
+| Acht sichtbare Segmente | Additive Strahlaufrufe | Ganzer Strahl-Zeichenpass |
+|---|---:|---:|
+| Lesezeiger pro Block, Prüfung aktiv | 1,160 ms | 1,525 ms |
+| Lesezeiger pro Zeile, Prüfung aktiv | 1,158 ms | 1,428 ms |
+| Lesezeiger pro Zeile, ohne Prüfung | 0,889 ms | 1,324 ms |
+
+Im Harness v5 sank der 144×144-Sprite mit hellen Blöcken von
+rund 43.000 auf rund 28.400 Nettozyklen. Beim Wechsel heller und
+schwarzer Blöcke sank er von rund 34.300 auf rund 28.500 Zyklen.
+Diese Messung enthält keine überwiegend schwarze Sprite-Szene.
+
+[Spielmessung](measurements/v5-files/Hurrican-Cave-Beam-Additive-RowCursor.csv) ·
+[Harness mit Schwarzblockprüfung](measurements/v5-files/AB-LP.row01.log) ·
+[Harness ohne Schwarzblockprüfung](measurements/v5-files/AR-LD.row01.log)
+
+Im Kontrolllauf wurde der neue Pfad in den Messblöcken auf Aufrufe
+innerhalb von BeamDraw begrenzt. Bei acht Segmenten sank die additive
+Strahlzeit von 1,155 auf 0,896 ms und der ganze Strahl-Zeichenpass von
+1,714 auf 1,470 ms. Vergleichsdaten beruhen auf 48 beziehungsweise 24
+Frames bei acht Segmenten und fünf additiven Strahlaufrufen pro Frame.
+Andere additive Effekte nutzen in diesem Vergleich weiterhin die
+Schwarzblockprüfung. Der Kontrolllauf prüft den Mischkern im Warmup
+mit demselben Eingangspuffer bei einem und acht sichtbaren Segmenten.
+
+[Kontrolllauf, neuer Pfad nur im Strahl](measurements/v5-files/Hurrican-Cave-Beam-Additive-Scoped.csv)
