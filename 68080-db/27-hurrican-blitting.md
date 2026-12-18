@@ -1094,3 +1094,27 @@ Sprungvorhersagezähler lieferten null. Die Daten erlauben keine direkte
 Ableitung der Cacheline- oder Burst-Größe.
 
 [Vollständige Einzelreihen einschließlich Hardwarezählern](measurements/v5-files/A6000-Memory-Matrix.csv)
+
+### UNPACK1632 mit Postinkrement
+
+A6000, Core 12900 bei 99 MHz. Gleicher 16-Pixel-Kern mit vier UNPACK,
+acht PMULA und vier PACK. Die Vergleichsfassung liest per festen
+Displacements vom Schreibzeiger. Die neue Fassung erhöht bei jedem
+UNPACK den separaten Lesezeiger. Beide Zeiger starten an derselben Stelle
+und bearbeiten den RGB565-Puffer in-place.
+
+| Vergleich, 640 × 480 Pixel | Displacements | Postinkrement |
+|---|---:|---:|
+| Harness v5, zwei Reihenfolgen, Nettomittel | 6,082 ms | 3,446 ms |
+| Hurrican-Mischkern, Bildpuffer auf 32 Byte ausgerichtet | 5,904 ms | 3,459 ms |
+| Hurrican-Lampenpass, Bildpuffer auf 32 Byte ausgerichtet | 6,226 ms | 3,851 ms |
+
+Die Ausgabe ist pixelgenau zur C-Referenz. Im Spiel verwendet die
+Postinkrement-Fassung einen gesicherten zusätzlichen Adressregistersatz.
+Der Speicherumfang und die AMMX-Operationszahl pro Block sind gleich.
+Das Ergebnis grenzt den zuvor gemessenen Verlust auf das Zugriffsmuster
+ein. Die Cache-Zähler liefern weiterhin keine direkte Aufschlüsselung.
+
+[Spielmessung](measurements/v5-files/Hurrican-Cave-Postincrement.csv) ·
+[Harness Displacements](measurements/v5-files/LINE0-PRE.post1.log) ·
+[Harness Postinkrement](measurements/v5-files/LINE0-POST.post1.log)
