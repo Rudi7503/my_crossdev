@@ -1306,3 +1306,37 @@ einschließlich der vier Größen, für die keine Liste gespeichert wird.
 
 [Spielmessung einschließlich Pipeline-Zählern](measurements/v5-files/Hurrican-Level9-Schockwelle-Prewarm-AB.csv) ·
 [C-Referenz für parts.spr](tools/verify-shock-span.c)
+
+### Level 9: Vorberechneter 3×-Beitrag der Schockwelle
+
+Isolierter A/B-Test auf dem A6000 bei 640 × 480 mit den originalen
+Ring-Sprites aus `parts.spr`. Die 512er-Größe wurde bei den
+8.8-Faktoren 216 und 192 gemessen, die 768er-Größe bei 192 und 128.
+Die Projektion liegt bei (250, 170) vor einem reproduzierbaren
+RGB565-Hintergrund. Die Streifen sind dieselben rechteckigen
+SpanMake-Bereiche, auf das sichtbare Rechteck geschnitten und an
+Vierergruppen ausgerichtet. Die einmalige Vorbereitung ist in den
+Zeiten nicht enthalten.
+
+| Mittlere Zeit pro Blit, 99 MHz | 512er-Ring | 768er-Ring |
+| --- | ---: | ---: |
+| PMULA-3× während des Blits, Streifen | 6,76–6,77 ms | 10,43 ms |
+| ARGB32 vorbereitet, Streifen | 4,77–4,78 ms | 7,26 ms |
+| ARGB32 vorbereitet, Vollbild | 7,44–7,47 ms | 7,45 ms |
+| RGB565 vorbereitet, Streifen | 4,38 ms | 6,59 ms |
+| RGB565 vorbereitet, Vollbild | 6,75–6,76 ms | 6,75 ms |
+
+ARGB32 stimmt in allen vier Fällen pixelgenau mit dem dynamischen
+PMULA-Pfad überein. RGB565 quantisiert vor dem Addieren und weicht in
+26.398–45.544 von 307.200 Pixeln um höchstens eine RGB565-Kanalstufe ab.
+Die C-Referenz bildet beide Quantisierungen separat nach. Alle 20
+Vergleiche ergeben null Abweichungen zur jeweiligen Referenz.
+
+Je Variante 100 Warmläufe, 100 Zeitmessungen und ein getrennter
+100-Läufe-Durchgang für die acht Hardware-Zähler nach Harness-v5-Methodik.
+Die Anwendung misst bei gleicher Ausgangsfläche für jeden Lauf. Die
+Streifen bearbeiten 179.800 bzw. 284.772 der 307.200 Pixel. Der Test
+verwendet einen festen Ringmittelpunkt und belegt noch keinen Gewinn im
+kompletten Spiel mit wechselnder Ringlage und dynamischer Intensität.
+
+[Messdaten](measurements/v5-files/Hurrican-Schockwelle-Vorberechnet-AB.csv)
