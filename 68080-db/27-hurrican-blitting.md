@@ -1275,3 +1275,34 @@ Nettomittel liegt bei rund 122.553 bzw. 82.221 Zyklen.
 [Spielmessung einschließlich Pipeline-Zählern](measurements/v5-files/Hurrican-Temple-Draw6-Postincrement.csv) ·
 [Harness Displacements](measurements/v5-files/D6-BASE.run01.log) ·
 [Harness Postinkrement](measurements/v5-files/D6-POST.run01.log)
+
+### Level 9: Streifenlisten der Schockwelle nach dem Laden von parts.spr
+
+`_EnemiesInit` führt `PtPrewarm` aus, bevor die optionale Partikelbank
+`parts.spr` geladen und reloziert ist. Das Flag `PtPre` ist anschließend
+bereits gesetzt. Die neun rentablen Schwarzkey-Listen der Schockwelle
+entstanden deshalb erst beim Einsatz im Kampf.
+
+`WarmShockSpans` läuft direkt nach der Relokation von `parts.spr`. Aus
+`PtTab[PT_SHOCK]` und der Länge von `ShkSz` leitet die Routine die 13
+aufeinanderfolgenden Sprites ab. Sie benutzt die unveränderte
+`SpanGet`-Heuristik und denselben Schwarzkey-Cache wie `DrawParts`.
+Der Aufbau dauerte auf dem A6000 einmalig 17,28–17,71 ms. Vier kleine
+Größen nutzen gemäß bestehender Heuristik weiterhin den Vollbild-Blit.
+
+| Messwert, A6000 | Vorher | Mit Prewarm |
+| --- | ---: | ---: |
+| Endboss, höchste SpanGet-Zeit | 8,234 ms | 0,0024 ms |
+| Endboss, langsamster Frame in den ersten 120 Explosionsframes | 40,51 ms | 32,60 ms |
+| Skeletor, langsamster Frame in den ersten 120 Explosionsframes | 32,45 ms | 27,69 ms |
+
+Die Messung verwendet instrumentierte test11-Spielbuilds mit PMULA im
+3×-Pfad, einen Software-Neustart vor jedem Lauf und 60 Vergleichsframes
+vor sowie 120 nach der Explosion. Die CSV enthält die acht
+Hardwarezähler für den DrawParts-Pass. Das Cache-Aufwärmen selbst findet
+einmal pro Programmstart im Ladepfad statt. Der unabhängige C-Vergleich
+mit denselben Sprite-Daten ergab 13/13 übereinstimmende Prüfsummen,
+einschließlich der vier Größen, für die keine Liste gespeichert wird.
+
+[Spielmessung einschließlich Pipeline-Zählern](measurements/v5-files/Hurrican-Level9-Schockwelle-Prewarm-AB.csv) ·
+[C-Referenz für parts.spr](tools/verify-shock-span.c)
