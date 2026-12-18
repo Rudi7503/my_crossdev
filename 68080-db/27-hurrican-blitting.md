@@ -1216,3 +1216,34 @@ Schwarzblockprüfung. Der Kontrolllauf prüft den Mischkern im Warmup
 mit demselben Eingangspuffer bei einem und acht sichtbaren Segmenten.
 
 [Kontrolllauf, neuer Pfad nur im Strahl](measurements/v5-files/Hurrican-Cave-Beam-Additive-Scoped.csv)
+
+### Postinkrement in AlphaNKA und AddAA
+
+A6000, Core 12900 bei 99 MHz. Vollblöcke lesen über einen separaten
+Zielzeiger mit Postinkrement. Der Schreibzeiger, maskierte Restpixel und
+die Schwarzblockprüfung in AddAA bleiben in ihrer Wirkung erhalten.
+Der Vergleich berücksichtigt sieben Alpha-Werte, fünf Rand- und
+Breitenfälle sowie AddMul 1 und 3. Je Testlauf null unterschiedliche
+Pixel gegenüber dem bisherigen Blitter.
+
+| Test auf dem A6000 | Bisher | Postinkrement |
+|---|---:|---:|
+| AlphaNKA, vollständiger Aufruf, 160 × 80 Pixel | rund 0,258 ms | rund 0,259 ms |
+| AddAA, vollständiger Aufruf, 160 × 80 Pixel | rund 0,844 ms | rund 0,678 ms |
+| AddAA, vier halbtransparente Strahl-Sprites, Cave | 3,289 ms | 2,632 ms |
+| AddAA, vier halbtransparente Strahl-Sprites, Temple | 2,495 ms | 1,986 ms |
+
+Der Strahl-Kontrollbuild verwendet für beide Fassungen bewusst Deckkraft
+128. In der normalen Cave-Messung mit geladenem Strahl wurden beide
+Routinen nicht aufgerufen. AlphaNKA hatte auch in den beiden
+Spielkontrollen keine Aufrufe. Die AlphaNKA-Zahl stammt deshalb aus
+direkten Hardware-Aufrufen mit einem synthetischen Testbild. Harness v5
+ergab separat rund 23.900 Nettozyklen für AlphaNKA und 62.900 für den
+AddAA-Vollblock ohne Schwarzprüfung, jeweils ohne nennenswerten
+Unterschied zwischen den Adressierungsarten. Der AddAA-Gewinn ist im
+kompletten Spritepfad messbar.
+
+[Cave mit erzwungener Deckkraft](measurements/v5-files/Hurrican-Cave-AlphaNK-AddAA-Forced.csv) ·
+[Temple-Kontrolllauf](measurements/v5-files/Hurrican-Temple-AlphaNK-AddAA-Postincrement.csv) ·
+[Harness AlphaNKA](measurements/v5-files/NK-POST.run01.log) ·
+[Harness AddAA](measurements/v5-files/AA-POST.run01.log)
