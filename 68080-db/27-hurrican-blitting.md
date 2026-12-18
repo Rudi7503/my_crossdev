@@ -1154,3 +1154,30 @@ einen zusätzlichen Zeichendurchgang und ist kein direkter
 Vorher-Nachher-Vergleich mit dem Standardlauf.
 
 [Kontrolllauf mit separatem Glanz](measurements/v5-files/Hurrican-Cave-Waterfall-Separate-Gloss.csv)
+
+### Postinkrement im gemeinsamen additiven Blitter
+
+Der CPU-Dauerstrahl wurde auf dem A6000 mit Core 12900 bei 99 MHz
+mit wiederholtem Winkeldurchlauf am Cave-Wasserfall gemessen. Der
+gemeinsame additive Blitter liest das RGB565-Ziel über einen separaten
+Postinkrement-Zeiger. Die Schwarzblock- und Anbruchpfade bleiben in ihrer
+Wirkung gleich. Zwei Vergleiche mit demselben Ausgangsbild bei einem
+und acht sichtbaren Strahlsegmenten lieferten null Pixeldifferenzen.
+
+| Teilmessung | Displacements | Postinkrement |
+|---|---:|---:|
+| Strahl-Zeichenpass, acht Segmente | 1,818 ms | 1,512 ms |
+| Additive Aufrufe des Strahls, acht Segmente | 1,441 ms | 1,165 ms |
+| Strahl-Zeichenpass, alle Winkel | 0,545 ms | 0,452 ms |
+| Alle Aufrufe des gemeinsamen Blitters, alle Winkel | 3,681 ms | 3,210 ms |
+
+Bei acht Segmenten gab es in beiden Fassungen genau fünf additive
+Strahlaufrufe und jeweils 48 Messframes. Die globalen Aufrufzahlen
+schwankten durch sonstige Effekte (98 bzw. 103 pro Frame). Harness v5
+mit einem synthetischen 144×144-Sprite zeigte isoliert keinen Vorteil.
+Postinkrement lag dort bei hellen Blöcken rund 3,5 Prozent und bei
+abwechselnd hellen und schwarzen Blöcken rund 2 Prozent zurück.
+
+[Spielmessung einschließlich Pipeline-Zählern](measurements/v5-files/Hurrican-Cave-Beam-Additive-Sweep.csv) ·
+[Harness helle Blöcke](measurements/v5-files/AB-LP.run01.log) ·
+[Harness abwechselnde Blöcke](measurements/v5-files/AB-MP.run01.log)
