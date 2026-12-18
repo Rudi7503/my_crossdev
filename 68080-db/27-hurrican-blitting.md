@@ -1247,3 +1247,31 @@ kompletten Spritepfad messbar.
 [Temple-Kontrolllauf](measurements/v5-files/Hurrican-Temple-AlphaNK-AddAA-Postincrement.csv) ·
 [Harness AlphaNKA](measurements/v5-files/NK-POST.run01.log) ·
 [Harness AddAA](measurements/v5-files/AA-POST.run01.log)
+
+### Postinkrement im W6-Wasserflächenkern Draw6
+
+A6000, Core 12900 bei 99 MHz, Temple-Fischstart mit Kamera (6105, 1026).
+W6-Modus 5 bleibt in beiden Varianten aktiv. Der alte Draw6-Kern liest
+die RGB565-Vollblöcke über die Displacements 0, 8, 16 und 24. Der neue
+Kern verwendet stattdessen einen separaten Lesezeiger mit Postinkrement.
+Die PAVGB-Rechnung, Texturkoordinaten und maskierten Restpixel bleiben
+bildgleich. 64 paarweise Vergleiche des kompletten Bildpuffers ergaben
+null Unterschiede.
+
+| 240 Messframes pro Variante | Displacements | Postinkrement |
+|---|---:|---:|
+| Draw6 | 5,673 ms | 3,786 ms |
+| Wasserflächenpass insgesamt | 6,099 ms | 4,197 ms |
+| CPU-Zeichenzeit des Frames | 11,037 ms | 9,114 ms |
+| Abstand zwischen Frames | 16,719 ms | 16,718 ms |
+
+Die Draw6-Aufrufzahl schwankt mit der Wellenphase (im Schnitt 49,4 bzw.
+46,6 pro Frame). In beiden Fassungen bleiben die Blockmittel stabil.
+Auch bei 48 Aufrufen pro Frame liegt die Wasserflächenzeit bei
+6,108 bzw. 4,225 ms. Harness v5 bestätigt den Durchsatzunterschied
+am 128-Pixel-Kern mit 480 Zeilen und synthetischen Daten. Das
+Nettomittel liegt bei rund 122.553 bzw. 82.221 Zyklen.
+
+[Spielmessung einschließlich Pipeline-Zählern](measurements/v5-files/Hurrican-Temple-Draw6-Postincrement.csv) ·
+[Harness Displacements](measurements/v5-files/D6-BASE.run01.log) ·
+[Harness Postinkrement](measurements/v5-files/D6-POST.run01.log)
