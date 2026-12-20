@@ -153,3 +153,5 @@ steht in [`HANDOFF.md`](HANDOFF.md).
 - [43. AMMX64 und geteilte Wasserstreifen auf Core 12900](43-water-strips.md)
 
 - [45. Weiche Taschenlampe mit PMULA auf Core 12900](45-soft-lamp-pmula.md)
+
+- [46. MP2- und MP3-Puffer auf dem A6000, Core 12900](46-a6000-audio.md)
