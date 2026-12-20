@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+from audio_v5 import IDS as AUDIO_IDS, check_audio
 
 ROOT = Path(__file__).resolve().parent.parent
 EXPECTED_ENTRIES = 77
@@ -15,7 +16,8 @@ def fail(msg: str, errors: list[str]) -> None:
 def main() -> int:
     errors: list[str] = []
     all_seq = sorted(p.stem for p in (ROOT / "seq").glob("*.i"))
-    seq = [s for s in all_seq if not s.startswith("HUR-")]
+    check_audio(errors)
+    seq = [s for s in all_seq if not s.startswith("HUR-") and s not in AUDIO_IDS]
     local_log_dir = ROOT / "measurements/v5-files"
     core_log_dir = ROOT / "cores/core-11350/logs"
     log_files = sorted(local_log_dir.glob("*.run??.log"))
@@ -72,7 +74,8 @@ def main() -> int:
         for e in errors:
             print(" -", e)
         return 1
-    print(f"check_docs: OK ({EXPECTED_ENTRIES} entries, {EXPECTED_LOGS} logs)")
+    print(f"check_docs: OK ({EXPECTED_ENTRIES} entries, {EXPECTED_LOGS} logs; "
+          f"Core 12900 audio: {len(AUDIO_IDS)} entries, {5*len(AUDIO_IDS)} logs)")
     return 0
 
 if __name__ == "__main__":

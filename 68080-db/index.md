@@ -1,9 +1,13 @@
 # Index aller Einträge
 
+Die [35 Audio-Sequenzen MEM-901 bis MEM-935](46-a6000-audio.md) gehören zum A6000 mit Core 12900. Pro ID liegen fünf Harness-v5-Logs vor.
+
+## Referenztabelle für Core 11350
+
 Alphabetisch nach ID. **Alle 77 Einträge wurden mit Harness v5 auf einer
 Vampire V4 gemessen** (10 × 100 Läufe). Referenz ist MIN; MAX/AVG sind
 Mediane der 10 Läufe; zusätzlich sind die **IEP-Pipe-Slots** angegeben.
-Die v5-Logs liegen unter `measurements/v5-files/<ID>.runNN.log`; es gibt nur den kanonischen v5-Datensatz. Eine Tabelle aller Werte steht in
+Die Referenzlogs liegen unter `cores/core-11350/logs/<ID>.runNN.log`. Eine Tabelle aller Werte steht in
 [`cores/core-11350/CYCLE-SUMMARY.md`](cores/core-11350/CYCLE-SUMMARY.md). Jeder Eintrag enthält
 am Ende den **verbatim gemessenen Code** aus `seq/<ID>.i`. Der Übergabestand
 steht in [`HANDOFF.md`](HANDOFF.md).

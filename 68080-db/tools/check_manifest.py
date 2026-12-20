@@ -8,6 +8,7 @@ import re
 import sys
 from pathlib import Path
 import yaml
+from audio_v5 import IDS as AUDIO_IDS
 
 ROOT = Path(__file__).resolve().parent.parent
 EXPECTED = 77
@@ -20,7 +21,9 @@ def main() -> int:
     if len(entries) != EXPECTED:
         errors.append(f"manifest has {len(entries)} core entries, expected {EXPECTED}")
     all_seq = {p.stem for p in (ROOT / "seq").glob("*.i")}
-    seq = {s for s in all_seq if not s.startswith("HUR-")}
+    seq = {s for s in all_seq if not s.startswith("HUR-")} - AUDIO_IDS
+    if AUDIO_IDS - all_seq:
+        errors.append(f"missing Core 12900 audio sources: {sorted(AUDIO_IDS-all_seq)}")
     all_ids = [e.get("id") for e in all_entries]
     ids = [e.get("id") for e in entries]
     if len(set(all_ids)) != len(all_ids):
