@@ -293,4 +293,4 @@ Die Lizenzierung gilt nur für `68080-db/`; `Projects/`, `Compilers/` und
 
 - [45. Weiche Taschenlampe mit PMULA auf Core 12900](45-soft-lamp-pmula.md)
 
-- [46. MP2 und MP3 auf dem A6000, Core 12900 – Puffer, AMMX-Synthese und Dequantisierung](46-a6000-audio.md)
+- [46. MP2 und MP3 auf dem A6000, Core 12900 – AMMX-Synthese, MACL, Ringadressierung und Huffman](46-a6000-audio.md)
