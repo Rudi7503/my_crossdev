@@ -5,7 +5,7 @@ from check_log import parse
 
 ROOT = Path(__file__).resolve().parents[1]
 CHAPTER = "46-a6000-audio.md"
-IDS = {f"MEM-{i}" for i in range(901, 942)}
+IDS = {f"MEM-{i}" for i in range(901, 944)}
 
 
 def check_audio(errors: list[str]) -> None:

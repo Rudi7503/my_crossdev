@@ -1,6 +1,6 @@
 # Index aller Einträge
 
-Die [41 Audio-Sequenzen MEM-901 bis MEM-941](46-a6000-audio.md) gehören zum A6000 mit Core 12900. Pro ID liegen fünf Harness-v5-Logs vor.
+Die [43 Audio-Sequenzen MEM-901 bis MEM-943](46-a6000-audio.md) gehören zum A6000 mit Core 12900. Pro ID liegen fünf Harness-v5-Logs vor.
 
 ## Referenztabelle für Core 11350
 
