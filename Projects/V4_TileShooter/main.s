@@ -1,0 +1,1308 @@
+; ============================================================================
+; main.s - V4_TileShooter: 1280x720x24 ($0A04, 50Hz), 16x16 2x2 Tilemap,
+;          Controllable Spaceship + Additive Laser Shots + Optional Joy Sim
+;
+; Usage:
+;   V4_TileShooter      -> Interactive mode (Joystick/WASD/Arrows + Space,
+;                          'J' toggles Joystick Simulator, ESC quits)
+;   V4_TileShooter SIM  -> Automated 250-frame Joystick Simulator test run
+; ============================================================================
+
+        xref    _DispInit
+        xref    _DispFree
+        xref    _DispBeginFrame
+        xref    _DispFlip
+        xref    _DispWaitVBL
+        xref    _DispCopyBG24
+        xref    ScrBack
+        xref    DispEFreq
+        xref    _TileInit24
+        xref    _TileLoadLevel1
+        xref    LvlLoadErr
+        xref    _TileStreamLevel1
+        xref    _TileLoadBackdrop
+        xref    _TileScroll24
+        xref    _TileIsSolid
+        xref    _TileDamage
+        xref    TilesBroken
+        xref    _BlitCopy24
+        xref    _BlitKey24
+        xref    _BlitAlpha24
+        xref    _BlitAdd24
+        xref    _InputInit
+        xref    _InputRead
+        xref    _EnemiesInit
+        xref    _EnemiesFree
+        xref    _EnemiesUpdate
+        xref    _EnemiesDraw
+        xref    _EnemiesDrawBossBar
+        xref    _EnemiesSpawnExpl
+        xref    _AudioInit
+        xref    _AudioLoadBGM
+        xref    _AudioStopAll
+        xref    _AudioPlaySFX
+        xref    HitsCount
+        xref    KillsCount
+        xref    TileCrashCount
+        xref    Score
+        xref    Lives
+        xref    InvulTimer
+        xref    PlayerDeathTimer
+        xref    WeaponType
+        xdef    PlayerX
+        xdef    PlayerY
+
+_LVOOpenLibrary     equ -552
+_LVOCloseLibrary    equ -414
+_LVOSetSignal       equ -306
+_LVOAllocVec        equ -684
+_LVOFreeVec         equ -690
+_LVOOpenDevice      equ -444
+_LVOCloseDevice     equ -450
+_LVOOpen            equ -30
+_LVOClose           equ -36
+_LVOLock            equ -84
+_LVOUnLock          equ -90
+_LVOOutput          equ -60
+_LVOWrite           equ -48
+MODE_NEWFILE        equ 1006
+_LVOReadArgs        equ -798
+_LVOFreeArgs        equ -858
+_LVOReadEClock      equ -60
+
+INP_UP              equ 0
+INP_DOWN            equ 1
+INP_LEFT            equ 2
+INP_RIGHT           equ 3
+INP_FIRE            equ 4
+INP_QUIT            equ 5
+INP_FORCE           equ 6
+
+SIM_FRAMES          equ 80
+MAP_W               equ 256
+MAP_H               equ 128
+NUM_TILES           equ 64
+MAX_BULLETS         equ 32
+BULLET_SPEED        equ 18
+FIRE_COOLDOWN       equ 4
+PLAYER_SPEED        equ 6
+
+        section code,code
+start:
+        movem.l d2-d7/a2-a6,-(sp)
+        clr.l   AutoSimExit
+        ; Scan raw CLI args (a0, d0) for "SIM" (case-insensitive)
+        cmp.l   #3,d0
+        blt.s   .args_done
+        subq.l  #3,d0
+.scan_sim:
+        move.b  (a0),d1
+        and.b   #$DF,d1
+        cmp.b   #'S',d1
+        bne.s   .scan_next
+        move.b  1(a0),d1
+        and.b   #$DF,d1
+        cmp.b   #'I',d1
+        bne.s   .scan_next
+        move.b  2(a0),d1
+        and.b   #$DF,d1
+        cmp.b   #'M',d1
+        bne.s   .scan_next
+        move.l  #1,AutoSimExit
+        bra.s   .args_done
+.scan_next:
+        addq.l  #1,a0
+        dbra    d0,.scan_sim
+.args_done:
+
+        move.l  4.w,a6
+        lea     dosname(pc),a1
+        moveq   #0,d0
+        jsr     _LVOOpenLibrary(a6)
+        move.l  d0,DosBase
+        beq     .exit
+        move.l  d0,a6
+        jsr     _LVOOutput(a6)
+        move.l  d0,StdOut
+        lea     logname(pc),a0
+        move.l  a0,d1
+        move.l  #MODE_NEWFILE,d2
+        jsr     _LVOOpen(a6)
+        move.l  d0,LogFH
+
+        ; Also check if RAM:SIM trigger file exists (for automated SIM runs)
+        tst.l   AutoSimExit(pc)
+        bne.s   .sim_checked
+        lea     simfile(pc),a0
+        move.l  a0,d1
+        moveq   #-2,d2                  ; ACCESS_READ
+        move.l  DosBase(pc),a6
+        jsr     _LVOLock(a6)
+        move.l  d0,d1
+        beq.s   .sim_checked
+        jsr     _LVOUnLock(a6)
+        move.l  #1,AutoSimExit
+.sim_checked:
+
+        lea     timername(pc),a0
+        moveq   #0,d0
+        lea     TimerReq(pc),a1
+        moveq   #0,d1
+        move.l  4.w,a6
+        jsr     _LVOOpenDevice(a6)
+        tst.l   d0
+        bne     .close_dos
+        move.l  TimerReq+20(pc),TimerBase
+
+        bsr     _DispInit
+        tst.l   d0
+        beq     .close_timer
+
+        ; Always run 250 frames if SIM passed, or check ReadArgs
+        tst.l   AutoSimExit(pc)
+        bne.s   .sim_ok
+        lea     msg_nosim(pc),a0
+        bsr     print_str
+        bra.s   .sim_cont
+.sim_ok:
+        lea     msg_simok(pc),a0
+        bsr     print_str
+.sim_cont:
+        move.l  AutoSimExit(pc),d0
+        bsr     _InputInit
+
+        bsr     _EnemiesInit
+        tst.l   d0
+        beq     .close_timer
+
+        bsr     _AudioInit
+        move.l  DosBase(pc),a6
+        bsr     _AudioLoadBGM
+
+        ; Allocate MapMem
+        move.l  4.w,a6
+        move.l  #MAP_W*MAP_H,d0
+        move.l  #$10001,d1
+        jsr     _LVOAllocVec(a6)
+        move.l  d0,MapMem
+        beq     .cleanup
+
+        bsr     build_map
+        bsr     clear_bullets
+
+        lea     TileSetBin,a0
+        move.l  MapMem(pc),a1
+        move.l  #MAP_W,d0
+        move.l  #MAP_H,d1
+        bsr     _TileInit24
+
+        ; Load modular Level 1 Multi-Size Tilemap (write LVLERR to RAM:lvlerr.txt - no StdOut!)
+        move.l  DosBase(pc),a6
+        bsr     _TileLoadLevel1
+        bsr     write_lvlerr_file
+        cmp.l   #9,LvlLoadErr
+        beq.s   .bg_ok
+        move.l  DosBase(pc),a6
+        bsr     _TileLoadBackdrop
+.bg_ok:
+
+        ; Initial player & camera state
+        move.l  #200,PlayerX
+        move.l  #340,PlayerY
+        clr.l   CamX
+        clr.l   CamY
+        clr.l   FireCD
+        clr.l   BeamCharge
+        clr.l   WasFireDown
+        clr.l   ForceState
+        move.l  #342,ForceX
+        move.l  #344,ForceY
+        clr.l   ShotsFired
+        clr.l   FrameCount
+        clr.l   RenderTicksSum
+
+        move.l  TimerBase(pc),a6
+        lea     EcNow(pc),a0
+        jsr     _LVOReadEClock(a6)
+        move.l  EcNow+4(pc),EcStart
+
+; ============================================================================
+; Main 50Hz Game Loop
+; ============================================================================
+.game_loop:
+        ; Measure net CPU/AMMX work time per frame (before _DispWaitVBL)
+        move.l  TimerBase(pc),a6
+        lea     EcNow(pc),a0
+        jsr     _LVOReadEClock(a6)
+        move.l  EcNow+4(pc),FrameEcStart
+
+        ; Check Ctrl-C signal (SIGBREAKF_CTRL_C = $1000)
+        move.l  4.w,a6
+        moveq   #0,d0
+        move.l  #$1000,d1
+        jsr     _LVOSetSignal(a6)
+        btst    #12,d0
+        bne     .loop_done
+
+        bsr     _InputRead              ; d0 = input bitmask
+        btst    #INP_QUIT,d0
+        bne     .loop_done
+        move.l  d0,CurInput
+
+        ; --- Update Player Position ---
+        move.l  PlayerX(pc),d1
+        move.l  PlayerY(pc),d2
+        btst    #INP_LEFT,d0
+        beq.s   .chk_r
+        sub.l   #PLAYER_SPEED,d1
+        cmp.l   #16,d1
+        bge.s   .chk_r
+        move.l  #16,d1
+.chk_r: btst    #INP_RIGHT,d0
+        beq.s   .chk_u
+        add.l   #PLAYER_SPEED,d1
+        cmp.l   #1200,d1
+        ble.s   .chk_u
+        move.l  #1200,d1
+.chk_u: btst    #INP_UP,d0
+        beq.s   .chk_d
+        sub.l   #PLAYER_SPEED,d2
+        cmp.l   #110,d2
+        bge.s   .chk_d
+        move.l  #110,d2
+.chk_d: btst    #INP_DOWN,d0
+        beq.s   .sv_pl
+        add.l   #PLAYER_SPEED,d2
+        cmp.l   #520,d2
+        ble.s   .sv_pl
+        move.l  #520,d2
+.sv_pl: move.l  d1,PlayerX
+        move.l  d2,PlayerY
+
+        ; --- Handle Force Pod Toggle (detach / recall) ---
+        btst    #INP_FORCE,d0
+        beq.s   .upd_force
+        eor.l   #1,ForceState
+.upd_force:
+        tst.l   ForceState(pc)
+        bne.s   .force_det
+        ; Attached front of ship
+        move.l  PlayerX(pc),d1
+        add.l   #142,d1
+        move.l  d1,ForceX
+        move.l  PlayerY(pc),d1
+        addq.l  #4,d1
+        move.l  d1,ForceY
+        bra.s   .handle_fire
+.force_det:
+        ; Detached: drift forward and hover around x=720 as shield!
+        move.l  ForceX(pc),d1
+        cmp.l   #720,d1
+        bge.s   .handle_fire
+        addq.l  #6,d1
+        move.l  d1,ForceX
+
+        ; --- Handle Fire, Wave Cannon & Diffusion Wave Cannon ---
+.handle_fire:
+        btst    #INP_FIRE,d0
+        beq.s   .fire_rel
+        ; Fire button is HELD
+        tst.l   WasFireDown(pc)
+        bne.s   .charging
+        ; Initial press: fire weapon-specific shot immediately!
+        move.l  #1,WasFireDown
+        move.l  WeaponType,d5
+        cmp.l   #1,d5
+        beq.s   .wp_red
+        cmp.l   #2,d5
+        beq.s   .wp_blue
+        cmp.l   #3,d5
+        beq.s   .wp_yel
+        clr.l   d4                      ; Normal cyan laser
+        bsr     spawn_bullet
+        bra.s   .upd_bullets
+.wp_red:
+        clr.l   d4                      ; Red twin laser (Force + Option!)
+        bsr     spawn_bullet
+        bsr     spawn_option_bullet
+        bra.s   .upd_bullets
+.wp_blue:
+        moveq   #-4,d4                  ; Blue 45-deg bouncing lasers
+        bsr     spawn_bullet
+        moveq   #4,d4
+        bsr     spawn_bullet
+        bra.s   .upd_bullets
+.wp_yel:
+        moveq   #-2,d4                  ; Yellow 3-way spread
+        bsr     spawn_bullet
+        moveq   #0,d4
+        bsr     spawn_bullet
+        moveq   #2,d4
+        bsr     spawn_bullet
+        bra.s   .upd_bullets
+.charging:
+        move.l  BeamCharge(pc),d3
+        addq.l  #2,d3
+        cmp.l   #100,d3
+        ble.s   .sv_bc
+        move.l  #100,d3
+.sv_bc: move.l  d3,BeamCharge
+        bra.s   .upd_bullets
+.fire_rel:
+        ; Fire button RELEASED
+        tst.l   WasFireDown(pc)
+        beq.s   .upd_bullets
+        clr.l   WasFireDown
+        move.l  BeamCharge(pc),d3
+        clr.l   BeamCharge
+        cmp.l   #85,d3
+        bge.s   .fire_diff
+        cmp.l   #30,d3
+        bge.s   .fire_wave
+        bra.s   .upd_bullets
+.fire_wave:
+        ; Standard Wave Cannon: 3-beam piercing wave!
+        moveq   #1,d0                   ; SFX_WAVE
+        move.l  #210,d1
+        bsr     _AudioPlaySFX
+        moveq   #0,d4
+        bsr     spawn_bullet
+        moveq   #-1,d4
+        bsr     spawn_bullet
+        moveq   #1,d4
+        bsr     spawn_bullet
+        bra.s   .upd_bullets
+.fire_diff:
+        ; DIFFUSION WAVE CANNON: 5-beam spread fan!
+        moveq   #1,d0                   ; SFX_WAVE
+        move.l  #240,d1
+        bsr     _AudioPlaySFX
+        moveq   #-4,d4
+        bsr     spawn_bullet
+        moveq   #-2,d4
+        bsr     spawn_bullet
+        moveq   #0,d4
+        bsr     spawn_bullet
+        moveq   #2,d4
+        bsr     spawn_bullet
+        moveq   #4,d4
+        bsr     spawn_bullet
+
+        ; --- Update Bullets ---
+.upd_bullets:
+        lea     Bullets(pc),a0
+        moveq   #MAX_BULLETS-1,d7
+.bl:    tst.l   (a0)                    ; active?
+        beq.s   .bn
+        move.l  4(a0),d0
+        add.l   #BULLET_SPEED,d0
+        cmp.l   #1264,d0
+        blt.s   .bok
+        clr.l   (a0)                    ; off-screen -> deactivate
+        bra.s   .bn
+.bok:   move.l  d0,4(a0)
+        move.l  12(a0),d2               ; vy (Wave/Diffusion/Blue bounce spread)
+        add.l   d2,8(a0)
+        ; Blue Rebound Laser (WeaponType == 2) bounces off ceiling/floor!
+        cmp.l   #2,WeaponType
+        bne.s   .no_bnc
+        move.l  8(a0),d1
+        cmp.l   #56,d1
+        bge.s   .chk_fb
+        move.l  #56,8(a0)
+        neg.l   12(a0)
+        bra.s   .no_bnc
+.chk_fb:
+        cmp.l   #612,d1
+        ble.s   .no_bnc
+        move.l  #612,8(a0)
+        neg.l   12(a0)
+.no_bnc:
+        ; Bullet vs Solid Background Tile check (and destroy if destructible!)
+        add.l   CamX(pc),d0
+        add.l   #12,d0
+        move.l  8(a0),d1
+        add.l   #4,d1
+        add.l   CamY(pc),d1
+        movem.l d0-d1/a0,-(sp)
+        bsr     _TileIsSolid
+        tst.l   d0
+        beq.s   .b_free
+        movem.l (sp)+,d0-d1/a0
+        movem.l a0,-(sp)
+        bsr     _TileDamage
+        tst.l   d0
+        beq.s   .b_kill
+        ; Spawn explosion at screen coords of hit tile
+        move.l  (sp),a0
+        move.l  4(a0),d0
+        move.l  8(a0),d1
+        sub.l   #12,d1
+        bsr     _EnemiesSpawnExpl
+.b_kill:
+        movem.l (sp)+,a0
+        clr.l   (a0)
+        bra.s   .bn
+.b_free:
+        add.l   #12,sp
+.bn:    add.l   #16,a0
+        dbra    d7,.bl
+
+        lea     Bullets(pc),a0
+        move.l  CamX(pc),d0
+        move.l  CamY(pc),d1
+        bsr     _EnemiesUpdate
+
+        ; --- Smooth Horizontal Scroll (2 px/frame = 100 px/s R-Type II pace!) ---
+        move.l  CamX(pc),d0
+        addq.l  #2,d0
+        cmp.l   #19840,d0
+        blt.s   .cx_ok
+        moveq   #0,d0
+.cx_ok: move.l  d0,CamX
+
+        ; Soft vertical camera follow (960px tall world -> cam_y 0..240)
+        move.l  PlayerY(pc),d1
+        sub.l   #260,d1
+        bge.s   .cy_lo
+        moveq   #0,d1
+.cy_lo: cmp.l   #240,d1
+        ble.s   .cy_ok
+        move.l  #240,d1
+.cy_ok: move.l  d1,CamY
+
+        ; --- Render Frame ---
+        bsr     _DispBeginFrame
+
+        move.l  CamX(pc),d0
+        bsr     _TileStreamLevel1
+
+        move.l  CamX(pc),d0
+        moveq   #0,d2
+        divu.l  #1280,d2:d0
+        move.l  d2,d0
+        move.l  CamY(pc),d1
+        bsr     _DispCopyBG24
+
+        ; Player R-9 Starfighter (hidden while exploding, blinks during respawn!)
+        tst.l   PlayerDeathTimer
+        bne.s   .skip_ship
+        move.l  InvulTimer,d0
+        beq.s   .dr_ship
+        btst    #2,d0
+        bne.s   .skip_ship
+.dr_ship:
+        ; Dynamic additive thruster flame behind ship (flares when accelerating right!)
+        move.l  FrameCount(pc),d0
+        btst    #1,d0
+        beq.s   .no_thr
+        lea     ThrusterSpr,a0
+        move.l  ScrBack,a1
+        move.l  PlayerX(pc),d0
+        sub.l   #20,d0
+        btst    #INP_RIGHT,CurInput+3
+        beq.s   .thr_ok
+        subq.l  #6,d0                   ; longer thrust flare when boosting right!
+.thr_ok:
+        move.l  PlayerY(pc),d1
+        add.l   #24,d1
+        moveq   #32,d2
+        moveq   #16,d3
+        move.l  #32*3,d4
+        bsr     _BlitAdd24
+.no_thr:
+        ; Banking animation: UP = pitch up, DOWN = pitch down, idle = level!
+        lea     ShipMidSpr,a0
+        move.l  CurInput(pc),d0
+        btst    #INP_UP,d0
+        beq.s   .chk_sh_dn
+        lea     ShipUpSpr,a0
+        bra.s   .do_sh_blit
+.chk_sh_dn:
+        btst    #INP_DOWN,d0
+        beq.s   .do_sh_blit
+        lea     ShipDnSpr,a0
+.do_sh_blit:
+        move.l  ScrBack,a1
+        move.l  PlayerX(pc),d0
+        move.l  PlayerY(pc),d1
+        move.l  #128,d2
+        moveq   #64,d3
+        move.l  #128*3,d4
+        bsr     _BlitKey24
+.skip_ship:
+
+        ; Force Pod Orb (attached or detached shield, BlitKey24, 56x56)
+        lea     ForceSpr,a0
+        move.l  ScrBack,a1
+        move.l  ForceX(pc),d0
+        move.l  ForceY(pc),d1
+        moveq   #56,d2
+        moveq   #56,d3
+        move.l  #56*3,d4
+        bsr     _BlitKey24
+
+        ; 2 Option Drones orbiting above & below ship (BlitKey24, 48x32)
+        lea     OptionSpr,a0
+        move.l  ScrBack,a1
+        move.l  PlayerX(pc),d0
+        addq.l  #8,d0
+        move.l  PlayerY(pc),d1
+        sub.l   #46,d1
+        moveq   #48,d2
+        moveq   #32,d3
+        move.l  #48*3,d4
+        bsr     _BlitKey24
+
+        lea     OptionSpr,a0
+        move.l  ScrBack,a1
+        move.l  PlayerX(pc),d0
+        addq.l  #8,d0
+        move.l  PlayerY(pc),d1
+        add.l   #78,d1
+        moveq   #48,d2
+        moveq   #32,d3
+        move.l  #48*3,d4
+        bsr     _BlitKey24
+
+        bsr     _EnemiesDraw
+
+        ; Draw active additive plasma laser bolts (BlitAdd24, 48x16)
+        lea     Bullets(pc),a2
+        moveq   #MAX_BULLETS-1,d7
+.drb:   tst.l   (a2)
+        beq.s   .drn
+        lea     LaserSpr,a0
+        move.l  ScrBack,a1
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        moveq   #48,d2
+        moveq   #16,d3
+        move.l  #48*3,d4
+        bsr     _BlitAdd24
+.drn:   add.l   #16,a2
+        dbra    d7,.drb
+
+        ; Draw Bottom HUD Bar (1280x40 at y=680)
+        lea     HudSpr,a0
+        move.l  ScrBack,a1
+        moveq   #0,d0
+        move.l  #680,d1
+        move.l  #1280,d2
+        moveq   #40,d3
+        move.l  #1280*3,d4
+        bsr     _BlitCopy24
+        bsr     draw_beam_gauge
+        bsr     draw_hud_stats
+        bsr     draw_lives_hud
+        bsr     draw_score_hud
+        bsr     _EnemiesDrawBossBar
+
+        bsr     _DispFlip
+
+        ; If SIM mode, capture every 25s (Frame 50, 1250, 2500)
+        tst.l   AutoSimExit(pc)
+        beq.s   .no_snap
+        move.l  FrameCount(pc),d0
+        cmp.l   #50,d0
+        bne.s   .chk_s2
+        lea     snap1_name(pc),a0
+        bsr     save_ppm_frame
+        bra.s   .no_snap
+.chk_s2:
+        cmp.l   #1250,d0
+        bne.s   .chk_s3
+        lea     snap2_name(pc),a0
+        bsr     save_ppm_frame
+        bra.s   .no_snap
+.chk_s3:
+        cmp.l   #2500,d0
+        bne.s   .no_snap
+        lea     snap3_name(pc),a0
+        bsr     save_ppm_frame
+.no_snap:
+
+        move.l  TimerBase(pc),a6
+        lea     EcNow(pc),a0
+        jsr     _LVOReadEClock(a6)
+        move.l  EcNow+4(pc),d0
+        sub.l   FrameEcStart(pc),d0
+        move.l  d0,LastRenderTicks
+        add.l   d0,RenderTicksSum
+
+        bsr     _DispWaitVBL
+
+        addq.l  #1,FrameCount
+        tst.l   AutoSimExit(pc)
+        beq     .game_loop
+        move.l  FrameCount(pc),d0
+        cmp.l   #SIM_FRAMES,d0
+        blt     .game_loop
+
+.loop_done:
+        move.l  TimerBase(pc),a6
+        lea     EcNow(pc),a0
+        jsr     _LVOReadEClock(a6)
+        move.l  EcNow+4(pc),d0
+        sub.l   EcStart(pc),d0
+        move.l  d0,TicksRes
+
+        lea     msg_f(pc),a0
+        bsr     print_str
+        move.l  FrameCount(pc),d0
+        bsr     print_dec
+        lea     msg_s(pc),a0
+        bsr     print_str
+        move.l  ShotsFired(pc),d0
+        bsr     print_dec
+        lea     msg_px(pc),a0
+        bsr     print_str
+        move.l  PlayerX(pc),d0
+        bsr     print_dec
+        lea     msg_py(pc),a0
+        bsr     print_str
+        move.l  PlayerY(pc),d0
+        bsr     print_dec
+        lea     msg_tk(pc),a0
+        bsr     print_str
+        move.l  TicksRes(pc),d0
+        bsr     print_dec
+        lea     msg_ht(pc),a0
+        bsr     print_str
+        move.l  HitsCount,d0
+        bsr     print_dec
+        lea     msg_kl(pc),a0
+        bsr     print_str
+        move.l  KillsCount,d0
+        bsr     print_dec
+        lea     msg_tc(pc),a0
+        bsr     print_str
+        move.l  TileCrashCount,d0
+        bsr     print_dec
+        lea     msg_tb(pc),a0
+        bsr     print_str
+        move.l  TilesBroken,d0
+        bsr     print_dec
+        lea     msg_rt(pc),a0
+        bsr     print_str
+        move.l  RenderTicksSum(pc),d0
+        bsr     print_dec
+        lea     msg_ef(pc),a0
+        bsr     print_str
+        move.l  DispEFreq,d0
+        bsr     print_dec
+        lea     msg_nl(pc),a0
+        bsr     print_str
+
+.cleanup:
+        move.l  4.w,a6
+        move.l  MapMem(pc),d0
+        beq.s   .cn
+        move.l  d0,a1
+        jsr     _LVOFreeVec(a6)
+.cn:
+        bsr     _AudioStopAll
+        bsr     _EnemiesFree
+        bsr     _DispFree
+.close_timer:
+        move.l  4.w,a6
+        lea     TimerReq(pc),a1
+        jsr     _LVOCloseDevice(a6)
+.close_dos:
+        move.l  LogFH(pc),d1
+        beq.s   .cd2
+        move.l  DosBase(pc),a6
+        jsr     _LVOClose(a6)
+.cd2:   move.l  4.w,a6
+        move.l  DosBase(pc),a1
+        jsr     _LVOCloseLibrary(a6)
+.exit:  movem.l (sp)+,d2-d7/a2-a6
+        moveq   #0,d0
+        rts
+
+; ============================================================================
+; Bullet & Asset Builders
+; ============================================================================
+clear_bullets:
+        lea     Bullets(pc),a0
+        moveq   #MAX_BULLETS*4-1,d0
+.cb:    clr.l   (a0)+
+        dbra    d0,.cb
+        rts
+
+; d4 = vy (signed)
+spawn_bullet:
+        lea     Bullets(pc),a0
+        moveq   #MAX_BULLETS-1,d0
+.sb:    tst.l   (a0)
+        beq.s   .found
+        add.l   #16,a0
+        dbra    d0,.sb
+        rts
+.found: move.l  #1,(a0)
+        move.l  ForceX(pc),d1
+        add.l   #52,d1
+        move.l  d1,4(a0)
+        move.l  ForceY(pc),d1
+        add.l   #20,d1
+        move.l  d1,8(a0)
+        move.l  d4,12(a0)
+        addq.l  #1,ShotsFired
+        movem.l d0-d1,-(sp)
+        moveq   #0,d0                   ; SFX_LASER
+        move.l  #115,d1
+        bsr     _AudioPlaySFX
+        movem.l (sp)+,d0-d1
+        rts
+
+spawn_option_bullet:
+        lea     Bullets(pc),a0
+        moveq   #MAX_BULLETS-1,d0
+.sob:   tst.l   (a0)
+        beq.s   .sobf
+        add.l   #16,a0
+        dbra    d0,.sob
+        rts
+.sobf:  move.l  #1,(a0)
+        move.l  PlayerX(pc),d1
+        add.l   #48,d1
+        move.l  d1,4(a0)
+        move.l  PlayerY(pc),d1
+        sub.l   #34,d1
+        move.l  d1,8(a0)
+        clr.l   12(a0)
+        addq.l  #1,ShotsFired
+        rts
+
+; Map:
+;   0..31  : 8x4 seamless industrial cavern backdrop (tx&7) + ((ty&3)<<3)
+;   32..39 : metal floor/ceiling girders (solid)
+;   40..51 : biomech alien ribs/tubes (solid)
+;   52..55 : destructible glowing orange bio-pods (solid + destructible!)
+;   56..59 : dripping slime (non-solid)
+build_map:
+        movem.l d2-d5/a2,-(sp)
+        move.l  MapMem(pc),a2
+        moveq   #0,d3                   ; y = 0..MAP_H-1
+.y:     moveq   #0,d2                   ; x = 0..MAP_W-1
+.x:     ; Top ceiling girders (y < 2) & biomech overhang (y == 2)
+        cmp.l   #2,d3
+        blt.s   .girder
+        cmp.l   #2,d3
+        beq.s   .biomech
+        ; Bottom floor girders (y >= 40) & biomech crust (y == 39)
+        cmp.l   #40,d3
+        bge.s   .girder
+        cmp.l   #39,d3
+        beq.s   .biomech
+
+        ; Periodic biomech pillars with embedded destructible bio-pods (52..55)
+        move.l  d2,d0
+        and.l   #31,d0
+        cmp.l   #14,d0
+        blt.s   .chk_slime
+        cmp.l   #17,d0
+        bgt.s   .chk_slime
+        cmp.l   #11,d3
+        blt.s   .pillar
+        cmp.l   #32,d3
+        bge.s   .pillar
+.chk_slime:
+        cmp.l   #3,d3
+        bne.s   .open
+        move.l  d2,d0
+        and.l   #7,d0
+        cmp.l   #3,d0
+        bne.s   .open
+        move.l  d2,d0
+        and.l   #3,d0
+        add.b   #56,d0                  ; dripping slime 56..59
+        move.b  d0,(a2)+
+        bra.s   .nx
+.open:  move.l  d2,d0
+        and.l   #7,d0
+        move.l  d3,d1
+        and.l   #3,d1
+        lsl.l   #3,d1
+        add.l   d1,d0                   ; 0..31 seamless cavern backdrop
+        move.b  d0,(a2)+
+        bra.s   .nx
+.girder:
+        move.l  d2,d0
+        eor.l   d3,d0
+        and.l   #7,d0
+        add.b   #32,d0                  ; 32..39 metal girders
+        move.b  d0,(a2)+
+        bra.s   .nx
+.biomech:
+        move.l  d2,d0
+        add.l   d3,d0
+        and.l   #7,d0
+        cmp.l   #5,d0
+        beq.s   .biopod
+        add.b   #40,d0                  ; 40..47 biomech ribs
+        move.b  d0,(a2)+
+        bra.s   .nx
+.pillar:
+        cmp.l   #15,d0
+        blt.s   .biomech
+        cmp.l   #16,d0
+        bgt.s   .biomech
+        move.l  d3,d1
+        and.l   #3,d1
+        cmp.l   #2,d1
+        bne.s   .biomech
+.biopod:
+        move.l  d2,d0
+        eor.l   d3,d0
+        and.l   #3,d0
+        add.b   #52,d0                  ; 52..55 glowing orange destructible bio-pods
+        move.b  d0,(a2)+
+.nx:    addq.l  #1,d2
+        cmp.l   #MAP_W,d2
+        blt.s   .x
+        addq.l  #1,d3
+        cmp.l   #MAP_H,d3
+        blt.s   .y
+        movem.l (sp)+,d2-d5/a2
+        rts
+
+save_ppm_frame:
+        movem.l d2-d4/a6,-(sp)
+        move.l  DosBase(pc),a6
+        move.l  a0,d1
+        move.l  #MODE_NEWFILE,d2
+        jsr     _LVOOpen(a6)
+        move.l  d0,d4
+        beq.s   .sx
+        move.l  d4,d1
+        lea     ppm_hdr(pc),a0
+        move.l  a0,d2
+        moveq   #15,d3
+        jsr     _LVOWrite(a6)
+        move.l  d4,d1
+        move.l  ScrBack,d2
+        move.l  #1280*720*3,d3
+        jsr     _LVOWrite(a6)
+        move.l  d4,d1
+        jsr     _LVOClose(a6)
+.sx:    movem.l (sp)+,d2-d4/a6
+        rts
+
+write_lvlerr_file:
+        movem.l d2-d4/a6,-(sp)
+        move.l  DosBase(pc),a6
+        lea     lvlerr_file(pc),a0
+        move.l  a0,d1
+        move.l  #MODE_NEWFILE,d2
+        jsr     _LVOOpen(a6)
+        move.l  d0,d4
+        beq.s   .wx
+        move.l  LvlLoadErr,d0
+        add.b   #'0',d0
+        lea     lvlerr_ch(pc),a0
+        move.b  d0,(a0)
+        move.l  d4,d1
+        move.l  a0,d2
+        moveq   #1,d3
+        jsr     _LVOWrite(a6)
+        move.l  d4,d1
+        jsr     _LVOClose(a6)
+.wx:    movem.l (sp)+,d2-d4/a6
+        rts
+lvlerr_file: dc.b "RAM:lvlerr.txt",0
+lvlerr_ch:   dc.b "0",0
+        even
+
+print_str:
+        movem.l d2-d3/a6,-(sp)
+        move.l  a0,d2
+        moveq   #0,d3
+.l:     tst.b   (a0)+
+        beq.s   .w
+        addq.l  #1,d3
+        bra.s   .l
+.w:     move.l  DosBase(pc),a6
+        move.l  StdOut(pc),d1
+        beq.s   .w2
+        jsr     _LVOWrite(a6)
+.w2:    move.l  LogFH(pc),d1
+        beq.s   .w3
+        jsr     _LVOWrite(a6)
+.w3:    movem.l (sp)+,d2-d3/a6
+        rts
+
+print_dec:
+        movem.l d2-d3/a0-a1,-(sp)
+        lea     decbuf+12(pc),a0
+        clr.b   (a0)
+        tst.l   d0
+        bne.s   .dl
+        move.b  #'0',-(a0)
+        bra.s   .dp
+.dl:    moveq   #0,d1
+        divu.l  #10,d1:d0
+        add.b   #'0',d1
+        move.b  d1,-(a0)
+        tst.l   d0
+        bne.s   .dl
+.dp:    bsr     print_str
+        movem.l (sp)+,d2-d3/a0-a1
+        rts
+
+dosname:    dc.b "dos.library",0
+timername:  dc.b "timer.device",0
+logname:    dc.b "RAM:shooter.log",0
+simfile:    dc.b "RAM:SIM",0
+snap1_name: dc.b "RAM:snap1.ppm",0
+snap2_name: dc.b "RAM:snap2.ppm",0
+snap3_name: dc.b "RAM:snap3.ppm",0
+ppm_hdr:    dc.b "P6",10,"1280 720",10,"255",10,0
+arg_tmpl:   dc.b "SIM/S",0
+msg_simok:  dc.b "MODE: SIM=1 (300 frames / 6s diag)",10,0
+msg_lvlerr: dc.b "LVLERR=",0
+msg_nosim:  dc.b "MODE: INTERACTIVE (ESC to quit)",10,0
+msg_f:      dc.b "V4_TileShooter;FRAMES=",0
+msg_s:      dc.b ";SHOTS=",0
+msg_px:     dc.b ";PX=",0
+msg_py:     dc.b ";PY=",0
+msg_tk:     dc.b ";TICKS=",0
+msg_ht:     dc.b ";HITS=",0
+msg_kl:     dc.b ";KILLS=",0
+msg_tc:     dc.b ";TILECRASH=",0
+msg_tb:     dc.b ";TILESBROKEN=",0
+msg_rt:     dc.b ";RENDERTICKS=",0
+msg_ef:     dc.b ";EFREQ=",0
+msg_nl:     dc.b 10,0
+        even
+DosBase:    dc.l 0
+TimerBase:  dc.l 0
+StdOut:     dc.l 0
+LogFH:      dc.l 0
+AutoSimExit:dc.l 0
+ArgArray:   dc.l 0
+RdArgsPtr:  dc.l 0
+MapMem:     dc.l 0
+PlayerX:    dc.l 200
+PlayerY:    dc.l 340
+CamX:       dc.l 0
+CamY:       dc.l 0
+CurInput:   dc.l 0
+FireCD:     dc.l 0
+BeamCharge: dc.l 0
+WasFireDown:dc.l 0
+ForceState: dc.l 0
+        xdef    ForceX
+        xdef    ForceY
+ForceX:     dc.l 342
+ForceY:     dc.l 344
+ShotsFired: dc.l 0
+FrameCount: dc.l 0
+EcStart:        dc.l 0
+FrameEcStart:   dc.l 0
+RenderTicksSum: dc.l 0
+LastRenderTicks:dc.l 0
+TicksRes:       dc.l 0
+EcNow:      dc.l 0,0
+decbuf:     ds.b 16
+TimerReq:   ds.b 48
+Bullets:    ds.l MAX_BULLETS*4          ; active, x, y, vy
+
+; ----------------------------------------------------------------------------
+; draw_beam_gauge - Live Wave Cannon / Diffusion Charge bar in HUD (x=416..776)
+; ----------------------------------------------------------------------------
+draw_beam_gauge:
+        movem.l d2-d7/a0-a1,-(sp)
+        move.l  BeamCharge(pc),d4
+        mulu.l  #360,d4
+        moveq   #0,d5
+        divu.l  #100,d5:d4              ; d4 = filled width 0..360 px
+        move.l  ScrBack,a1
+        add.l   #694*3840+416*3,a1
+        moveq   #12,d5                  ; 13 rows tall (y=694..706)
+.bgr:   move.l  a1,a0
+        move.l  #359,d2
+.bgx:   move.l  #359,d3
+        sub.l   d2,d3                   ; col 0..359
+        cmp.l   d4,d3
+        bhs.s   .bg_empty
+        ; Diffusion window (BeamCharge >= 85) -> bright orange-gold flash!
+        cmp.l   #85,BeamCharge
+        blt.s   .bg_norm
+        move.b  #$FF,(a0)+
+        move.b  #$D0,(a0)+
+        move.b  #$30,(a0)+
+        bra.s   .bgn
+.bg_norm:
+        ; Cyan -> Yellow gradient
+        move.l  d3,d6
+        lsr.l   #1,d6
+        add.l   #40,d6
+        cmp.l   #255,d6
+        ble.s   .rok
+        move.l  #255,d6
+.rok:   move.b  d6,(a0)+                ; R
+        move.b  #$E8,(a0)+              ; G
+        move.l  #255,d6
+        sub.l   d3,d6
+        bge.s   .bok2
+        moveq   #20,d6
+.bok2:  move.b  d6,(a0)+                ; B
+        bra.s   .bgn
+.bg_empty:
+        move.b  #$0C,(a0)+
+        move.b  #$12,(a0)+
+        move.b  #$1E,(a0)+
+.bgn:   dbra    d2,.bgx
+        add.l   #3840,a1
+        dbra    d5,.bgr
+        movem.l (sp)+,d2-d7/a0-a1
+        rts
+
+; ----------------------------------------------------------------------------
+; draw_lives_hud - Mask out lost ship icons in bottom-right HUD (930/975/1020)
+; ----------------------------------------------------------------------------
+draw_lives_hud:
+        movem.l d2-d6/a0-a1,-(sp)
+        move.l  Lives,d4                ; 1..3 remaining
+        moveq   #2,d7                   ; icon index 2..0
+.li_loop:
+        move.l  d7,d0
+        addq.l  #1,d0
+        cmp.l   d4,d0
+        ble.s   .li_keep
+        ; Mask out icon at x = 928 + d7*45, y = 692..710 (36x18 px)
+        move.l  d7,d1
+        mulu.l  #45,d1
+        add.l   #928,d1
+        mulu.l  #3,d1
+        move.l  ScrBack,a1
+        add.l   #692*3840,a1
+        add.l   d1,a1
+        moveq   #17,d5
+.lr:    move.l  a1,a0
+        moveq   #35,d6
+.lx:    move.b  #$16,(a0)+
+        move.b  #$1C,(a0)+
+        move.b  #$28,(a0)+
+        dbra    d6,.lx
+        add.l   #3840,a1
+        dbra    d5,.lr
+.li_keep:
+        dbra    d7,.li_loop
+        movem.l (sp)+,d2-d6/a0-a1
+        rts
+
+; ----------------------------------------------------------------------------
+; draw_score_hud - Draw 6-digit live Score at top-left (x=20, y=14)
+; ----------------------------------------------------------------------------
+draw_score_hud:
+        movem.l d2-d7/a2-a3,-(sp)
+        move.l  Score,d0
+        lea     hud_score_buf+6(pc),a3
+        clr.b   (a3)
+        moveq   #5,d7
+.sc_lp: moveq   #0,d5
+        divu.l  #10,d5:d0
+        add.b   #'0',d5
+        move.b  d5,-(a3)
+        dbra    d7,.sc_lp
+        move.l  a3,a2
+        move.l  #20,d2
+        move.l  #14,d3
+        move.l  #$00FFFFFF,d4
+        bsr     hud_draw_str
+        movem.l (sp)+,d2-d7/a2-a3
+        rts
+
+hud_score_buf:  ds.b 10
+        even
+
+; ----------------------------------------------------------------------------
+; draw_hud_stats - Draw "1280X720 24B" + live "XX.XMS" into bottom HUD bar
+; ----------------------------------------------------------------------------
+draw_hud_stats:
+        movem.l d2-d7/a2-a4,-(sp)
+        ; Static resolution & bit depth at x=64, y=695 (scale 2x2)
+        lea     hud_mode_str(pc),a2
+        move.l  #64,d2
+        move.l  #695,d3
+        move.l  #$00D0F0FF,d4           ; R=D0, G=F0, B=FF (light cyan-white)
+        bsr     hud_draw_str
+
+        ; Compute live frame time in tenths of ms: (LastRenderTicks * 10000) / DispEFreq
+        move.l  LastRenderTicks(pc),d0
+        move.l  DispEFreq,d1
+        beq.s   .skip_ft
+        mulu.l  #10000,d0
+        moveq   #0,d5
+        divu.l  d1,d5:d0                ; d0 = tenths of ms
+        cmp.l   #999,d0
+        ble.s   .ok_ft
+        move.l  #999,d0
+.ok_ft:
+        lea     hud_ft_buf(pc),a3
+        moveq   #0,d5
+        divu.l  #100,d5:d0              ; d0 = tens, d5 = rem 0..99
+        tst.l   d0
+        beq.s   .sp_tens
+        add.b   #'0',d0
+        bra.s   .wr_tens
+.sp_tens:
+        moveq   #' ',d0
+.wr_tens:
+        move.b  d0,(a3)+
+        move.l  d5,d0
+        moveq   #0,d5
+        divu.l  #10,d5:d0               ; d0 = ones, d5 = tenths
+        add.b   #'0',d0
+        move.b  d0,(a3)+
+        move.b  #'.',(a3)+
+        add.b   #'0',d5
+        move.b  d5,(a3)+
+        move.b  #'M',(a3)+
+        move.b  #'S',(a3)+
+        clr.b   (a3)
+
+        lea     hud_ft_buf(pc),a2
+        move.l  #184,d2
+        move.l  #695,d3
+        move.l  #$00FFE860,d4           ; bright yellow
+        bsr     hud_draw_str
+.skip_ft:
+        movem.l (sp)+,d2-d7/a2-a4
+        rts
+
+; a2 = null-terminated str, d2 = x, d3 = y, d4 = $00RRGGBB
+hud_draw_str:
+        movem.l d2-d7/a2-a4,-(sp)
+        move.l  ScrBack,a4
+        mulu.l  #1280*3,d3
+        add.l   d3,a4                   ; row base
+.ch_loop:
+        moveq   #0,d0
+        move.b  (a2)+,d0
+        beq     .done
+        bsr     hud_glyph_ptr           ; -> a0 = 5-byte glyph (bits 2..0)
+        moveq   #0,d5                   ; row 0..4
+.gr:    move.b  (a0)+,d6
+        moveq   #2,d7                   ; col 0..2
+.gc:    btst    d7,d6
+        beq.s   .next_c
+        ; x = d2 + (2-d7)*2, y_off = d5*2 * 3840 (2x2 pixel block)
+        moveq   #2,d1
+        sub.l   d7,d1
+        lsl.l   #1,d1
+        add.l   d2,d1
+        mulu.l  #3,d1
+        move.l  a4,a1
+        add.l   d1,a1
+        move.l  d5,d1
+        mulu.l  #1280*3*2,d1
+        add.l   d1,a1
+        ; Extract R, G, B from d4
+        move.l  d4,d0
+        swap    d0
+        move.b  d0,(a1)
+        move.b  d0,3(a1)
+        move.b  d0,3840(a1)
+        move.b  d0,3843(a1)
+        move.l  d4,d0
+        lsr.l   #8,d0
+        move.b  d0,1(a1)
+        move.b  d0,4(a1)
+        move.b  d0,3841(a1)
+        move.b  d0,3844(a1)
+        move.b  d4,2(a1)
+        move.b  d4,5(a1)
+        move.b  d4,3842(a1)
+        move.b  d4,3845(a1)
+.next_c:
+        dbra    d7,.gc
+        addq.l  #1,d5
+        cmp.l   #5,d5
+        blt.s   .gr
+        addq.l  #8,d2                   ; advance 8 px per char
+        bra     .ch_loop
+.done:  movem.l (sp)+,d2-d7/a2-a4
+        rts
+
+; d0 = ASCII char -> a0 = 5-byte 3x5 bitmap glyph
+hud_glyph_ptr:
+        lea     hud_glyphs(pc),a0
+        cmp.b   #'0',d0
+        blt.s   .chk_sp
+        cmp.b   #'9',d0
+        bgt.s   .chk_lt
+        sub.b   #'0',d0
+        bra.s   .mul
+.chk_sp:
+        cmp.b   #'.',d0
+        beq.s   .dot
+        moveq   #15,d0                  ; space
+        bra.s   .mul
+.dot:   moveq   #10,d0
+        bra.s   .mul
+.chk_lt:
+        cmp.b   #'X',d0
+        bne.s   .cB
+        moveq   #11,d0
+        bra.s   .mul
+.cB:    cmp.b   #'B',d0
+        bne.s   .cM
+        moveq   #12,d0
+        bra.s   .mul
+.cM:    cmp.b   #'M',d0
+        bne.s   .cS
+        moveq   #13,d0
+        bra.s   .mul
+.cS:    cmp.b   #'S',d0
+        bne.s   .sp
+        moveq   #14,d0
+        bra.s   .mul
+.sp:    moveq   #15,d0
+.mul:   mulu.l  #5,d0
+        add.l   d0,a0
+        rts
+
+hud_mode_str:   dc.b "1280X720 24B",0
+hud_ft_buf:     ds.b 12
+        even
+hud_glyphs:
+        dc.b 7,5,5,5,7                  ; 0
+        dc.b 2,6,2,2,7                  ; 1
+        dc.b 7,1,7,4,7                  ; 2
+        dc.b 7,1,7,1,7                  ; 3
+        dc.b 5,5,7,1,1                  ; 4
+        dc.b 7,4,7,1,7                  ; 5
+        dc.b 7,4,7,5,7                  ; 6
+        dc.b 7,1,1,1,1                  ; 7
+        dc.b 7,5,7,5,7                  ; 8
+        dc.b 7,5,7,1,7                  ; 9
+        dc.b 0,0,0,0,2                  ; . (10)
+        dc.b 5,5,2,5,5                  ; X (11)
+        dc.b 6,5,6,5,6                  ; B (12)
+        dc.b 5,7,5,5,5                  ; M (13)
+        dc.b 7,4,7,1,7                  ; S (14)
+        dc.b 0,0,0,0,0                  ; space (15)
+        even
+
+        section data,data
+        cnop    0,64
+TileSetBin: incbin "assets/tileset.bin"
+        cnop    0,64
+ShipMidSpr: incbin "assets/ship_mid.bin"
+        cnop    0,64
+ShipUpSpr:  incbin "assets/ship_up.bin"
+        cnop    0,64
+ShipDnSpr:  incbin "assets/ship_dn.bin"
+        cnop    0,64
+ForceSpr:   incbin "assets/force.bin"
+        cnop    0,64
+OptionSpr:  incbin "assets/option.bin"
+        cnop    0,64
+LaserSpr:   incbin "assets/laser.bin"
+        cnop    0,64
+ThrusterSpr:incbin "assets/thruster.bin"
+        cnop    0,64
+HudSpr:     incbin "assets/hud.bin"

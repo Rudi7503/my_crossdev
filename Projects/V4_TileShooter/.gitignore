@@ -1,0 +1,5 @@
+*.o
+V4_TileShooter
+*.ppm
+*.log
+__pycache__/

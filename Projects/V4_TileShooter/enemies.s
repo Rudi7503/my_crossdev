@@ -1,0 +1,1370 @@
+; ============================================================================
+; enemies.s - Enemy Waves, AABB Bullet Collision & Additive/Alpha Explosions
+; ============================================================================
+
+        xdef    _EnemiesInit
+        xdef    _EnemiesFree
+        xdef    _EnemiesUpdate
+        xdef    _EnemiesDraw
+        xdef    _EnemiesSpawnExpl
+        xdef    HitsCount
+        xdef    KillsCount
+        xdef    TileCrashCount
+        xdef    Score
+        xdef    Lives
+        xdef    InvulTimer
+        xdef    PlayerDeathTimer
+        xdef    WeaponType
+
+        xref    ScrBack
+        xref    _BlitKey24
+        xref    _BlitAlpha24
+        xref    _BlitAdd24
+        xref    _TileIsSolid
+        xref    _TileDamage
+        xref    _AudioPlaySFX
+        xref    ForceX
+        xref    ForceY
+        xref    PlayerX
+        xref    PlayerY
+
+_LVOAllocVec    equ -684
+_LVOFreeVec     equ -690
+
+MAX_ENEMIES     equ 16
+MAX_EXPL        equ 16
+MAX_BULLETS     equ 32
+
+        section code,code
+
+; ----------------------------------------------------------------------------
+; _EnemiesInit -> d0 = 1 OK, 0 Fail
+; ----------------------------------------------------------------------------
+_EnemiesInit:
+        lea     Enemies(pc),a0
+        moveq   #MAX_ENEMIES*7-1,d0
+.ce:    clr.l   (a0)+
+        dbra    d0,.ce
+
+        lea     Explosions(pc),a0
+        moveq   #MAX_EXPL*4-1,d0
+.cx:    clr.l   (a0)+
+        dbra    d0,.cx
+
+        lea     BossOrbs(pc),a0
+        moveq   #8*4-1,d0
+.co:    clr.l   (a0)+
+        dbra    d0,.co
+
+        clr.l   SpawnTimer
+        clr.l   WaveSeed
+        clr.l   HitsCount
+        clr.l   KillsCount
+        clr.l   TileCrashCount
+        clr.l   BossTimer
+        clr.l   BossRecoil
+        clr.l   BossActive
+        move.l  #100,BossHP
+        clr.l   BossFlash
+        clr.l   BossDeathTimer
+        clr.l   BossDefeated
+        clr.l   BossPartsOn
+        clr.l   PlayerDeathTimer
+        clr.l   Score
+        move.l  #3,Lives
+        clr.l   InvulTimer
+        clr.l   WeaponType
+        clr.l   PowActive
+        clr.l   PowKillCnt
+        move.l  #1280,BossX
+        move.l  #192,BossY
+        moveq   #1,d0
+        rts
+
+_EnemiesFree:
+        rts
+
+; ----------------------------------------------------------------------------
+; _EnemiesUpdate - a0 = Bullets array, d0 = CamX, d1 = CamY
+;   Enemy struct (28 bytes / 7 longs):
+;     0: active, 4: x (screen), 8: y (screen), 12: vx, 16: vy, 20: hp, 24: type (0=dumb, 1=evasive)
+; ----------------------------------------------------------------------------
+_EnemiesUpdate:
+        movem.l d2-d7/a2-a4,-(sp)
+        move.l  a0,a4                   ; save Bullets ptr
+        move.l  d0,CurCamX
+        move.l  d1,CurCamY
+
+        ; --- 1) Scripted Stage-1 Wave Choreography (then periodic boss escorts) ---
+        move.l  BossTimer(pc),d0
+        cmp.l   #30,d0
+        beq.s   .wave_v
+        cmp.l   #110,d0
+        beq.s   .wave_pincer
+        cmp.l   #200,d0
+        beq.s   .wave_swarm
+        cmp.l   #290,d0
+        blt.s   .wave_esc
+        cmp.l   #420,d0
+        blt.s   .move_en                ; quiet dramatic pause for Boss Warning & Entrance!
+.wave_esc:
+        move.l  SpawnTimer(pc),d0
+        beq.s   .do_spawn
+        subq.l  #1,d0
+        move.l  d0,SpawnTimer
+        bra.s   .move_en
+.do_spawn:
+        bsr     spawn_enemy
+        move.l  #24,SpawnTimer
+        bra.s   .move_en
+.wave_v:
+        move.l  #1240,d0
+        move.l  #260,d1
+        moveq   #0,d2
+        bsr     spawn_enemy_at
+        move.l  #1200,d0
+        move.l  #350,d1
+        moveq   #0,d2
+        bsr     spawn_enemy_at
+        move.l  #1240,d0
+        move.l  #440,d1
+        moveq   #0,d2
+        bsr     spawn_enemy_at
+        bra.s   .move_en
+.wave_pincer:
+        move.l  #1220,d0
+        move.l  #170,d1
+        moveq   #1,d2
+        bsr     spawn_enemy_at
+        move.l  #1260,d0
+        move.l  #230,d1
+        moveq   #1,d2
+        bsr     spawn_enemy_at
+        move.l  #1220,d0
+        move.l  #470,d1
+        moveq   #1,d2
+        bsr     spawn_enemy_at
+        move.l  #1260,d0
+        move.l  #530,d1
+        moveq   #1,d2
+        bsr     spawn_enemy_at
+        bra.s   .move_en
+.wave_swarm:
+        move.l  #1220,d0
+        move.l  #250,d1
+        moveq   #0,d2
+        bsr     spawn_enemy_at
+        move.l  #1250,d0
+        move.l  #360,d1
+        moveq   #0,d2
+        bsr     spawn_enemy_at
+        move.l  #1220,d0
+        move.l  #470,d1
+        moveq   #0,d2
+        bsr     spawn_enemy_at
+
+        ; --- 2) Move active enemies + Dodge AI (type 1) + Background Tile Collision ---
+.move_en:
+        lea     Enemies(pc),a2
+        moveq   #MAX_ENEMIES-1,d7
+.el:    tst.l   (a2)                    ; active?
+        beq     .en
+
+        ; Type 1 (Evasive): scan incoming bullets and dodge up/down!
+        tst.l   24(a2)
+        beq.s   .do_move
+        move.l  4(a2),d2                ; ex
+        move.l  8(a2),d3                ; ey
+        move.l  a4,a3
+        moveq   #MAX_BULLETS-1,d6
+.dg:    tst.l   (a3)
+        beq.s   .dgn
+        move.l  4(a3),d0                ; bx
+        cmp.l   d2,d0
+        bge.s   .dgn                    ; bullet already past enemy
+        move.l  d2,d1
+        sub.l   d0,d1
+        cmp.l   #220,d1                 ; within 220px ahead?
+        bgt.s   .dgn
+        move.l  8(a3),d0                ; by
+        sub.l   d3,d0
+        move.l  d0,d1
+        bge.s   .dabs
+        neg.l   d1
+.dabs:  cmp.l   #36,d1                  ; in vertical danger lane?
+        bgt.s   .dgn
+        ; Dodge away from bullet!
+        tst.l   d0
+        bge.s   .dodge_up
+        move.l  #5,16(a2)               ; dodge down
+        bra.s   .do_move
+.dodge_up:
+        move.l  #-5,16(a2)              ; dodge up
+        bra.s   .do_move
+.dgn:   add.l   #16,a3
+        dbra    d6,.dg
+
+.do_move:
+        move.l  4(a2),d0                ; x
+        add.l   12(a2),d0               ; + vx
+        cmp.l   #-32,d0
+        bgt.s   .xok
+        clr.l   (a2)                    ; left screen
+        bra     .en
+.xok:   move.l  d0,4(a2)
+        move.l  8(a2),d1                ; y
+        add.l   16(a2),d1               ; + vy
+        cmp.l   #16,d1
+        bge.s   .y1
+        moveq   #16,d1
+        neg.l   16(a2)
+.y1:    cmp.l   #624,d1
+        ble.s   .y2
+        move.l  #624,d1
+        neg.l   16(a2)
+.y2:    move.l  d1,8(a2)
+
+        ; Check Background Tilemap Collision at enemy center (ex+16, ey+16)
+        move.l  4(a2),d0
+        add.l   #16,d0
+        add.l   CurCamX(pc),d0
+        move.l  8(a2),d1
+        add.l   #16,d1
+        add.l   CurCamY(pc),d1
+        movem.l d0-d1,-(sp)
+        bsr     _TileIsSolid
+        tst.l   d0
+        beq.s   .no_tcrash
+        movem.l (sp)+,d0-d1
+        bsr     _TileDamage             ; destroy tile if destructible (4..5)
+        ; Crashed into solid background tile -> explode!
+        clr.l   (a2)
+        addq.l  #1,TileCrashCount
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        bsr     spawn_explosion
+        bra.s   .en
+.no_tcrash:
+        addq.l  #8,sp
+
+        ; --- 2b) Enemy Body vs Force Pod (indestructible ramming shield!) ---
+        move.l  4(a2),d0                ; ex
+        move.l  8(a2),d1                ; ey
+        move.l  ForceX,d2
+        sub.l   #64,d2
+        cmp.l   d2,d0
+        blt.s   .chk_pl_col
+        add.l   #120,d2
+        cmp.l   d2,d0
+        bgt.s   .chk_pl_col
+        move.l  ForceY,d2
+        sub.l   #44,d2
+        cmp.l   d2,d1
+        blt.s   .chk_pl_col
+        add.l   #100,d2
+        cmp.l   d2,d1
+        bgt.s   .chk_pl_col
+        ; Force Pod rammed & destroyed enemy!
+        clr.l   (a2)
+        addq.l  #1,KillsCount
+        add.l   #500,Score
+        bsr     spawn_explosion
+        movem.l d0-d1,-(sp)
+        moveq   #2,d0                   ; SFX_EXPL
+        move.l  #195,d1
+        bsr     _AudioPlaySFX
+        movem.l (sp)+,d0-d1
+        bra     .en
+
+.chk_pl_col:
+        ; --- 2c) Enemy Body vs Player Ship Collision! ---
+        tst.l   InvulTimer(pc)
+        bne.s   .en
+        move.l  4(a2),d0                ; ex
+        move.l  8(a2),d1                ; ey
+        move.l  PlayerX,d2
+        sub.l   #58,d2
+        cmp.l   d2,d0
+        blt.s   .en
+        add.l   #154,d2
+        cmp.l   d2,d0
+        bgt.s   .en
+        move.l  PlayerY,d2
+        sub.l   #38,d2
+        cmp.l   d2,d1
+        blt.s   .en
+        add.l   #90,d2
+        cmp.l   d2,d1
+        bgt.s   .en
+        ; Direct collision with enemy -> BOTH explode!
+        clr.l   (a2)
+        move.l  #65,PlayerDeathTimer
+        move.l  #125,InvulTimer
+        move.l  PlayerX,d0
+        add.l   #16,d0
+        move.l  PlayerY,d1
+        add.l   #4,d1
+        bsr     spawn_explosion
+        add.l   #32,d0
+        add.l   #10,d1
+        bsr     spawn_explosion
+        add.l   #28,d0
+        sub.l   #12,d1
+        bsr     spawn_explosion
+        movem.l d0-d1,-(sp)
+        moveq   #6,d0                   ; SFX_BIGEXPL (1.6s blast!)
+        move.l  #255,d1
+        bsr     _AudioPlaySFX
+        movem.l (sp)+,d0-d1
+        subq.l  #1,Lives
+        bgt.s   .en
+        move.l  #3,Lives                ; auto-reset lives for continuous play
+
+.en:    add.l   #28,a2
+        dbra    d7,.el
+
+        ; --- 3) AABB Collision: Bullets (16x8) vs Enemies (32x32) ---
+        move.l  a4,a3                   ; Bullets
+        moveq   #MAX_BULLETS-1,d6
+.bl:    tst.l   (a3)
+        beq     .bn
+        move.l  4(a3),d2                ; bx
+        move.l  8(a3),d3                ; by
+
+        lea     Enemies(pc),a2
+        moveq   #MAX_ENEMIES-1,d7
+.cl:    tst.l   (a2)
+        beq.s   .cn
+        move.l  4(a2),d0                ; ex
+        sub.l   d2,d0
+        bge.s   .ax
+        neg.l   d0
+.ax:    cmp.l   #48,d0
+        bge.s   .cn
+        move.l  8(a2),d1                ; ey
+        add.l   #24,d1                  ; center y vs bullet
+        sub.l   d3,d1
+        bge.s   .ay
+        neg.l   d1
+.ay:    cmp.l   #30,d1
+        bge.s   .cn
+
+        ; Hit!
+        clr.l   (a3)                    ; deactivate bullet
+        addq.l  #1,HitsCount
+        add.l   #100,Score
+        subq.l  #1,20(a2)               ; hp--
+        bgt.s   .en_hit_sfx
+        ; Killed!
+        clr.l   (a2)
+        addq.l  #1,KillsCount
+        add.l   #500,Score
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        bsr     spawn_explosion
+        movem.l d0-d1,-(sp)
+        moveq   #2,d0                   ; SFX_EXPL
+        move.l  #190,d1
+        bsr     _AudioPlaySFX
+        movem.l (sp)+,d0-d1
+        ; Drop POW-Armor Crystal every 3rd kill!
+        addq.l  #1,PowKillCnt
+        cmp.l   #3,PowKillCnt
+        blt.s   .bn
+        clr.l   PowKillCnt
+        move.l  #1,PowActive
+        move.l  4(a2),PowX
+        move.l  8(a2),PowY
+        bra.s   .bn
+.en_hit_sfx:
+        movem.l d0-d1,-(sp)
+        moveq   #3,d0                   ; SFX_HIT
+        move.l  #120,d1
+        bsr     _AudioPlaySFX
+        movem.l (sp)+,d0-d1
+        bra.s   .bn
+
+.cn:    add.l   #28,a2
+        dbra    d7,.cl
+
+        ; --- 3b) Bullet vs Boss Hitbox (only when BossActive != 0 and not defeated!) ---
+        tst.l   BossDefeated(pc)
+        bne     .bn
+        tst.l   BossActive(pc)
+        beq     .bn
+        move.l  BossX(pc),d0
+        add.l   #40,d0
+        cmp.l   d0,d2
+        blt.s   .bn
+        add.l   #240,d0
+        cmp.l   d0,d2
+        bgt.s   .bn
+        move.l  BossY(pc),d1
+        add.l   #20,d1
+        cmp.l   d1,d3
+        blt.s   .bn
+        add.l   #270,d1
+        cmp.l   d1,d3
+        bgt.s   .bn
+        ; Boss HIT!
+        clr.l   (a3)                    ; deactivate bullet
+        tst.l   BossDeathTimer(pc)
+        bne.s   .bn                     ; already exploding!
+        addq.l  #1,HitsCount
+        add.l   #100,Score
+        move.l  #4,BossFlash
+        move.l  d2,d0
+        move.l  d3,d1
+        sub.l   #16,d1
+        bsr     spawn_explosion
+        movem.l d0-d1,-(sp)
+        moveq   #3,d0                   ; SFX_HIT
+        move.l  #125,d1
+        bsr     _AudioPlaySFX
+        movem.l (sp)+,d0-d1
+        subq.l  #1,BossHP
+        bgt.s   .bn
+        ; Boss defeated! Start 80-frame (~1.6s) shaking chain-explosion!
+        addq.l  #1,KillsCount
+        add.l   #5000,Score
+        move.l  #80,BossDeathTimer
+        clr.l   BossHP
+        movem.l d0-d1,-(sp)
+        moveq   #6,d0                   ; SFX_BIGEXPL (1.6s massive cinematic blast!)
+        move.l  #255,d1
+        bsr     _AudioPlaySFX
+        movem.l (sp)+,d0-d1
+
+.bn:    add.l   #16,a3
+        dbra    d6,.bl
+
+        ; --- 4) Update BossDeathTimer -> Shatter into 4 falling pieces -> Gone forever! ---
+        tst.l   BossDeathTimer(pc)
+        beq     .upd_bparts
+        subq.l  #1,BossDeathTimer
+        move.l  BossDeathTimer(pc),d0
+        beq.s   .bdeath_shatter
+        ; Violent death shake (+-5px) while exploding!
+        btst    #0,d0
+        beq.s   .shk_l
+        addq.l  #5,BossX
+        bra.s   .shk_ok
+.shk_l: subq.l  #5,BossX
+.shk_ok:
+        cmp.l   #40,d0
+        bne.s   .bchk_tick
+        moveq   #6,d0                   ; 2nd massive blast right before shatter!
+        move.l  #255,d1
+        bsr     _AudioPlaySFX
+        bra.s   .bspawn
+.bchk_tick:
+        and.l   #3,d0
+        bne     .upd_bparts
+.bspawn:
+        move.l  BossX(pc),d0
+        move.l  BossDeathTimer(pc),d2
+        mulu.l  #29,d2
+        and.l   #255,d2
+        add.l   d2,d0
+        move.l  BossY(pc),d1
+        move.l  BossDeathTimer(pc),d2
+        mulu.l  #43,d2
+        and.l   #255,d2
+        add.l   d2,d1
+        bsr     spawn_explosion
+        move.l  BossX(pc),d0
+        add.l   #70,d0
+        move.l  BossY(pc),d1
+        add.l   #100,d1
+        bsr     spawn_explosion
+        add.l   #110,d0
+        add.l   #50,d1
+        bsr     spawn_explosion
+        move.l  BossDeathTimer(pc),d0
+        and.l   #7,d0
+        bne.s   .upd_bparts
+        moveq   #2,d0
+        move.l  #220,d1
+        bsr     _AudioPlaySFX
+        bra.s   .upd_bparts
+.bdeath_shatter:
+        ; Boss explodes into 4 falling 160x160 pieces & NEVER comes back!
+        move.l  #1,BossDefeated
+        clr.l   BossActive
+        move.l  #1,BossPartsOn
+        move.l  BossX(pc),d0
+        move.l  BossY(pc),d1
+        lea     BossParts(pc),a0
+        ; Piece 0 (Top-Left: skull)
+        move.l  d0,(a0)
+        move.l  d1,4(a0)
+        move.l  #-3,8(a0)
+        move.l  #-5,12(a0)
+        ; Piece 1 (Top-Right: crest)
+        move.l  d0,16(a0)
+        add.l   #160,16(a0)
+        move.l  d1,20(a0)
+        move.l  #2,24(a0)
+        move.l  #-6,28(a0)
+        ; Piece 2 (Bottom-Left: twin cannons)
+        move.l  d0,32(a0)
+        move.l  d1,36(a0)
+        add.l   #160,36(a0)
+        move.l  #-2,40(a0)
+        move.l  #-2,44(a0)
+        ; Piece 3 (Bottom-Right: torso/tail)
+        move.l  d0,48(a0)
+        add.l   #160,48(a0)
+        move.l  d1,52(a0)
+        add.l   #160,52(a0)
+        move.l  #2,56(a0)
+        move.l  #-3,60(a0)
+        ; Final shattering boom!
+        moveq   #6,d0
+        move.l  #255,d1
+        bsr     _AudioPlaySFX
+        ; Clear all active purple boss orbs
+        lea     BossOrbs(pc),a0
+        moveq   #8*4-1,d0
+.co_clr:clr.l   (a0)+
+        dbra    d0,.co_clr
+
+.upd_bparts:
+        tst.l   BossPartsOn(pc)
+        beq.s   .no_bdeath
+        lea     BossParts(pc),a2
+        moveq   #0,d6                   ; count still on-screen
+        moveq   #3,d7
+.bp_lp: move.l  4(a2),d1
+        cmp.l   #740,d1
+        bge.s   .bp_nxt
+        addq.l  #1,d6
+        move.l  8(a2),d0
+        add.l   d0,(a2)                 ; x += vx
+        move.l  12(a2),d0
+        add.l   d0,4(a2)                ; y += vy
+        ; Gravity every 3rd frame
+        move.l  BossTimer(pc),d2
+        and.l   #3,d2
+        bne.s   .bp_tr
+        addq.l  #1,12(a2)               ; vy += 1
+.bp_tr: ; Trailing explosion smoke every 4th frame
+        move.l  BossTimer(pc),d2
+        add.l   d7,d2
+        and.l   #3,d2
+        bne.s   .bp_nxt
+        move.l  (a2),d0
+        add.l   #56,d0
+        move.l  4(a2),d1
+        add.l   #56,d1
+        bsr     spawn_explosion
+.bp_nxt:add.l   #16,a2
+        dbra    d7,.bp_lp
+        tst.l   d6
+        bne.s   .no_bdeath
+        clr.l   BossPartsOn             ; all pieces fell off-screen!
+.no_bdeath:
+        tst.l   PlayerDeathTimer(pc)
+        beq.s   .no_pdeath
+        subq.l  #1,PlayerDeathTimer
+        move.l  PlayerDeathTimer(pc),d0
+        and.l   #3,d0
+        bne.s   .no_pdeath
+        ; Keep erupting fireballs across the destroyed Player Ship!
+        move.l  PlayerX,d0
+        move.l  PlayerDeathTimer(pc),d2
+        mulu.l  #17,d2
+        and.l   #95,d2
+        add.l   d2,d0
+        move.l  PlayerY,d1
+        move.l  PlayerDeathTimer(pc),d2
+        mulu.l  #13,d2
+        and.l   #47,d2
+        add.l   d2,d1
+        bsr     spawn_explosion
+        move.l  PlayerX,d0
+        add.l   #36,d0
+        move.l  PlayerY,d1
+        add.l   #10,d1
+        bsr     spawn_explosion
+.no_pdeath:
+        tst.l   InvulTimer(pc)
+        ble.s   .no_inv
+        subq.l  #1,InvulTimer
+.no_inv:
+        tst.l   PowActive(pc)
+        beq.s   .no_pow
+        subq.l  #2,PowX
+        bgt.s   .pow_col
+        clr.l   PowActive
+        bra.s   .no_pow
+.pow_col:
+        ; Check pickup by Player Ship or Force Pod!
+        move.l  PowX(pc),d0
+        move.l  PowY(pc),d1
+        move.l  PlayerX,d2
+        sub.l   #20,d2
+        cmp.l   d2,d0
+        blt.s   .chk_fpow
+        add.l   #156,d2
+        cmp.l   d2,d0
+        bgt.s   .chk_fpow
+        move.l  PlayerY,d2
+        sub.l   #20,d2
+        cmp.l   d2,d1
+        blt.s   .chk_fpow
+        add.l   #96,d2
+        cmp.l   d2,d1
+        bgt.s   .chk_fpow
+        bra.s   .got_pow
+.chk_fpow:
+        move.l  ForceX,d2
+        sub.l   #20,d2
+        cmp.l   d2,d0
+        blt.s   .no_pow
+        add.l   #88,d2
+        cmp.l   d2,d0
+        bgt.s   .no_pow
+        move.l  ForceY,d2
+        sub.l   #20,d2
+        cmp.l   d2,d1
+        blt.s   .no_pow
+        add.l   #88,d2
+        cmp.l   d2,d1
+        bgt.s   .no_pow
+.got_pow:
+        clr.l   PowActive
+        add.l   #500,Score
+        movem.l d0-d1,-(sp)
+        moveq   #4,d0                   ; SFX_POWERUP
+        move.l  #220,d1
+        bsr     _AudioPlaySFX
+        movem.l (sp)+,d0-d1
+        move.l  BossTimer(pc),d2
+        lsr.l   #5,d2
+        and.l   #3,d2
+        move.l  d2,d3
+        cmp.l   #3,d3
+        blt.s   .wp_ok
+        moveq   #1,d3
+.wp_ok: addq.l  #1,d3                   ; 1=Red, 2=Blue, 3=Yellow
+        move.l  d3,WeaponType
+        bsr     spawn_explosion
+.no_pow:
+        lea     Explosions(pc),a2
+        moveq   #MAX_EXPL-1,d7
+.xl:    tst.l   (a2)
+        beq.s   .xn
+        subq.l  #1,(a2)
+.xn:    add.l   #16,a2
+        dbra    d7,.xl
+
+        ; --- 5) Stage-1 Boss Entrance & Lissajous motion (never respawns if defeated!) ---
+        addq.l  #1,BossTimer
+        tst.l   BossDefeated(pc)
+        bne     .skip_boss_upd
+        tst.l   BossActive(pc)
+        bne.s   .boss_on
+        cmp.l   #350,BossTimer
+        blt.s   .chk_warn_sfx
+        move.l  #1,BossActive
+        move.l  #1280,BossX
+        move.l  #192,BossY
+        bra.s   .boss_on
+.chk_warn_sfx:
+        cmp.l   #290,BossTimer
+        beq.s   .play_warn
+        cmp.l   #320,BossTimer
+        bne     .skip_boss_upd
+.play_warn:
+        moveq   #5,d0                   ; SFX_WARN
+        move.l  #200,d1
+        bsr     _AudioPlaySFX
+        bra     .skip_boss_upd
+.boss_on:
+        ; Stop moving/firing while Boss is actively exploding in BossDeathTimer!
+        tst.l   BossDeathTimer(pc)
+        bne     .skip_boss_upd
+        tst.l   BossFlash(pc)
+        ble.s   .no_fl
+        subq.l  #1,BossFlash
+.no_fl:
+        tst.l   BossRecoil(pc)
+        ble.s   .no_rec
+        subq.l  #2,BossRecoil
+        bge.s   .no_rec
+        clr.l   BossRecoil
+.no_rec:
+        lea     SineTab(pc),a0
+        move.l  BossTimer(pc),d0
+        move.l  d0,d1
+        lsr.l   #1,d1
+        and.l   #63,d1
+        move.b  (a0,d1.l),d1
+        ext.w   d1
+        ext.l   d1
+        asr.l   #1,d1                   ; -24..+24 X sway
+        add.l   #916,d1
+        add.l   BossRecoil(pc),d1       ; kickback on fire!
+        move.l  d1,BossX
+
+        move.l  d0,d2
+        add.l   d0,d2                   ; faster Y weave (2x)
+        lsr.l   #1,d2
+        and.l   #63,d2
+        move.b  (a0,d2.l),d2
+        ext.w   d2
+        ext.l   d2                      ; -48..+48 Y float
+        add.l   #192,d2
+        move.l  d2,BossY
+
+        ; Smooth entrance slide from right edge (if BossTimer < 414)
+        move.l  BossTimer(pc),d0
+        sub.l   #350,d0
+        cmp.l   #64,d0
+        bge.s   .boss_in
+        moveq   #64,d1
+        sub.l   d0,d1
+        mulu.l  #6,d1
+        add.l   d1,BossX
+.boss_in:
+
+        ; Fire purple plasma orbs (Phase A: every 16 frames, Phase B Rage HP<=50: every 8 frames!)
+        move.l  BossTimer(pc),d0
+        cmp.l   #50,BossHP
+        bgt.s   .phase_a
+        and.l   #7,d0
+        bra.s   .chk_fire_orb
+.phase_a:
+        and.l   #15,d0
+.chk_fire_orb:
+        bne.s   .no_orb
+        move.l  #12,BossRecoil          ; instant recoil kickback!
+        lea     BossOrbs(pc),a2
+        moveq   #7,d7
+.fo:    tst.l   (a2)
+        beq.s   .sp_orb
+        add.l   #16,a2
+        dbra    d7,.fo
+        bra.s   .no_orb
+.sp_orb:
+        move.l  #1,(a2)
+        move.l  BossX(pc),d1
+        move.l  BossY(pc),d2
+        move.l  BossTimer(pc),d0
+        btst    #4,d0
+        beq.s   .orb_up
+        add.l   #74,d1                  ; lower cannon X
+        add.l   #196,d2                 ; lower cannon Y
+        move.l  d1,4(a2)
+        move.l  d2,8(a2)
+        move.l  #1,12(a2)               ; slight downward angle
+        bra.s   .no_orb
+.orb_up:
+        add.l   #8,d1                   ; upper cannon X
+        add.l   #148,d2                 ; upper cannon Y
+        move.l  d1,4(a2)
+        move.l  d2,8(a2)
+        move.l  BossTimer(pc),d0
+        and.l   #32,d0
+        beq.s   .vy0
+        move.l  #-2,12(a2)              ; upward spread
+        bra.s   .no_orb
+.vy0:   clr.l   12(a2)                  ; straight shot
+.no_orb:
+        lea     BossOrbs(pc),a2
+        moveq   #7,d7
+.uo:    tst.l   (a2)
+        beq.s   .uon
+        sub.l   #10,4(a2)
+        ble.s   .kill_orb
+        move.l  12(a2),d0
+        add.l   d0,8(a2)
+        cmp.l   #48,8(a2)
+        blt.s   .kill_orb
+        cmp.l   #640,8(a2)
+        bgt.s   .kill_orb
+        ; Check Force Pod Shield collision (indestructible orb blocks purple shots!)
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        move.l  ForceX,d2
+        cmp.l   d2,d0
+        blt.s   .no_fblk
+        add.l   #56,d2
+        cmp.l   d2,d0
+        bgt.s   .no_fblk
+        move.l  ForceY,d2
+        cmp.l   d2,d1
+        blt.s   .no_fblk
+        add.l   #56,d2
+        cmp.l   d2,d1
+        bgt.s   .no_fblk
+        clr.l   (a2)                    ; orb blocked by Force Pod shield!
+        bsr     spawn_explosion
+        bra.s   .uon
+.no_fblk:
+        ; Check purple orb hit vs Player Ship (when InvulTimer == 0)
+        tst.l   InvulTimer(pc)
+        bne.s   .uon
+        move.l  PlayerX,d2
+        add.l   #16,d2
+        cmp.l   d2,d0
+        blt.s   .uon
+        add.l   #96,d2
+        cmp.l   d2,d0
+        bgt.s   .uon
+        move.l  PlayerY,d2
+        add.l   #10,d2
+        cmp.l   d2,d1
+        blt.s   .uon
+        add.l   #44,d2
+        cmp.l   d2,d1
+        bgt.s   .uon
+        clr.l   (a2)
+        ; Dramatic 65-frame (~1.3s) Player Ship Explosion + 1.6s SFX_BIGEXPL!
+        move.l  #65,PlayerDeathTimer
+        move.l  PlayerX,d0
+        add.l   #16,d0
+        move.l  PlayerY,d1
+        add.l   #4,d1
+        bsr     spawn_explosion
+        add.l   #32,d0
+        add.l   #10,d1
+        bsr     spawn_explosion
+        add.l   #28,d0
+        sub.l   #12,d1
+        bsr     spawn_explosion
+        movem.l d0-d1,-(sp)
+        moveq   #6,d0                   ; SFX_BIGEXPL (massive player ship blast!)
+        move.l  #255,d1
+        bsr     _AudioPlaySFX
+        movem.l (sp)+,d0-d1
+        move.l  #125,InvulTimer         ; covers explosion + respawn blink!
+        subq.l  #1,Lives
+        bgt.s   .uon
+        move.l  #3,Lives                ; auto-reset lives for continuous demos
+        bra.s   .uon
+.kill_orb:
+        clr.l   (a2)
+.uon:   add.l   #16,a2
+        dbra    d7,.uo
+.skip_boss_upd:
+        ; Ambient dying embers/smoke over defeated Boss Wreck (wx=17280, wy=576)
+        move.l  #17280,d0
+        sub.l   CurCamX(pc),d0          ; screen_x of wreck
+        cmp.l   #-320,d0
+        blt.s   .no_wreck_fx
+        cmp.l   #1280,d0
+        bgt.s   .no_wreck_fx
+        move.l  BossTimer(pc),d2
+        and.l   #15,d2
+        bne.s   .no_wreck_fx
+        add.l   #138,d0                 ; over dying orange chest core
+        move.l  #576+96,d1
+        sub.l   CurCamY(pc),d1
+        bsr     spawn_explosion
+        move.l  #17280+76,d0
+        sub.l   CurCamX(pc),d0          ; over broken plasma cannon
+        move.l  #576+56,d1
+        sub.l   CurCamY(pc),d1
+        bsr     spawn_explosion
+.no_wreck_fx:
+        movem.l (sp)+,d2-d7/a2-a4
+        rts
+
+; ----------------------------------------------------------------------------
+; _EnemiesDraw - Draw active enemies (BlitKey24) & explosions (BlitAdd24)
+; ----------------------------------------------------------------------------
+_EnemiesDraw:
+        movem.l d2-d7/a2-a3,-(sp)
+        ; Draw falling Boss debris pieces if shattered!
+        tst.l   BossPartsOn(pc)
+        beq.s   .chk_boss_draw
+        lea     BossParts(pc),a2
+        lea     BossPartTab,a3
+        moveq   #3,d7
+.dr_bp: move.l  4(a2),d1
+        cmp.l   #720,d1
+        bge.s   .dr_bpn
+        move.l  (a2),d0
+        move.l  (a3),a0
+        move.l  ScrBack,a1
+        move.l  #160,d2
+        move.l  #160,d3
+        move.l  #160*3,d4
+        bsr     _BlitKey24
+.dr_bpn:add.l   #16,a2
+        addq.l  #4,a3
+        dbra    d7,.dr_bp
+.chk_boss_draw:
+        tst.l   BossDefeated(pc)
+        bne     .no_muz
+        tst.l   BossActive(pc)
+        beq     .no_muz
+        ; Draw Biomech Boss (320x320) cycling 8 animation frames (tail whip, arm sway, breathing!)
+        move.l  BossTimer(pc),d0
+        lsr.l   #2,d0
+        and.l   #7,d0
+        lea     BossFrameTab(pc),a0
+        move.l  (a0,d0.l*4),a0
+        move.l  ScrBack,a1
+        move.l  BossX(pc),d0
+        move.l  BossY(pc),d1
+        move.l  #320,d2
+        move.l  #320,d3
+        move.l  #320*3,d4
+        bsr     _BlitKey24
+
+        ; Pulsing additive orange bio-core glow on Boss chest (constant in Phase B Rage HP<=50!)
+        tst.l   BossFlash(pc)
+        bne.s   .do_core
+        cmp.l   #50,BossHP
+        ble.s   .do_core
+        move.l  BossTimer(pc),d0
+        btst    #2,d0
+        beq.s   .no_core
+.do_core:
+        lea     ExplSpr,a0
+        move.l  ScrBack,a1
+        move.l  BossX(pc),d0
+        add.l   #144,d0
+        move.l  BossY(pc),d1
+        add.l   #116,d1
+        moveq   #48,d2
+        moveq   #48,d3
+        move.l  #48*3,d4
+        bsr     _BlitAdd24
+        tst.l   BossFlash(pc)
+        beq.s   .no_core
+        ; Double-bright additive hit flash on chest & skull
+        lea     ExplSpr,a0
+        move.l  ScrBack,a1
+        move.l  BossX(pc),d0
+        add.l   #110,d0
+        move.l  BossY(pc),d1
+        add.l   #70,d1
+        moveq   #48,d2
+        moveq   #48,d3
+        move.l  #48*3,d4
+        bsr     _BlitAdd24
+.no_core:
+        ; Pulsing purple muzzle charge glow on Boss twin arm cannons!
+        move.l  BossTimer(pc),d0
+        btst    #3,d0
+        beq.s   .no_muz
+        lea     PorbSpr,a0
+        move.l  ScrBack,a1
+        move.l  BossX(pc),d0
+        add.l   #4,d0
+        move.l  BossY(pc),d1
+        add.l   #144,d1
+        moveq   #24,d2
+        moveq   #24,d3
+        move.l  #24*3,d4
+        bsr     _BlitAdd24
+
+        lea     PorbSpr,a0
+        move.l  ScrBack,a1
+        move.l  BossX(pc),d0
+        add.l   #74,d0
+        move.l  BossY(pc),d1
+        add.l   #194,d1
+        moveq   #24,d2
+        moveq   #24,d3
+        move.l  #24*3,d4
+        bsr     _BlitAdd24
+.no_muz:
+        ; Draw 8-slot Boss purple plasma orbs (24x24, BlitAdd24)
+        lea     BossOrbs(pc),a2
+        moveq   #7,d7
+.do:    tst.l   (a2)
+        beq.s   .don
+        lea     PorbSpr,a0
+        move.l  ScrBack,a1
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        moveq   #24,d2
+        moveq   #24,d3
+        move.l  #24*3,d4
+        bsr     _BlitAdd24
+.don:   add.l   #16,a2
+        dbra    d7,.do
+
+        ; Draw active enemies with organic sine-wave wobble & pulsing core glow
+        lea     SineTab(pc),a3
+        lea     Enemies(pc),a2
+        moveq   #MAX_ENEMIES-1,d7
+.de:    tst.l   (a2)
+        beq.s   .den
+        move.l  BossTimer(pc),d5
+        add.l   d5,d5
+        move.l  d7,d6
+        mulu.l  #11,d6
+        add.l   d6,d5
+        and.l   #63,d5
+        move.b  (a3,d5.l),d5
+        ext.w   d5
+        ext.l   d5
+        asr.l   #2,d5                   ; -12..+12 px vertical wobble
+
+        move.l  BossTimer(pc),d6
+        add.l   d7,d6
+        lsr.l   #2,d6
+        and.l   #3,d6
+        tst.l   24(a2)
+        beq.s   .e0_sel
+        lea     Enemy1FrameTab(pc),a0
+        move.l  (a0,d6.l*4),a0
+        bra.s   .e0
+.e0_sel:
+        lea     Enemy0FrameTab(pc),a0
+        move.l  (a0,d6.l*4),a0
+.e0:    move.l  ScrBack,a1
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        add.l   d5,d1
+        moveq   #88,d2
+        moveq   #56,d3
+        move.l  #88*3,d4
+        bsr     _BlitKey24
+
+        ; Pulsing additive bio-core glow on Type 1 interceptors
+        tst.l   24(a2)
+        beq.s   .den
+        move.l  BossTimer(pc),d6
+        add.l   d7,d6
+        btst    #2,d6
+        beq.s   .den
+        lea     PorbSpr,a0
+        move.l  ScrBack,a1
+        move.l  4(a2),d0
+        add.l   #32,d0
+        move.l  8(a2),d1
+        add.l   d5,d1
+        add.l   #16,d1
+        moveq   #24,d2
+        moveq   #24,d3
+        move.l  #24*3,d4
+        bsr     _BlitAdd24
+.den:   add.l   #28,a2
+        dbra    d7,.de
+
+        lea     Explosions(pc),a2
+        moveq   #MAX_EXPL-1,d7
+.dx:    tst.l   (a2)
+        beq.s   .dxn
+        lea     ExplSpr,a0
+        move.l  ScrBack,a1
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        moveq   #48,d2
+        moveq   #48,d3
+        move.l  #48*3,d4
+        bsr     _BlitAdd24
+.dxn:   add.l   #16,a2
+        dbra    d7,.dx
+
+        ; Draw animated 24x24 spinning faceted POW-Armor Crystal (4 frames, R/B/Y)
+        tst.l   PowActive(pc)
+        beq.s   .no_dpow
+        move.l  PowX(pc),d0
+        move.l  PowY(pc),d1
+        cmp.l   #0,d0
+        blt.s   .no_dpow
+        cmp.l   #1256,d0
+        bgt.s   .no_dpow
+        cmp.l   #48,d1
+        blt.s   .no_dpow
+        cmp.l   #640,d1
+        bgt.s   .no_dpow
+        ; Soft additive aura pulse behind crystal
+        move.l  BossTimer(pc),d2
+        btst    #2,d2
+        beq.s   .no_paura
+        movem.l d0-d1,-(sp)
+        lea     PorbSpr,a0
+        move.l  ScrBack,a1
+        moveq   #24,d2
+        moveq   #24,d3
+        move.l  #24*3,d4
+        bsr     _BlitAdd24
+        movem.l (sp)+,d0-d1
+.no_paura:
+        ; Select color (0=Red, 1=Blue, 2=Yellow) + spin frame (0..3)
+        move.l  BossTimer(pc),d2
+        lsr.l   #5,d2
+        and.l   #3,d2
+        cmp.l   #3,d2
+        blt.s   .pcol_ok
+        moveq   #0,d2
+.pcol_ok:
+        lsl.l   #2,d2                   ; color * 4
+        move.l  BossTimer(pc),d3
+        lsr.l   #2,d3
+        and.l   #3,d3                   ; spin frame 0..3
+        add.l   d3,d2                   ; index 0..11
+        lea     PowFrameTab,a0
+        move.l  (a0,d2.l*4),a0
+        move.l  ScrBack,a1
+        moveq   #24,d2
+        moveq   #24,d3
+        move.l  #24*3,d4
+        bsr     _BlitKey24
+.no_dpow:
+        movem.l (sp)+,d2-d7/a2-a3
+        rts
+
+; Draw sleek BOSS HP bar at top-center (x=440..840, y=14..27)
+        xdef    _EnemiesDrawBossBar
+_EnemiesDrawBossBar:
+        tst.l   BossDefeated(pc)
+        bne.s   .bar_ret
+        tst.l   BossActive(pc)
+        bne.s   .bar_go
+        ; During Boss Warning (t = 290..349), flash a red warning bar at top-center!
+        move.l  BossTimer(pc),d0
+        cmp.l   #290,d0
+        blt.s   .bar_ret
+        btst    #3,d0
+        beq.s   .bar_ret
+        move.l  ScrBack,a1
+        add.l   #14*3840+440*3,a1
+        moveq   #13,d5
+.wr:    move.l  a1,a0
+        move.l  #399,d2
+.wx:    move.b  #$FF,(a0)+
+        move.b  #$20,(a0)+
+        move.b  #$20,(a0)+
+        dbra    d2,.wx
+        add.l   #3840,a1
+        dbra    d5,.wr
+.bar_ret:
+        rts
+.bar_go:
+        movem.l d2-d6/a0-a1,-(sp)
+        move.l  ScrBack,a1
+        add.l   #14*3840+440*3,a1       ; top-left of bar (400px wide x 14px tall)
+        move.l  BossHP(pc),d4
+        lsl.l   #2,d4                   ; 0..100 -> 0..400 filled px
+        moveq   #13,d5                  ; row 0..13
+.br:    move.l  a1,a0
+        move.l  #399,d2                 ; x 0..399
+.bx:    tst.l   d5
+        beq.s   .border
+        cmp.l   #13,d5
+        beq.s   .border
+        tst.l   d2
+        beq.s   .border
+        cmp.l   #399,d2
+        beq.s   .border
+        ; Inside bar: x < (400 - d2)? Use col = 399 - d2
+        move.l  #399,d3
+        sub.l   d2,d3
+        cmp.l   d4,d3
+        bhs.s   .empty
+        ; Gradient fill: red -> orange -> yellow
+        move.b  #$FF,(a0)+              ; R
+        move.l  d3,d6
+        lsr.l   #1,d6
+        cmp.l   #220,d6
+        ble.s   .gok
+        move.l  #220,d6
+.gok:   move.b  d6,(a0)+                ; G
+        move.b  #$30,(a0)+              ; B
+        bra.s   .bnx
+.empty: move.b  #$14,(a0)+
+        move.b  #$18,(a0)+
+        move.b  #$24,(a0)+
+        bra.s   .bnx
+.border:move.b  #$70,(a0)+
+        move.b  #$90,(a0)+
+        move.b  #$B0,(a0)+
+.bnx:   dbra    d2,.bx
+        add.l   #3840,a1
+        dbra    d5,.br
+        movem.l (sp)+,d2-d6/a0-a1
+        rts
+
+; ----------------------------------------------------------------------------
+; Internal helpers
+; ----------------------------------------------------------------------------
+spawn_enemy_at:
+        lea     Enemies(pc),a0
+        moveq   #MAX_ENEMIES-1,d3
+.sea:   tst.l   (a0)
+        beq.s   .seaf
+        add.l   #28,a0
+        dbra    d3,.sea
+        rts
+.seaf:  move.l  #1,(a0)
+        move.l  d0,4(a0)
+        move.l  d1,8(a0)
+        move.l  #-6,12(a0)              ; fast formation speed
+        move.l  #1,16(a0)
+        move.l  #2,20(a0)
+        move.l  d2,24(a0)
+        rts
+
+spawn_enemy:
+        lea     Enemies(pc),a0
+        moveq   #MAX_ENEMIES-1,d0
+.se:    tst.l   (a0)
+        beq.s   .found
+        add.l   #28,a0
+        dbra    d0,.se
+        rts
+.found: move.l  #1,(a0)
+        move.l  #1240,4(a0)             ; spawn at right edge
+        move.l  WaveSeed(pc),d1
+        addq.l  #1,WaveSeed
+        mulu.l  #73,d1
+        and.l   #255,d1
+        add.l   #200,d1                 ; y = 200..455
+        move.l  d1,8(a0)
+        move.l  #-5,12(a0)              ; vx = -5 px/frame
+        move.l  WaveSeed(pc),d1
+        and.l   #1,d1
+        beq.s   .vy1
+        move.l  #-2,16(a0)
+        move.l  #1,24(a0)               ; type 1: evasive
+        bra.s   .hp
+.vy1:   move.l  #2,16(a0)
+        clr.l   24(a0)                  ; type 0: dumb
+.hp:    move.l  #2,20(a0)               ; 2 HP
+        rts
+
+_EnemiesSpawnExpl:
+spawn_explosion:
+        lea     Explosions(pc),a0
+        moveq   #MAX_EXPL-1,d2
+.sx:    tst.l   (a0)
+        beq.s   .found
+        add.l   #16,a0
+        dbra    d2,.sx
+        rts
+.found: move.l  #14,(a0)                ; 14 frames duration
+        move.l  d0,4(a0)
+        move.l  d1,8(a0)
+        rts
+
+SpawnTimer: dc.l 0
+WaveSeed:   dc.l 0
+BossTimer:  dc.l 0
+BossX:      dc.l 920
+BossY:      dc.l 200
+BossRecoil: dc.l 0
+BossActive: dc.l 0
+BossHP:     dc.l 100
+BossFlash:  dc.l 0
+BossDeathTimer: dc.l 0
+BossDefeated:   dc.l 0
+BossPartsOn:    dc.l 0
+BossParts:      ds.l 4*4                ; 4 pieces: x, y, vx, vy
+PlayerDeathTimer: dc.l 0
+Score:      dc.l 0
+Lives:      dc.l 3
+InvulTimer: dc.l 0
+WeaponType: dc.l 0
+PowActive:  dc.l 0
+PowX:       dc.l 0
+PowY:       dc.l 0
+PowKillCnt: dc.l 0
+HitsCount:      dc.l 0
+KillsCount:     dc.l 0
+TileCrashCount: dc.l 0
+CurCamX:        dc.l 0
+CurCamY:        dc.l 0
+Enemies:        ds.l MAX_ENEMIES*7      ; active, x, y, vx, vy, hp, type
+Explosions:     ds.l MAX_EXPL*4         ; timer, x, y, pad
+BossOrbs:       ds.l 8*4                ; active, x, y, vy
+SineTab:
+        dc.b   0,  5,  9, 14, 18, 23, 27, 31, 34, 37, 40, 42, 44, 46, 47, 48
+        dc.b  48, 48, 47, 46, 44, 42, 40, 37, 34, 31, 27, 23, 18, 14,  9,  5
+        dc.b   0, -5, -9,-14,-18,-23,-27,-31,-34,-37,-40,-42,-44,-46,-47,-48
+        dc.b -48,-48,-47,-46,-44,-42,-40,-37,-34,-31,-27,-23,-18,-14, -9, -5
+        even
+
+BossFrameTab:
+        dc.l    BossF0,BossF1,BossF2,BossF3,BossF4,BossF5,BossF6,BossF7
+Enemy0FrameTab:
+        dc.l    Enemy0F0,Enemy0F1,Enemy0F2,Enemy0F3
+Enemy1FrameTab:
+        dc.l    Enemy1F0,Enemy1F1,Enemy1F2,Enemy1F3
+
+        section data,data
+        cnop    0,64
+Enemy0F0:       incbin  "assets/enemy0_f0.bin"
+        cnop    0,64
+Enemy0F1:       incbin  "assets/enemy0_f1.bin"
+        cnop    0,64
+Enemy0F2:       incbin  "assets/enemy0_f2.bin"
+        cnop    0,64
+Enemy0F3:       incbin  "assets/enemy0_f3.bin"
+        cnop    0,64
+Enemy1F0:       incbin  "assets/enemy1_f0.bin"
+        cnop    0,64
+Enemy1F1:       incbin  "assets/enemy1_f1.bin"
+        cnop    0,64
+Enemy1F2:       incbin  "assets/enemy1_f2.bin"
+        cnop    0,64
+Enemy1F3:       incbin  "assets/enemy1_f3.bin"
+        cnop    0,64
+ExplSpr:        incbin  "assets/expl.bin"
+        cnop    0,64
+BossF0:         incbin  "assets/boss_f0.bin"
+        cnop    0,64
+BossF1:         incbin  "assets/boss_f1.bin"
+        cnop    0,64
+BossF2:         incbin  "assets/boss_f2.bin"
+        cnop    0,64
+BossF3:         incbin  "assets/boss_f3.bin"
+        cnop    0,64
+BossF4:         incbin  "assets/boss_f4.bin"
+        cnop    0,64
+BossF5:         incbin  "assets/boss_f5.bin"
+        cnop    0,64
+BossF6:         incbin  "assets/boss_f6.bin"
+        cnop    0,64
+BossF7:         incbin  "assets/boss_f7.bin"
+        cnop    0,64
+BossPartTab:
+        dc.l    BossP0,BossP1,BossP2,BossP3
+        cnop    0,64
+BossP0: incbin  "assets/boss_p0.bin"
+        cnop    0,64
+BossP1: incbin  "assets/boss_p1.bin"
+        cnop    0,64
+BossP2: incbin  "assets/boss_p2.bin"
+        cnop    0,64
+BossP3: incbin  "assets/boss_p3.bin"
+        cnop    0,64
+PorbSpr:        incbin  "assets/porb.bin"
+        cnop    0,64
+PowFrameTab:
+        dc.l    PowR0,PowR1,PowR2,PowR3
+        dc.l    PowB0,PowB1,PowB2,PowB3
+        dc.l    PowY0,PowY1,PowY2,PowY3
+        cnop    0,64
+PowR0:  incbin  "assets/pow_r0.bin"
+        cnop    0,64
+PowR1:  incbin  "assets/pow_r1.bin"
+        cnop    0,64
+PowR2:  incbin  "assets/pow_r2.bin"
+        cnop    0,64
+PowR3:  incbin  "assets/pow_r3.bin"
+        cnop    0,64
+PowB0:  incbin  "assets/pow_b0.bin"
+        cnop    0,64
+PowB1:  incbin  "assets/pow_b1.bin"
+        cnop    0,64
+PowB2:  incbin  "assets/pow_b2.bin"
+        cnop    0,64
+PowB3:  incbin  "assets/pow_b3.bin"
+        cnop    0,64
+PowY0:  incbin  "assets/pow_y0.bin"
+        cnop    0,64
+PowY1:  incbin  "assets/pow_y1.bin"
+        cnop    0,64
+PowY2:  incbin  "assets/pow_y2.bin"
+        cnop    0,64
+PowY3:  incbin  "assets/pow_y3.bin"
