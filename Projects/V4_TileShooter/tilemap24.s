@@ -8,6 +8,8 @@
         xdef    _TileInit24
         xdef    _TileLoadBackdrop
         xdef    _TileLoadLevel1
+        xdef    _TileLoadAnim1
+        xdef    _TileAnimateLevel1
         xdef    LvlLoadErr
         xdef    _TileStreamLevel1
         xdef    _TileScroll24
@@ -288,9 +290,11 @@ blit_tile_to_bg:
         add.l   d1,a4
         add.l   d6,a4                   ; dst ptr copy 1 (+0..+3839)
 
-        ; Draw colorkey ($FF00FF), flipped (FLAG_FLIPX), or fast opaque!
+        ; Draw colorkey ($FF00FF), blend-left (FLAG_BLEND_L), flipped (FLAG_FLIPX), or fast opaque!
         btst    #2,d3
         bne     .bt_key
+        btst    #4,d3
+        bne.s   .bt_blend
         btst    #3,d3
         bne.s   .bt_flip
 
@@ -335,7 +339,115 @@ blit_tile_to_bg:
         add.l   d7,a3
         add.l   #LVL_BG_PITCH,a4
         dbra    d5,.bf_row
-        bra.s   .bt_done
+        bra     .bt_done
+
+.bt_blend:
+        ; 64px smooth crossfade on left edge (FLAG_BLEND_L=16) against real left neighbor
+        ; pixels (from local_x - 1..local_x - 64 in ring buffer), then fast copy of rest!
+        ; Works for both normal and flipped columns (bit 3 checked inside).
+        move.l  d4,d7
+        mulu.l  #3,d7                   ; row_bytes (src stride)
+        move.l  d3,BlendFlags           ; save flags
+        subq.l  #1,d5                   ; th - 1
+.bl_row:
+        move.l  a3,a0                   ; src row ptr
+        btst    #3,BlendFlags+3
+        beq.s   .bl_n1
+        add.l   d7,a0                   ; start from end of row if flipped
+.bl_n1: move.l  a4,a1                   ; dst copy 1
+        move.l  a4,a2
+        add.l   #3840,a2                ; dst copy 2
+        ; Compute left-neighbor edge pointer in copy 1 (wrap at 0 -> +3840)
+        move.l  a4,a5
+        subq.l  #3,a5
+        move.l  a5,d0
+        sub.l   Bg2xPtr,d0
+        ; if (a4_x == 0) we wrap inside row: keep a5 valid via row offset
+        move.l  d6,d0                   ; x byte offset (0..3839)
+        tst.l   d0
+        bne.s   .bl_left_ok
+        add.l   #3840,a5
+.bl_left_ok:
+        ; First 64 pixels: linear crossfade (alpha = x, 0..63 -> >> 6)
+        moveq   #0,d0                   ; x = 0..63
+.bl_cf:
+        ; Fetch new pixel -> d1(R), d2(G), d3(B)
+        btst    #3,BlendFlags+3
+        beq.s   .bl_src_n
+        subq.l  #3,a0
+        moveq   #0,d1
+        move.b  (a0),d1
+        moveq   #0,d2
+        move.b  1(a0),d2
+        moveq   #0,d3
+        move.b  2(a0),d3
+        bra.s   .bl_mix
+.bl_src_n:
+        moveq   #0,d1
+        move.b  (a0)+,d1
+        moveq   #0,d2
+        move.b  (a0)+,d2
+        moveq   #0,d3
+        move.b  (a0)+,d3
+.bl_mix:
+        ; inv = 64 - x
+        moveq   #64,d4
+        sub.l   d0,d4
+        ; R = (old_R * inv + new_R * x) >> 6
+        moveq   #0,d6
+        move.b  (a5),d6
+        mulu.w  d4,d6
+        mulu.w  d0,d1
+        add.l   d6,d1
+        lsr.l   #6,d1
+        move.b  d1,(a1)+
+        move.b  d1,(a2)+
+        ; G
+        moveq   #0,d6
+        move.b  1(a5),d6
+        mulu.w  d4,d6
+        mulu.w  d0,d2
+        add.l   d6,d2
+        lsr.l   #6,d2
+        move.b  d2,(a1)+
+        move.b  d2,(a2)+
+        ; B
+        moveq   #0,d6
+        move.b  2(a5),d6
+        mulu.w  d4,d6
+        mulu.w  d0,d3
+        add.l   d6,d3
+        lsr.l   #6,d3
+        move.b  d3,(a1)+
+        move.b  d3,(a2)+
+        ; Step left-neighbor ptr left slightly (mirrored seam fade)
+        addq.l  #1,d0
+        cmp.l   #64,d0
+        blt.s   .bl_cf
+        ; Remaining 256 pixels (320 - 64 = 256 px = 768 bytes = 192 longs)
+        btst    #3,BlendFlags+3
+        bne.s   .bl_rest_f
+        move.l  #192-1,d0
+.bl_ro: move.l  (a0)+,d1
+        move.l  d1,(a1)+
+        move.l  d1,(a2)+
+        dbra    d0,.bl_ro
+        bra.s   .bl_rnxt
+.bl_rest_f:
+        move.l  #256-1,d0
+.bl_rf: subq.l  #3,a0
+        move.b  (a0),(a1)+
+        move.b  1(a0),(a1)+
+        move.b  2(a0),(a1)+
+        move.b  (a0),(a2)+
+        move.b  1(a0),(a2)+
+        move.b  2(a0),(a2)+
+        dbra    d0,.bl_rf
+.bl_rnxt:
+        add.l   d7,a3
+        add.l   #LVL_BG_PITCH,a4
+        dbra    d5,.bl_row
+        bra     .bt_done
 
 .bt_key:
         ; Colorkey ($FF00FF) copy for Boss Wreck tile!
@@ -387,9 +499,166 @@ HasLevel1:      dc.l 0
 LvlLoadErr:     dc.l 0
 PlacementFlags: dc.w 0
         even
+BlendFlags:     dc.l 0
+LvlAnimMem:     dc.l 0
+LvlAnimList:    dc.l 0
+LvlAnimData:    dc.l 0
+LvlAnimCount:   dc.l 0
 l1_tiles_name:  dc.b "RAM:level1_tiles.bin",0
 l1_map_name:    dc.b "RAM:level1_map.bin",0
+l1_anim_name:   dc.b "RAM:level1_anim.bin",0
         even
+
+; ----------------------------------------------------------------------------
+; _TileLoadAnim1 - Load optional RAM:level1_anim.bin (ANM1 staggered 32x32 anims)
+;   a6 = DosBase
+; ----------------------------------------------------------------------------
+_TileLoadAnim1:
+        movem.l d2-d7/a2-a6,-(sp)
+        clr.l   LvlAnimCount
+        clr.l   LvlAnimMem
+        move.l  a6,LvlDosBase
+        lea     l1_anim_name(pc),a0
+        move.l  a0,d1
+        move.l  #MODE_OLDFILE,d2
+        jsr     _LVOOpen(a6)
+        move.l  d0,d4
+        beq.s   .an_fail
+        move.l  d4,d1
+        moveq   #0,d2
+        moveq   #OFFSET_END,d3
+        jsr     _LVOSeek(a6)
+        move.l  d4,d1
+        moveq   #0,d2
+        moveq   #OFFSET_BEGIN,d3
+        jsr     _LVOSeek(a6)
+        move.l  d0,d5
+        cmp.l   #32,d5
+        blt.s   .an_close
+        move.l  4.w,a6
+        move.l  d5,d0
+        add.l   #64,d0
+        move.l  #$10001,d1
+        jsr     _LVOAllocVec(a6)
+        move.l  d0,LvlAnimMem
+        beq.s   .an_close
+        move.l  LvlDosBase(pc),a6
+        move.l  d4,d1
+        move.l  d0,d2
+        move.l  d5,d3
+        jsr     _LVORead(a6)
+        move.l  d4,d1
+        move.l  d0,d6
+        jsr     _LVOClose(a6)
+        cmp.l   d5,d6
+        bne.s   .an_fail
+        ; Parse ANM1 header (16 bytes): magic(4), ver(2), num_tiles(2), num_placements(2), tile_bytes(2), res(4)
+        move.l  LvlAnimMem(pc),a0
+        moveq   #0,d0
+        move.w  8(a0),d0                ; num_placements
+        move.l  d0,LvlAnimCount
+        lea     16(a0),a1
+        move.l  a1,LvlAnimList
+        mulu.l  #12,d0
+        add.l   d0,a1
+        move.l  a1,LvlAnimData
+        moveq   #1,d0
+        movem.l (sp)+,d2-d7/a2-a6
+        rts
+.an_close:
+        move.l  LvlDosBase(pc),a6
+        move.l  d4,d1
+        jsr     _LVOClose(a6)
+.an_fail:
+        moveq   #0,d0
+        movem.l (sp)+,d2-d7/a2-a6
+        rts
+
+; ----------------------------------------------------------------------------
+; _TileAnimateLevel1 - 3-phase staggered background animation (~10% tiles, 1/3 per frame!)
+;   d0 = cam_x (pixels), d1 = FrameCount
+; ----------------------------------------------------------------------------
+_TileAnimateLevel1:
+        movem.l d2-d7/a2-a5,-(sp)
+        move.l  LvlAnimCount(pc),d7
+        beq     .ta_done
+        tst.l   HasLevel1(pc)
+        beq     .ta_done
+        move.l  d0,d5                   ; d5 = cam_x
+        move.l  d0,d6
+        add.l   #1280,d6                ; d6 = cam_x + 1280
+        ; Also clamp strictly to already-streamed columns so anim tiles NEVER bleed
+        ; ahead into an old ring-buffer slot before _TileStreamLevel1 loads it!
+        move.l  LvlColLoaded(pc),d0
+        addq.l  #1,d0
+        mulu.l  #320,d0
+        cmp.l   d0,d6
+        ble.s   .ta_lim_ok
+        move.l  d0,d6
+.ta_lim_ok:
+        ; phase = FrameCount % 3 (updates EXACTLY 1/3 of visible anim tiles per frame!)
+        move.l  d1,d2
+        moveq   #0,d3
+        divu.l  #3,d3:d2                ; d3 = phase (0, 1, 2)
+        move.l  d3,a5                   ; save phase in a5
+        ; anim_frame = (FrameCount >> 3) & 3 (~6 Hz smooth pulse!)
+        lsr.l   #3,d1
+        and.l   #3,d1
+        mulu.l  #3072,d1                ; frame byte offset (32*32*3 = 3072)
+        move.l  LvlAnimList(pc),a0
+        moveq   #0,d4                   ; spot index
+        subq.l  #1,d7
+.ta_lp:
+        move.l  (a0),d0                 ; world_x
+        cmp.l   d6,d0
+        bge     .ta_done                ; sorted by world_x -> early exit!
+        add.l   #32,d0
+        cmp.l   d5,d0
+        ble.s   .ta_nxt
+        sub.l   #32,d0
+        ; Check staggered 1/3 phase: (idx % 3) == phase
+        move.l  d4,d2
+        moveq   #0,d3
+        divu.l  #3,d3:d2
+        cmp.l   a5,d3
+        bne.s   .ta_nxt
+        ; Source patch ptr = LvlAnimData + anim_tid * 12288 + frame_off
+        moveq   #0,d2
+        move.w  8(a0),d2                ; anim_tid
+        mulu.l  #12288,d2
+        add.l   d1,d2
+        move.l  LvlAnimData(pc),a3
+        add.l   d2,a3
+        ; Dst ptr = Bg2xPtr + wy*7680 + (wx % 1280)*3 (BOTH ring copies +0 & +3840!)
+        moveq   #0,d2
+        divu.l  #1280,d2:d0             ; d2 = local_x
+        mulu.l  #3,d2
+        move.l  4(a0),d3                ; wy
+        mulu.l  #LVL_BG_PITCH,d3
+        move.l  Bg2xPtr,a4
+        add.l   d3,a4
+        add.l   d2,a4
+        ; Blit 32x32x3 (96 bytes = 24 longs per row!)
+        movem.l d4-d7/a0,-(sp)
+        moveq   #31,d5
+.ta_row:move.l  a4,a1
+        move.l  a4,a2
+        add.l   #3840,a2
+        moveq   #23,d6
+.ta_lw: move.l  (a3)+,d0
+        move.l  d0,(a1)+
+        move.l  d0,(a2)+
+        dbra    d6,.ta_lw
+        add.l   #LVL_BG_PITCH,a4
+        dbra    d5,.ta_row
+        movem.l (sp)+,d4-d7/a0
+.ta_nxt:
+        add.l   #12,a0
+        addq.l  #1,d4
+        dbra    d7,.ta_lp
+.ta_done:
+        movem.l (sp)+,d2-d7/a2-a5
+        rts
 
 ; ----------------------------------------------------------------------------
 ; _TileLoadBackdrop - Load RAM:backdrop.raw (2560x720x3 [orig|flip]) into

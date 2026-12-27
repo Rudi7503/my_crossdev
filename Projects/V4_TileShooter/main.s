@@ -20,6 +20,8 @@
         xref    _TileLoadLevel1
         xref    LvlLoadErr
         xref    _TileStreamLevel1
+        xref    _TileLoadAnim1
+        xref    _TileAnimateLevel1
         xref    _TileLoadBackdrop
         xref    _TileScroll24
         xref    _TileIsSolid
@@ -78,7 +80,7 @@ INP_FIRE            equ 4
 INP_QUIT            equ 5
 INP_FORCE           equ 6
 
-SIM_FRAMES          equ 80
+SIM_FRAMES          equ 2550
 MAP_W               equ 256
 MAP_H               equ 128
 NUM_TILES           equ 64
@@ -205,18 +207,17 @@ start:
         move.l  DosBase(pc),a6
         bsr     _TileLoadBackdrop
 .bg_ok:
+        move.l  DosBase(pc),a6
+        bsr     _TileLoadAnim1
 
-        ; Initial player & camera state
+        ; Initial player & camera state (start with bare ship ONLY!)
         move.l  #200,PlayerX
         move.l  #340,PlayerY
         clr.l   CamX
         clr.l   CamY
         clr.l   FireCD
-        clr.l   BeamCharge
-        clr.l   WasFireDown
-        clr.l   ForceState
-        move.l  #342,ForceX
-        move.l  #344,ForceY
+        clr.l   ForceFireCD
+        bsr     _PlayerResetGear
         clr.l   ShotsFired
         clr.l   FrameCount
         clr.l   RenderTicksSum
@@ -279,59 +280,153 @@ start:
 .sv_pl: move.l  d1,PlayerX
         move.l  d2,PlayerY
 
-        ; --- Handle Force Pod Toggle (detach / recall) ---
+        ; --- Handle R-Type Force Pod (only if PowerStage >= 1!) ---
+        tst.l   PowerStage(pc)
+        beq     .handle_fire
+
         btst    #INP_FORCE,d0
         beq.s   .upd_force
-        eor.l   #1,ForceState
+        ; Toggle: Attached (0 or 2) -> Launch forward (1); Detached (1) -> Recall (3)
+        move.l  ForceState(pc),d3
+        cmp.l   #1,d3
+        beq.s   .f_go_recall
+        cmp.l   #3,d3
+        beq.s   .upd_force
+        move.l  #1,ForceState           ; launch forward!
+        bra.s   .upd_force
+.f_go_recall:
+        move.l  #3,ForceState           ; recall toward ship!
 .upd_force:
-        tst.l   ForceState(pc)
-        bne.s   .force_det
-        ; Attached front of ship
+        move.l  ForceState(pc),d3
+        beq.s   .f_att_front
+        cmp.l   #2,d3
+        beq.s   .f_att_rear
+        cmp.l   #3,d3
+        beq.s   .f_recall
+        ; State 1: Detached & hovering forward (x <= min(1140, PlayerX+460))
         move.l  PlayerX(pc),d1
-        add.l   #142,d1
+        add.l   #460,d1
+        cmp.l   #1140,d1
+        ble.s   .f_tx_ok
+        move.l  #1140,d1
+.f_tx_ok:
+        cmp.l   ForceX(pc),d1
+        ble.s   .f_det_shoot
+        addq.l  #8,ForceX
+.f_det_shoot:
+        ; Autonomous Force Pod fire by level (Lv1: 1-way, Lv2: V, Lv3: K-spread!)
+        subq.l  #1,ForceFireCD
+        bgt     .handle_fire
+        move.l  #26,ForceFireCD
+        move.l  ForceX(pc),d1
+        add.l   #52,d1
+        move.l  ForceY(pc),d2
+        add.l   #20,d2
+        moveq   #1,d5                   ; normal dmg = 1
+        move.l  PowerStage(pc),d3
+        cmp.l   #4,d3
+        bge.s   .f_k_shot
+        cmp.l   #3,d3
+        bge.s   .f_v_shot
+        moveq   #0,d4
+        bsr     spawn_bullet_at
+        bra.s   .handle_fire
+.f_v_shot:
+        moveq   #-2,d4
+        bsr     spawn_bullet_at
+        moveq   #2,d4
+        bsr     spawn_bullet_at
+        bra.s   .handle_fire
+.f_k_shot:
+        moveq   #-3,d4
+        bsr     spawn_bullet_at
+        moveq   #0,d4
+        bsr     spawn_bullet_at
+        moveq   #3,d4
+        bsr     spawn_bullet_at
+        bra.s   .handle_fire
+.f_att_front:
+        move.l  PlayerX(pc),d1
+        add.l   #132,d1
         move.l  d1,ForceX
         move.l  PlayerY(pc),d1
         addq.l  #4,d1
         move.l  d1,ForceY
         bra.s   .handle_fire
-.force_det:
-        ; Detached: drift forward and hover around x=720 as shield!
-        move.l  ForceX(pc),d1
-        cmp.l   #720,d1
-        bge.s   .handle_fire
-        addq.l  #6,d1
+.f_att_rear:
+        move.l  PlayerX(pc),d1
+        sub.l   #58,d1
         move.l  d1,ForceX
+        move.l  PlayerY(pc),d1
+        addq.l  #4,d1
+        move.l  d1,ForceY
+        bra.s   .handle_fire
+.f_recall:
+        ; Fly smoothly toward ship; dock front (0) if coming from right, rear (2) if from left!
+        move.l  PlayerX(pc),d1
+        add.l   #40,d1
+        move.l  ForceX(pc),d2
+        sub.l   d2,d1                   ; dx
+        bge.s   .fr_pos
+        ; coming from right -> move left toward front
+        subq.l  #7,ForceX
+        cmp.l   #-95,d1
+        bge.s   .fr_dock_f
+        bra.s   .fr_y
+.fr_pos:
+        addq.l  #7,ForceX
+        cmp.l   #95,d1
+        ble.s   .fr_dock_r
+        bra.s   .fr_y
+.fr_dock_f:
+        clr.l   ForceState              ; dock front!
+        bra.s   .f_att_front
+.fr_dock_r:
+        move.l  #2,ForceState           ; dock rear!
+        bra.s   .f_att_rear
+.fr_y:
+        move.l  PlayerY(pc),d1
+        addq.l  #4,d1
+        cmp.l   ForceY(pc),d1
+        beq.s   .handle_fire
+        blt.s   .fr_yu
+        addq.l  #4,ForceY
+        bra.s   .handle_fire
+.fr_yu: subq.l  #4,ForceY
 
-        ; --- Handle Fire, Wave Cannon & Diffusion Wave Cannon ---
+        ; --- Handle Fire, Wave Cannon, Diffusion Beam & Shield Charge ---
 .handle_fire:
         btst    #INP_FIRE,d0
         beq.s   .fire_rel
         ; Fire button is HELD
         tst.l   WasFireDown(pc)
         bne.s   .charging
-        ; Initial press: fire weapon-specific shot immediately!
+        ; Initial press: fire weapon-specific normal shot (damage = 1!)
         move.l  #1,WasFireDown
-        move.l  WeaponType,d5
-        cmp.l   #1,d5
+        moveq   #1,d5                   ; normal shot damage = 1
+        move.l  WeaponType,d6
+        cmp.l   #1,d6
         beq.s   .wp_red
-        cmp.l   #2,d5
+        cmp.l   #2,d6
         beq.s   .wp_blue
-        cmp.l   #3,d5
+        cmp.l   #3,d6
         beq.s   .wp_yel
         clr.l   d4                      ; Normal cyan laser
         bsr     spawn_bullet
-        bra.s   .upd_bullets
+        bra     .upd_bullets
 .wp_red:
-        clr.l   d4                      ; Red twin laser (Force + Option!)
+        clr.l   d4                      ; Red twin laser (+ options if PowerStage >= 3)
         bsr     spawn_bullet
+        cmp.l   #3,PowerStage
+        blt     .upd_bullets
         bsr     spawn_option_bullet
-        bra.s   .upd_bullets
+        bra     .upd_bullets
 .wp_blue:
         moveq   #-4,d4                  ; Blue 45-deg bouncing lasers
         bsr     spawn_bullet
         moveq   #4,d4
         bsr     spawn_bullet
-        bra.s   .upd_bullets
+        bra     .upd_bullets
 .wp_yel:
         moveq   #-2,d4                  ; Yellow 3-way spread
         bsr     spawn_bullet
@@ -339,17 +434,36 @@ start:
         bsr     spawn_bullet
         moveq   #2,d4
         bsr     spawn_bullet
-        bra.s   .upd_bullets
+        bra     .upd_bullets
 .charging:
+        ; Charging Wave/Diffusion Beam while NOT shooting -> BOTH Beam and Shield charge!
         move.l  BeamCharge(pc),d3
         addq.l  #2,d3
         cmp.l   #100,d3
         ble.s   .sv_bc
         move.l  #100,d3
 .sv_bc: move.l  d3,BeamCharge
+        cmp.l   #2,PowerStage
+        blt.s   .upd_bullets
+        move.l  ShieldCharge(pc),d3
+        addq.l  #1,d3
+        cmp.l   #100,d3
+        ble.s   .sv_sc1
+        move.l  #100,d3
+.sv_sc1:move.l  d3,ShieldCharge
         bra.s   .upd_bullets
 .fire_rel:
-        ; Fire button RELEASED
+        ; Not firing -> Shield charges smoothly when PowerStage >= 2!
+        cmp.l   #2,PowerStage
+        blt.s   .fr_no_sh
+        move.l  ShieldCharge(pc),d3
+        addq.l  #1,d3
+        cmp.l   #100,d3
+        ble.s   .sv_sc2
+        move.l  #100,d3
+.sv_sc2:move.l  d3,ShieldCharge
+.fr_no_sh:
+        ; Fire button RELEASED?
         tst.l   WasFireDown(pc)
         beq.s   .upd_bullets
         clr.l   WasFireDown
@@ -361,22 +475,26 @@ start:
         bge.s   .fire_wave
         bra.s   .upd_bullets
 .fire_wave:
-        ; Standard Wave Cannon: 3-beam piercing wave!
+        ; Standard Wave Cannon: 3-beam piercing wave (dmg=18, SHIELD drops to 0!)
+        clr.l   ShieldCharge
         moveq   #1,d0                   ; SFX_WAVE
         move.l  #210,d1
         bsr     _AudioPlaySFX
+        moveq   #18,d5
         moveq   #0,d4
         bsr     spawn_bullet
         moveq   #-1,d4
         bsr     spawn_bullet
         moveq   #1,d4
         bsr     spawn_bullet
-        bra.s   .upd_bullets
+        bra     .upd_bullets
 .fire_diff:
-        ; DIFFUSION WAVE CANNON: 5-beam spread fan!
+        ; DIFFUSION WAVE CANNON: 5-beam spread fan (dmg=30, SHIELD drops to 0!)
+        clr.l   ShieldCharge
         moveq   #1,d0                   ; SFX_WAVE
         move.l  #240,d1
         bsr     _AudioPlaySFX
+        moveq   #30,d5
         moveq   #-4,d4
         bsr     spawn_bullet
         moveq   #-2,d4
@@ -478,6 +596,10 @@ start:
         bsr     _TileStreamLevel1
 
         move.l  CamX(pc),d0
+        move.l  FrameCount(pc),d1
+        bsr     _TileAnimateLevel1
+
+        move.l  CamX(pc),d0
         moveq   #0,d2
         divu.l  #1280,d2:d0
         move.l  d2,d0
@@ -532,7 +654,19 @@ start:
         bsr     _BlitKey24
 .skip_ship:
 
-        ; Force Pod Orb (attached or detached shield, BlitKey24, 56x56)
+        ; Energy Shield Aura around Player Ship (when PowerStage >= 2 & ShieldCharge >= 35!)
+        tst.l   PlayerDeathTimer
+        bne.s   .no_sh_aura
+        cmp.l   #2,PowerStage
+        blt.s   .no_sh_aura
+        cmp.l   #35,ShieldCharge
+        blt.s   .no_sh_aura
+        bsr     draw_shield_aura
+.no_sh_aura:
+
+        ; Force Pod Orb (ONLY when PowerStage >= 1!)
+        tst.l   PowerStage(pc)
+        beq.s   .no_force_dr
         lea     ForceSpr,a0
         move.l  ScrBack,a1
         move.l  ForceX(pc),d0
@@ -541,8 +675,11 @@ start:
         moveq   #56,d3
         move.l  #56*3,d4
         bsr     _BlitKey24
+.no_force_dr:
 
-        ; 2 Option Drones orbiting above & below ship (BlitKey24, 48x32)
+        ; 2 Option Drones orbiting above & below ship (ONLY when PowerStage >= 3!)
+        cmp.l   #3,PowerStage
+        blt.s   .no_opts_dr
         lea     OptionSpr,a0
         move.l  ScrBack,a1
         move.l  PlayerX(pc),d0
@@ -564,17 +701,82 @@ start:
         moveq   #32,d3
         move.l  #48*3,d4
         bsr     _BlitKey24
+.no_opts_dr:
 
         bsr     _EnemiesDraw
 
         ; Draw active additive plasma laser bolts (BlitAdd24, 48x16)
         lea     Bullets(pc),a2
         moveq   #MAX_BULLETS-1,d7
-.drb:   tst.l   (a2)
-        beq.s   .drn
+.drb:   move.l  (a2),d5                 ; d5 = damage (1=normal, 18=wave, 30=diffusion)
+        beq     .drn
+        cmp.l   #30,d5
+        bge.s   .drb_diff
+        cmp.l   #18,d5
+        bge.s   .drb_wave
+        ; Normal laser bolt (1x)
         lea     LaserSpr,a0
         move.l  ScrBack,a1
         move.l  4(a2),d0
+        move.l  8(a2),d1
+        moveq   #48,d2
+        moveq   #16,d3
+        move.l  #48*3,d4
+        bsr     _BlitAdd24
+        bra.s   .drn
+.drb_wave:
+        ; Wave Cannon bolt (2x stacked for medium-thick glowing beam)
+        lea     LaserSpr,a0
+        move.l  ScrBack,a1
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        subq.l  #3,d1
+        moveq   #48,d2
+        moveq   #16,d3
+        move.l  #48*3,d4
+        bsr     _BlitAdd24
+        lea     LaserSpr,a0
+        move.l  ScrBack,a1
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        addq.l  #3,d1
+        moveq   #48,d2
+        moveq   #16,d3
+        move.l  #48*3,d4
+        bsr     _BlitAdd24
+        bra.s   .drn
+.drb_diff:
+        ; DIFFUSION BEAM bolt (FAT! 3x stacked vertically + extended glowing core!)
+        lea     LaserSpr,a0
+        move.l  ScrBack,a1
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        subq.l  #6,d1
+        moveq   #48,d2
+        moveq   #16,d3
+        move.l  #48*3,d4
+        bsr     _BlitAdd24
+        lea     LaserSpr,a0
+        move.l  ScrBack,a1
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        moveq   #48,d2
+        moveq   #16,d3
+        move.l  #48*3,d4
+        bsr     _BlitAdd24
+        lea     LaserSpr,a0
+        move.l  ScrBack,a1
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        addq.l  #6,d1
+        moveq   #48,d2
+        moveq   #16,d3
+        move.l  #48*3,d4
+        bsr     _BlitAdd24
+        lea     LaserSpr,a0
+        move.l  ScrBack,a1
+        move.l  4(a2),d0
+        add.l   #16,d0
         move.l  8(a2),d1
         moveq   #48,d2
         moveq   #16,d3
@@ -730,8 +932,40 @@ clear_bullets:
         dbra    d0,.cb
         rts
 
-; d4 = vy (signed)
+; ----------------------------------------------------------------------------
+; _PlayerResetGear - Reset to bare ship ONLY on game start or after losing a life!
+; ----------------------------------------------------------------------------
+_PlayerResetGear:
+        clr.l   PowerStage
+        clr.l   WeaponType
+        clr.l   ForceState
+        clr.l   BeamCharge
+        clr.l   ShieldCharge
+        clr.l   WasFireDown
+        move.l  PlayerX(pc),d0
+        add.l   #132,d0
+        move.l  d0,ForceX
+        move.l  PlayerY(pc),d0
+        addq.l  #4,d0
+        move.l  d0,ForceY
+        rts
+
+; d4 = vy (signed), d5 = damage (1=normal, 18=wave, 30=diffusion)
 spawn_bullet:
+        tst.l   PowerStage(pc)
+        beq.s   .sb_ship
+        move.l  ForceX(pc),d1
+        add.l   #52,d1
+        move.l  ForceY(pc),d2
+        add.l   #20,d2
+        bra.s   spawn_bullet_at
+.sb_ship:
+        move.l  PlayerX(pc),d1
+        add.l   #122,d1
+        move.l  PlayerY(pc),d2
+        add.l   #24,d2
+; d1 = x, d2 = y, d4 = vy, d5 = damage
+spawn_bullet_at:
         lea     Bullets(pc),a0
         moveq   #MAX_BULLETS-1,d0
 .sb:    tst.l   (a0)
@@ -739,13 +973,9 @@ spawn_bullet:
         add.l   #16,a0
         dbra    d0,.sb
         rts
-.found: move.l  #1,(a0)
-        move.l  ForceX(pc),d1
-        add.l   #52,d1
+.found: move.l  d5,(a0)                 ; active = damage (1 / 18 / 30)!
         move.l  d1,4(a0)
-        move.l  ForceY(pc),d1
-        add.l   #20,d1
-        move.l  d1,8(a0)
+        move.l  d2,8(a0)
         move.l  d4,12(a0)
         addq.l  #1,ShotsFired
         movem.l d0-d1,-(sp)
@@ -990,10 +1220,17 @@ CamY:       dc.l 0
 CurInput:   dc.l 0
 FireCD:     dc.l 0
 BeamCharge: dc.l 0
+ShieldCharge:dc.l 0
+PowerStage: dc.l 0
+ForceFireCD:dc.l 0
 WasFireDown:dc.l 0
 ForceState: dc.l 0
         xdef    ForceX
         xdef    ForceY
+        xdef    PowerStage
+        xdef    ShieldCharge
+        xdef    ForceState
+        xdef    _PlayerResetGear
 ForceX:     dc.l 342
 ForceY:     dc.l 344
 ShotsFired: dc.l 0
@@ -1056,7 +1293,76 @@ draw_beam_gauge:
 .bgn:   dbra    d2,.bgx
         add.l   #3840,a1
         dbra    d5,.bgr
+        ; Blue SHIELD charge bar directly right of BEAM (x=788..898, y=694..706)
+        move.l  ShieldCharge(pc),d4
+        mulu.l  #110,d4
+        moveq   #0,d5
+        divu.l  #100,d5:d4              ; 0..110 px
+        move.l  ScrBack,a1
+        add.l   #694*3840+788*3,a1
+        moveq   #12,d5
+.sgr:   move.l  a1,a0
+        moveq   #109,d2
+.sgx:   moveq   #109,d3
+        sub.l   d2,d3
+        cmp.l   d4,d3
+        bhs.s   .sg_emp
+        move.b  #$38,(a0)+              ; electric cyan-blue shield bar!
+        move.b  #$B8,(a0)+
+        move.b  #$FF,(a0)+
+        bra.s   .sgn
+.sg_emp:
+        move.b  #$0C,(a0)+
+        move.b  #$14,(a0)+
+        move.b  #$24,(a0)+
+.sgn:   dbra    d2,.sgx
+        add.l   #3840,a1
+        dbra    d5,.sgr
         movem.l (sp)+,d2-d7/a0-a1
+        rts
+
+; draw_shield_aura - Crisp pulsing cyan energy rim around Player Ship when Shield active!
+draw_shield_aura:
+        movem.l d2-d5/a0-a1,-(sp)
+        move.l  PlayerX(pc),d0
+        subq.l  #8,d0
+        blt.s   .sa_done
+        move.l  PlayerY(pc),d1
+        subq.l  #6,d1
+        blt.s   .sa_done
+        ; Top & bottom cyan energy rails (144px wide)
+        move.l  d1,d2
+        mulu.l  #3840,d2
+        move.l  d0,d3
+        mulu.l  #3,d3
+        move.l  ScrBack,a1
+        add.l   d2,a1
+        add.l   d3,a1
+        move.l  a1,a0
+        move.l  #143,d4
+.sa_tb: move.b  #$40,(a0)+
+        move.b  #$D0,(a0)+
+        move.b  #$FF,(a0)+
+        dbra    d4,.sa_tb
+        move.l  a1,a0
+        add.l   #74*3840,a0
+        move.l  #143,d4
+.sa_bt: move.b  #$40,(a0)+
+        move.b  #$D0,(a0)+
+        move.b  #$FF,(a0)+
+        dbra    d4,.sa_bt
+        ; Left & right vertical rails (75px tall)
+        moveq   #73,d4
+.sa_lr: move.b  #$40,(a1)
+        move.b  #$D0,1(a1)
+        move.b  #$FF,2(a1)
+        move.b  #$40,143*3(a1)
+        move.b  #$D0,143*3+1(a1)
+        move.b  #$FF,143*3+2(a1)
+        add.l   #3840,a1
+        dbra    d4,.sa_lr
+.sa_done:
+        movem.l (sp)+,d2-d5/a0-a1
         rts
 
 ; ----------------------------------------------------------------------------

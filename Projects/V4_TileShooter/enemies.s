@@ -25,6 +25,9 @@
         xref    _AudioPlaySFX
         xref    ForceX
         xref    ForceY
+        xref    PowerStage
+        xref    ShieldCharge
+        xref    _PlayerResetGear
         xref    PlayerX
         xref    PlayerY
 
@@ -64,7 +67,7 @@ _EnemiesInit:
         clr.l   BossTimer
         clr.l   BossRecoil
         clr.l   BossActive
-        move.l  #100,BossHP
+        move.l  #120,BossHP
         clr.l   BossFlash
         clr.l   BossDeathTimer
         clr.l   BossDefeated
@@ -296,10 +299,11 @@ _EnemiesUpdate:
         add.l   #90,d2
         cmp.l   d2,d1
         bgt.s   .en
-        ; Direct collision with enemy -> BOTH explode!
+        ; Direct collision with enemy -> BOTH explode & lose all power-ups!
         clr.l   (a2)
         move.l  #65,PlayerDeathTimer
         move.l  #125,InvulTimer
+        bsr     _PlayerResetGear
         move.l  PlayerX,d0
         add.l   #16,d0
         move.l  PlayerY,d1
@@ -406,7 +410,8 @@ _EnemiesUpdate:
         add.l   #270,d1
         cmp.l   d1,d3
         bgt.s   .bn
-        ; Boss HIT!
+        ; Boss HIT! Normal shot = 1 dmg, Beam = 18 dmg, Diffusion = 30 dmg!
+        move.l  (a3),d4                 ; bullet damage stored in active field
         clr.l   (a3)                    ; deactivate bullet
         tst.l   BossDeathTimer(pc)
         bne.s   .bn                     ; already exploding!
@@ -422,7 +427,7 @@ _EnemiesUpdate:
         move.l  #125,d1
         bsr     _AudioPlaySFX
         movem.l (sp)+,d0-d1
-        subq.l  #1,BossHP
+        sub.l   d4,BossHP
         bgt.s   .bn
         ; Boss defeated! Start 80-frame (~1.6s) shaking chain-explosion!
         addq.l  #1,KillsCount
@@ -640,6 +645,17 @@ _EnemiesUpdate:
         move.l  #220,d1
         bsr     _AudioPlaySFX
         movem.l (sp)+,d0-d1
+        ; Power-Up Progression: 1=Force Lv1, 2=Shield (+100%), 3=Options+Force Lv2, 4=Force Lv3!
+        move.l  PowerStage,d3
+        cmp.l   #4,d3
+        bge.s   .ps_max
+        addq.l  #1,d3
+        move.l  d3,PowerStage
+.ps_max:
+        cmp.l   #2,d3
+        blt.s   .ps_no_sh
+        move.l  #100,ShieldCharge       ; fill shield when unlocking/upgrading!
+.ps_no_sh:
         move.l  BossTimer(pc),d2
         lsr.l   #5,d2
         and.l   #3,d2
@@ -775,16 +791,18 @@ _EnemiesUpdate:
         lea     BossOrbs(pc),a2
         moveq   #7,d7
 .uo:    tst.l   (a2)
-        beq.s   .uon
+        beq     .uon
         sub.l   #10,4(a2)
-        ble.s   .kill_orb
+        ble     .kill_orb
         move.l  12(a2),d0
         add.l   d0,8(a2)
         cmp.l   #48,8(a2)
-        blt.s   .kill_orb
+        blt     .kill_orb
         cmp.l   #640,8(a2)
-        bgt.s   .kill_orb
-        ; Check Force Pod Shield collision (indestructible orb blocks purple shots!)
+        bgt     .kill_orb
+        ; Check Force Pod Shield collision (ONLY when PowerStage >= 1!)
+        tst.l   PowerStage
+        beq.s   .no_fblk
         move.l  4(a2),d0
         move.l  8(a2),d1
         move.l  ForceX,d2
@@ -821,8 +839,24 @@ _EnemiesUpdate:
         cmp.l   d2,d1
         bgt.s   .uon
         clr.l   (a2)
-        ; Dramatic 65-frame (~1.3s) Player Ship Explosion + 1.6s SFX_BIGEXPL!
+        ; Energy Shield intercepts normal shots (PowerStage >= 2 & ShieldCharge >= 35)!
+        cmp.l   #2,PowerStage
+        blt.s   .no_shield_save
+        cmp.l   #35,ShieldCharge
+        blt.s   .no_shield_save
+        sub.l   #35,ShieldCharge
+        move.l  #20,InvulTimer
+        movem.l d0-d1,-(sp)
+        moveq   #3,d0                   ; SFX_HIT (shield absorb!)
+        move.l  #180,d1
+        bsr     _AudioPlaySFX
+        movem.l (sp)+,d0-d1
+        bsr     spawn_explosion
+        bra.s   .uon
+.no_shield_save:
+        ; Dramatic 65-frame (~1.3s) Player Ship Explosion + lose ALL power-ups!
         move.l  #65,PlayerDeathTimer
+        bsr     _PlayerResetGear
         move.l  PlayerX,d0
         add.l   #16,d0
         move.l  PlayerY,d1
@@ -1145,7 +1179,9 @@ _EnemiesDrawBossBar:
         move.l  ScrBack,a1
         add.l   #14*3840+440*3,a1       ; top-left of bar (400px wide x 14px tall)
         move.l  BossHP(pc),d4
-        lsl.l   #2,d4                   ; 0..100 -> 0..400 filled px
+        mulu.l  #400,d4
+        moveq   #0,d5
+        divu.l  #120,d5:d4              ; 0..120 -> 0..400 filled px
         moveq   #13,d5                  ; row 0..13
 .br:    move.l  a1,a0
         move.l  #399,d2                 ; x 0..399
@@ -1254,7 +1290,7 @@ BossX:      dc.l 920
 BossY:      dc.l 200
 BossRecoil: dc.l 0
 BossActive: dc.l 0
-BossHP:     dc.l 100
+BossHP:     dc.l 120
 BossFlash:  dc.l 0
 BossDeathTimer: dc.l 0
 BossDefeated:   dc.l 0

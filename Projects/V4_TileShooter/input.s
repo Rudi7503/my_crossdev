@@ -21,6 +21,8 @@ INP_QUIT    equ 5
 INP_FORCE   equ 6
 
 JOY1DAT     equ $DFF00C
+POTGOR      equ $DFF016
+POTGO       equ $DFF034
 APAD        equ $DFF220
 CIAAPRA     equ $BFE001
 CIAA_SDR    equ $BFEC01
@@ -162,9 +164,20 @@ _InputRead:
 .j_u:   btst    #8,d2                   ; Up = bit 9 ^ bit 8
         beq.s   .j_f
         bset    #INP_UP,d0
-.j_f:   btst    #7,CIAAPRA              ; Fire Port 2 (active low)
-        bne.s   .chk_sim
+.j_f:   btst    #7,CIAAPRA              ; Fire Port 2 Button 1 (active low)
+        bne.s   .j_f2
         bset    #INP_FIRE,d0
+.j_f2:  ; Enable pull-up for Port 2 Button 2 (Pin 9 / POTGOR bit 14, active low!)
+        move.w  #$C000,POTGO
+        move.w  POTGOR,d1
+        btst    #14,d1
+        bne.s   .j2_up
+        tst.l   J2WasDown
+        bne.s   .chk_sim
+        move.l  #1,J2WasDown
+        bset    #INP_FORCE,d0           ; Button 2 -> detach / recall Force Pod!
+        bra.s   .chk_sim
+.j2_up: clr.l   J2WasDown
 
         ; --- 3) Optional Joystick Simulator ---
 .chk_sim:
@@ -227,3 +240,4 @@ SimTick:    dc.l 0
 KeyState:   dc.l 0
 JWasDown:   dc.l 0
 FWasDown:   dc.l 0
+J2WasDown:  dc.l 0
