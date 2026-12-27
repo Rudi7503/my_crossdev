@@ -31,6 +31,7 @@
         xref    _PlayerResetGear
         xref    PlayerX
         xref    PlayerY
+        xref    CurInput
 
 _LVOAllocVec    equ -684
 _LVOFreeVec     equ -690
@@ -854,9 +855,17 @@ _EnemiesUpdate:
         sub.l   #35,ShieldCharge
         move.l  #20,InvulTimer
         movem.l d0-d1,-(sp)
-        moveq   #3,d0                   ; SFX_HIT (shield absorb!)
-        move.l  #180,d1
+        moveq   #8,d0                   ; SFX_SHIELD_HIT (crystalline absorb!)
+        move.l  #210,d1
         bsr     _AudioPlaySFX
+        tst.l   ShieldCharge
+        bgt.s   .sh_ok
+        movem.l d0-d1,-(sp)
+        moveq   #9,d0                   ; SFX_SHIELD_BRK!
+        move.l  #220,d1
+        bsr     _AudioPlaySFX
+        movem.l (sp)+,d0-d1
+.sh_ok:
         movem.l (sp)+,d0-d1
         bsr     spawn_explosion
         bra.s   .uon
@@ -1364,6 +1373,7 @@ BossFrameTab:
 MAX_BATS    equ 2
 BatSpawnCD: dc.l 60
 BatDraining:dc.l 0
+BatLastDir: dc.l 0
 Bats:       ds.l MAX_BATS*6             ; state, x, y, timer, hp, shake
 
 ; ----------------------------------------------------------------------------
@@ -1468,7 +1478,12 @@ update_bats:
         move.l  #250,12(a2)
         clr.l   20(a2)
         move.l  #1,BatDraining
-        bra.s   .ub_nxt
+        movem.l d0-d1,-(sp)
+        moveq   #7,d0                   ; SFX_BAT_LATCH!
+        move.l  #220,d1
+        bsr     _AudioPlaySFX
+        movem.l (sp)+,d0-d1
+        bra     .ub_nxt
 
 .ub_hit_chk:
         move.l  a4,a3                   ; Bullets ptr
@@ -1514,6 +1529,18 @@ update_bats:
         bne.s   .ul_no_fx
         bsr     spawn_explosion
 .ul_no_fx:
+        ; Shake off with rapid Joystick/Keyboard direction reversals (8 reversals -> drop!)
+        move.l  CurInput,d0
+        and.l   #$0F,d0                 ; UP/DOWN/LEFT/RIGHT mask
+        cmp.l   BatLastDir(pc),d0
+        beq.s   .ul_no_shk
+        move.l  d0,BatLastDir
+        addq.l  #1,20(a2)
+        cmp.l   #8,20(a2)
+        blt.s   .ul_no_shk
+        move.l  #4,(a2)                 ; shaken off by player!
+        bra.s   .ub_nxt
+.ul_no_shk:
         ; Shake off with rapid Force Pod contact!
         tst.l   PowerStage
         beq.s   .ul_no_f

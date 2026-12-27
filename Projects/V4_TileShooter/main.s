@@ -502,8 +502,14 @@ start:
         bge.s   .fire_wave
         bra.s   .upd_bullets
 .fire_wave:
-        ; Standard Wave Cannon: 3-beam piercing wave (dmg=18, SHIELD drops to 0!)
+        ; Standard Wave Cannon: 3-beam piercing wave (dmg=18, SHIELD breaks!)
+        tst.l   ShieldCharge
+        beq.s   .fw_nosh
         clr.l   ShieldCharge
+        moveq   #9,d0                   ; SFX_SHIELD_BRK
+        move.l  #195,d1
+        bsr     _AudioPlaySFX
+.fw_nosh:
         moveq   #1,d0                   ; SFX_WAVE
         move.l  #210,d1
         bsr     _AudioPlaySFX
@@ -516,8 +522,14 @@ start:
         bsr     spawn_bullet
         bra     .upd_bullets
 .fire_diff:
-        ; DIFFUSION WAVE CANNON: 5-beam spread fan (dmg=30, SHIELD drops to 0!)
+        ; DIFFUSION WAVE CANNON: 5-beam spread fan (dmg=30, SHIELD breaks!)
+        tst.l   ShieldCharge
+        beq.s   .fd_nosh
         clr.l   ShieldCharge
+        moveq   #9,d0                   ; SFX_SHIELD_BRK
+        move.l  #210,d1
+        bsr     _AudioPlaySFX
+.fd_nosh:
         moveq   #1,d0                   ; SFX_WAVE
         move.l  #240,d1
         bsr     _AudioPlaySFX
@@ -628,7 +640,7 @@ start:
 
         move.l  CamX(pc),d0
         moveq   #0,d2
-        divu.l  #1280,d2:d0
+        divu.l  #1600,d2:d0
         move.l  d2,d0
         move.l  CamY(pc),d1
         bsr     _DispCopyBG24
@@ -1254,6 +1266,7 @@ WasFireDown:dc.l 0
 ForceState: dc.l 0
         xdef    ForceX
         xdef    ForceY
+        xdef    CurInput
         xdef    PowerStage
         xdef    ShieldCharge
         xdef    ForceState
@@ -1359,48 +1372,26 @@ draw_beam_gauge:
         movem.l (sp)+,d2-d7/a0-a1
         rts
 
-; draw_shield_aura - Crisp pulsing cyan energy rim around Player Ship when Shield active!
+; draw_shield_aura - Round pulsing additive cyan energy bubble around Player Ship!
 draw_shield_aura:
-        movem.l d2-d5/a0-a1,-(sp)
+        movem.l d2-d4/a0-a1,-(sp)
+        move.l  FrameCount(pc),d0
+        btst    #0,d0                   ; subtle 25 Hz shimmer when below 70%
+        bne.s   .sa_go
+        cmp.l   #70,ShieldCharge
+        blt.s   .sa_done
+.sa_go: lea     ShieldSpr,a0
+        move.l  ScrBack,a1
         move.l  PlayerX(pc),d0
         subq.l  #8,d0
-        blt.s   .sa_done
         move.l  PlayerY(pc),d1
-        subq.l  #6,d1
-        blt.s   .sa_done
-        ; Top & bottom cyan energy rails (144px wide)
-        move.l  d1,d2
-        mulu.l  #3840,d2
-        move.l  d0,d3
-        mulu.l  #3,d3
-        move.l  ScrBack,a1
-        add.l   d2,a1
-        add.l   d3,a1
-        move.l  a1,a0
-        move.l  #143,d4
-.sa_tb: move.b  #$40,(a0)+
-        move.b  #$D0,(a0)+
-        move.b  #$FF,(a0)+
-        dbra    d4,.sa_tb
-        move.l  a1,a0
-        add.l   #74*3840,a0
-        move.l  #143,d4
-.sa_bt: move.b  #$40,(a0)+
-        move.b  #$D0,(a0)+
-        move.b  #$FF,(a0)+
-        dbra    d4,.sa_bt
-        ; Left & right vertical rails (75px tall)
-        moveq   #73,d4
-.sa_lr: move.b  #$40,(a1)
-        move.b  #$D0,1(a1)
-        move.b  #$FF,2(a1)
-        move.b  #$40,143*3(a1)
-        move.b  #$D0,143*3+1(a1)
-        move.b  #$FF,143*3+2(a1)
-        add.l   #3840,a1
-        dbra    d4,.sa_lr
+        sub.l   #12,d1
+        move.l  #144,d2
+        moveq   #88,d3
+        move.l  #144*3,d4
+        bsr     _BlitAdd24
 .sa_done:
-        movem.l (sp)+,d2-d5/a0-a1
+        movem.l (sp)+,d2-d4/a0-a1
         rts
 
 ; ----------------------------------------------------------------------------
@@ -1642,6 +1633,8 @@ ShipUpSpr:  incbin "assets/ship_up.bin"
 ShipDnSpr:  incbin "assets/ship_dn.bin"
         cnop    0,64
 ForceSpr:   incbin "assets/force.bin"
+        cnop    0,64
+ShieldSpr:  incbin "assets/shield.bin"
         cnop    0,64
 OptionSpr:  incbin "assets/option.bin"
         cnop    0,64

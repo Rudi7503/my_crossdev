@@ -36,10 +36,10 @@ SCR_BPP             equ 3
 SCR_PITCH           equ SCR_W*SCR_BPP           ; 3840 bytes
 SCR_SIZE            equ SCR_PITCH*SCR_H+128     ; 2,764,928 bytes
 
-BG_W                equ SCR_W*2                 ; 2560 px (rolling double-window)
+BG_W                equ 2880                    ; 1600px ring + 1280px wrap (0 visible overwrite!)
 BG_H                equ 960                     ; 960 px tall world!
-BG_PITCH            equ BG_W*SCR_BPP            ; 7680 bytes
-BG_SIZE             equ BG_PITCH*BG_H+128       ; 7,372,928 bytes
+BG_PITCH            equ BG_W*SCR_BPP            ; 8640 bytes
+BG_SIZE             equ BG_PITCH*BG_H+128       ; 8,294,528 bytes
 
         section code,code
 
@@ -230,8 +230,8 @@ _DispWaitVBL:
         rts
 
 ; ----------------------------------------------------------------------------
-; _DispCopyBG24 - Copy 1280x720 window from 2x2 BG at (d0=cam_x, d1=cam_y)
-;   cam_x wrapped to 0..1279, cam_y wrapped to 0..719
+; _DispCopyBG24 - Copy 1280x720 window from 2880x960 ring BG at (d0=cam_x, d1=cam_y)
+;   cam_x wrapped to 0..1599, cam_y wrapped to 0..240
 ;   Uses MOVE16 (240 x 16B = 3840B/row -> 0 tail bytes needed!)
 ; ----------------------------------------------------------------------------
 _DispCopyBG24:

@@ -26,8 +26,10 @@ _LVOSeek     equ -66
 MODE_OLDFILE equ 1005
 OFFSET_END   equ 1
 OFFSET_BEGIN equ -1
-LVL_BG_PITCH equ 2560*3                 ; 7680 bytes
+LVL_BG_PITCH equ 2880*3                 ; 8640 bytes (1600px ring + 1280px wrap!)
 LVL_BG_H     equ 960
+RING_W       equ 1600
+RING_BYTES   equ 1600*3                 ; 4800 bytes
 
 SCR_TW      equ 80                      ; 1280 / 16
 SCR_TH      equ 45                      ; 720 / 16
@@ -179,7 +181,7 @@ _TileLoadLevel1:
         add.l   d0,a1
         move.l  a1,LvlHeroList
 
-        ; Render initial 4 columns (wx = 0, 320, 640, 960 -> mirrored at +1280!)
+        ; Render initial 5 columns (wx = 0, 320, 640, 960, 1280 -> 1600px ring!)
         moveq   #0,d0
         bsr     render_hero_col_320
         move.l  #320,d0
@@ -188,10 +190,12 @@ _TileLoadLevel1:
         bsr     render_hero_col_320
         move.l  #960,d0
         bsr     render_hero_col_320
+        move.l  #1280,d0
+        bsr     render_hero_col_320
 
         move.l  #1,HasLevel1
         move.l  #1,HasBackdrop          ; disable legacy 16x16 _TileScroll24
-        move.l  #3,LvlColLoaded
+        move.l  #4,LvlColLoaded
         moveq   #1,d0
         movem.l (sp)+,d2-d7/a2-a6
         rts
@@ -217,11 +221,11 @@ _TileLoadLevel1:
 _TileStreamLevel1:
         tst.l   HasLevel1(pc)
         beq.s   .st_done
-        ; Only stream col N once cam_x >= (N-3)*320, so its target slot
-        ; (local_x = (N*320) % 1280) has COMPLETELY scrolled off the left edge!
-        add.l   #960,d0
+        ; Load col N once cam_x >= (N-4)*320 into 1600px ring:
+        ; target slot (N*320)%1600 is COMPLETELY off the left edge AND off-screen right!
+        add.l   #1280,d0
         moveq   #0,d1
-        divu.l  #320,d1:d0              ; d0 = target col (3 for cam_x=0..319, 4 at cam_x=320!)
+        divu.l  #320,d1:d0              ; d0 = target col (4 for cam_x=0..319, 5 at cam_x=320!)
         cmp.l   LvlColLoaded(pc),d0
         ble.s   .st_done
         cmp.l   #66,d0
@@ -281,24 +285,24 @@ blit_tile_to_bg:
         move.l  LvlTileData(pc),a3
         add.l   d2,a3                   ; src RGB888 ptr
 
-        ; local_x = wx % 1280
+        ; local_x = wx % 1600 (5-column seamless ring buffer!)
         moveq   #0,d6
-        divu.l  #1280,d6:d0             ; d6 = local_x (0..1279)
-        mulu.l  #3,d6                   ; x byte offset
+        divu.l  #RING_W,d6:d0           ; d6 = local_x (0..1599)
+        mulu.l  #3,d6                   ; x byte offset (0..4797)
         mulu.l  #LVL_BG_PITCH,d1        ; y byte offset
         move.l  Bg2xPtr,a4
         add.l   d1,a4
-        add.l   d6,a4                   ; dst ptr copy 1 (+0..+3839)
+        add.l   d6,a4                   ; dst ptr copy 1 (+0..+4799)
 
         ; Draw colorkey ($FF00FF), blend-left (FLAG_BLEND_L), flipped (FLAG_FLIPX), or fast opaque!
         btst    #2,d3
         bne     .bt_key
         btst    #4,d3
-        bne.s   .bt_blend
+        bne     .bt_blend
         btst    #3,d3
         bne.s   .bt_flip
 
-        ; Fast opaque copy (tw*3 bytes per row into both copy 1 & copy 2 (+3840)!)
+        ; Fast opaque copy (tw*3 bytes per row into copy 1, and copy 2 at +4800 if local_x < 1280!)
         move.l  d4,d7
         mulu.l  #3,d7                   ; row_bytes
         lsr.l   #2,d7                   ; longwords per row
@@ -306,12 +310,20 @@ blit_tile_to_bg:
         subq.l  #1,d5
 .bo_row:move.l  a4,a1
         move.l  a4,a2
-        add.l   #3840,a2
+        cmp.l   #3840,d6
+        bge.s   .bo_noc2
+        add.l   #RING_BYTES,a2
         move.l  d7,d0
-.bo_px: move.l  (a3)+,d1
+.bo_px2:move.l  (a3)+,d1
         move.l  d1,(a1)+
         move.l  d1,(a2)+
-        dbra    d0,.bo_px
+        dbra    d0,.bo_px2
+        bra.s   .bo_nxt
+.bo_noc2:
+        move.l  d7,d0
+.bo_px1:move.l  (a3)+,(a1)+
+        dbra    d0,.bo_px1
+.bo_nxt:
         add.l   #LVL_BG_PITCH,a4
         dbra    d5,.bo_row
         bra     .bt_done
@@ -326,15 +338,18 @@ blit_tile_to_bg:
         add.l   d7,a0                   ; end of source row
         move.l  a4,a1
         move.l  a4,a2
-        add.l   #3840,a2
+        add.l   #RING_BYTES,a2
         move.l  d4,d0
 .bf_px: subq.l  #3,a0
         move.b  (a0),(a1)+
         move.b  1(a0),(a1)+
         move.b  2(a0),(a1)+
+        cmp.l   #3840,d6
+        bge.s   .bf_nc2
         move.b  (a0),(a2)+
         move.b  1(a0),(a2)+
         move.b  2(a0),(a2)+
+.bf_nc2:
         dbra    d0,.bf_px
         add.l   d7,a3
         add.l   #LVL_BG_PITCH,a4
@@ -356,17 +371,16 @@ blit_tile_to_bg:
         add.l   d7,a0                   ; start from end of row if flipped
 .bl_n1: move.l  a4,a1                   ; dst copy 1
         move.l  a4,a2
-        add.l   #3840,a2                ; dst copy 2
-        ; Compute left-neighbor edge pointer in copy 1 (wrap at 0 -> +3840)
+        add.l   #RING_BYTES,a2                ; dst copy 2
+        ; Compute left-neighbor edge pointer in copy 1 (wrap at 0 -> +RING_BYTES)
         move.l  a4,a5
         subq.l  #3,a5
         move.l  a5,d0
         sub.l   Bg2xPtr,d0
-        ; if (a4_x == 0) we wrap inside row: keep a5 valid via row offset
-        move.l  d6,d0                   ; x byte offset (0..3839)
+        move.l  d6,d0                   ; x byte offset (0..4799)
         tst.l   d0
         bne.s   .bl_left_ok
-        add.l   #3840,a5
+        add.l   #RING_BYTES,a5
 .bl_left_ok:
         ; First 64 pixels: linear crossfade (alpha = x, 0..63 -> >> 6)
         moveq   #0,d0                   ; x = 0..63
@@ -455,7 +469,7 @@ blit_tile_to_bg:
         subq.l  #1,d5
 .bk_row:move.l  a4,a1
         move.l  a4,a2
-        add.l   #3840,a2
+        add.l   #RING_BYTES,a2
         move.l  d4,d0
 .bk_px: move.b  (a3)+,d1                ; R
         move.b  (a3)+,d2                ; G
@@ -629,9 +643,9 @@ _TileAnimateLevel1:
         add.l   d1,d2
         move.l  LvlAnimData(pc),a3
         add.l   d2,a3
-        ; Dst ptr = Bg2xPtr + wy*7680 + (wx % 1280)*3 (BOTH ring copies +0 & +3840!)
+        ; Dst ptr = Bg2xPtr + wy*8640 + (wx % 1600)*3 (copy 2 at +4800 if local_x < 1280!)
         moveq   #0,d2
-        divu.l  #1280,d2:d0             ; d2 = local_x
+        divu.l  #RING_W,d2:d0           ; d2 = local_x (0..1599)
         mulu.l  #3,d2
         move.l  4(a0),d3                ; wy
         mulu.l  #LVL_BG_PITCH,d3
@@ -641,9 +655,11 @@ _TileAnimateLevel1:
         ; Blit 32x32x3 (96 bytes = 24 longs per row!)
         movem.l d4-d7/a0,-(sp)
         moveq   #31,d5
+        cmp.l   #3840,d2
+        bge.s   .ta_row1
 .ta_row:move.l  a4,a1
         move.l  a4,a2
-        add.l   #3840,a2
+        add.l   #RING_BYTES,a2
         moveq   #23,d6
 .ta_lw: move.l  (a3)+,d0
         move.l  d0,(a1)+
@@ -651,6 +667,15 @@ _TileAnimateLevel1:
         dbra    d6,.ta_lw
         add.l   #LVL_BG_PITCH,a4
         dbra    d5,.ta_row
+        bra.s   .ta_rdone
+.ta_row1:
+        move.l  a4,a1
+        moveq   #23,d6
+.ta_lw1:move.l  (a3)+,(a1)+
+        dbra    d6,.ta_lw1
+        add.l   #LVL_BG_PITCH,a4
+        dbra    d5,.ta_row1
+.ta_rdone:
         movem.l (sp)+,d4-d7/a0
 .ta_nxt:
         add.l   #12,a0

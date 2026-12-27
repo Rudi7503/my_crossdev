@@ -16,6 +16,9 @@ SFX_HIT         equ 3
 SFX_POWERUP     equ 4
 SFX_WARN        equ 5
 SFX_BIGEXPL     equ 6
+SFX_BAT_LATCH   equ 7
+SFX_SHIELD_HIT  equ 8
+SFX_SHIELD_BRK  equ 9
 
 _LVOAllocVec    equ -684
 _LVOFreeVec     equ -690
@@ -186,7 +189,7 @@ _AudioStopAll:
 ; ----------------------------------------------------------------------------
 _AudioPlaySFX:
         movem.l d2-d4/a0-a1,-(sp)
-        cmp.l   #6,d0
+        cmp.l   #9,d0
         bhi     .done
 
         ; Pick round-robin channel across AUD0..AUD14 (15 SFX channels!)
@@ -268,8 +271,20 @@ SfxTable:
         dc.l    SfxPow,   (SfxPowEnd-SfxPow)/8-1
         dc.l    SfxWarn,    (SfxWarnEnd-SfxWarn)/8-1
         dc.l    SfxBigExpl, (SfxBigExplEnd-SfxBigExpl)/8-1
+        dc.l    SfxBatLatch,(SfxBatLatchEnd-SfxBatLatch)/8-1
+        dc.l    SfxShHit,   (SfxShHitEnd-SfxShHit)/8-1
+        dc.l    SfxShBrk,   (SfxShBrkEnd-SfxShBrk)/8-1
 
         section data,data
+        cnop    0,8
+SfxBatLatch:incbin  "assets/sfx_bat_latch.raw"
+SfxBatLatchEnd:
+        cnop    0,8
+SfxShHit:   incbin  "assets/sfx_shield_hit.raw"
+SfxShHitEnd:
+        cnop    0,8
+SfxShBrk:   incbin  "assets/sfx_shield_break.raw"
+SfxShBrkEnd:
         cnop    0,8
 SfxLaser:   incbin  "assets/sfx_laser.raw"
 SfxLaserEnd:
