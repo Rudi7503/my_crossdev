@@ -91,7 +91,7 @@ STATE_PAUSE         equ 2
 STATE_GAMEOVER      equ 3
 STATE_CLEAR         equ 4
 
-SIM_FRAMES          equ 2550
+SIM_FRAMES          equ 5000
 MAP_W               equ 256
 MAP_H               equ 128
 NUM_TILES           equ 64
@@ -971,25 +971,37 @@ start:
 
         bsr     _DispFlip
 
-        ; If SIM mode, capture every 25s (Frame 50, 1250, 2500)
+        ; If SIM mode, capture 6 key frames across 100s (Frame 250, 1000, 2000, 3000, 4000, 4950)
         tst.l   AutoSimExit(pc)
         beq.s   .no_snap
         move.l  FrameCount(pc),d0
-        cmp.l   #50,d0
-        bne.s   .chk_s2
-        lea     snap1_name(pc),a0
-        bsr     save_ppm_frame
+        cmp.l   #250,d0
+        beq.s   .sn_k1
+        cmp.l   #1000,d0
+        beq.s   .sn_k2
+        cmp.l   #2000,d0
+        beq.s   .sn_k3
+        cmp.l   #3000,d0
+        beq.s   .sn_k4
+        cmp.l   #4000,d0
+        beq.s   .sn_k5
+        cmp.l   #4950,d0
+        beq.s   .sn_k6
         bra.s   .no_snap
-.chk_s2:
-        cmp.l   #1250,d0
-        bne.s   .chk_s3
-        lea     snap2_name(pc),a0
-        bsr     save_ppm_frame
-        bra.s   .no_snap
-.chk_s3:
-        cmp.l   #2500,d0
-        bne.s   .no_snap
-        lea     snap3_name(pc),a0
+.sn_k1: move.b  #'1',d1
+        bra.s   .sn_go
+.sn_k2: move.b  #'2',d1
+        bra.s   .sn_go
+.sn_k3: move.b  #'3',d1
+        bra.s   .sn_go
+.sn_k4: move.b  #'4',d1
+        bra.s   .sn_go
+.sn_k5: move.b  #'5',d1
+        bra.s   .sn_go
+.sn_k6: move.b  #'6',d1
+.sn_go: lea     snap_dyn_name(pc),a0
+        move.b  #'0',5(a0)
+        move.b  d1,6(a0)
         bsr     save_ppm_frame
 .no_snap:
 
@@ -1355,6 +1367,7 @@ timername:  dc.b "timer.device",0
 logname:    dc.b "RAM:shooter.log",0
 simfile:    dc.b "RAM:SIM",0
 snap1_name: dc.b "RAM:snap1.ppm",0
+snap_dyn_name: dc.b "RAM:t00.ppm",0
 snap_title_name: dc.b "RAM:snap_title.ppm",0
 title_file: dc.b "RAM:title.raw",0
         even

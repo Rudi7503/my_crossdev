@@ -697,22 +697,24 @@ _EnemiesUpdate:
 .xn:    add.l   #16,a2
         dbra    d7,.xl
 
-        ; --- 5) Stage-1 Boss Entrance & Lissajous motion (never respawns if defeated!) ---
+        ; --- 5) Stage-1 Boss Entrance (ONLY AFTER MidBoss defeated & BossTimer >= 2200!) ---
         addq.l  #1,BossTimer
         tst.l   BossDefeated(pc)
         bne     .skip_boss_upd
         tst.l   BossActive(pc)
         bne.s   .boss_on
-        cmp.l   #350,BossTimer
+        tst.l   MidBossDefeated(pc)
+        beq     .skip_boss_upd
+        cmp.l   #2200,BossTimer
         blt.s   .chk_warn_sfx
         move.l  #1,BossActive
         move.l  #1280,BossX
         move.l  #192,BossY
         bra.s   .boss_on
 .chk_warn_sfx:
-        cmp.l   #290,BossTimer
+        cmp.l   #2140,BossTimer
         beq.s   .play_warn
-        cmp.l   #320,BossTimer
+        cmp.l   #2170,BossTimer
         bne     .skip_boss_upd
 .play_warn:
         moveq   #5,d0                   ; SFX_WARN
@@ -756,9 +758,9 @@ _EnemiesUpdate:
         add.l   #192,d2
         move.l  d2,BossY
 
-        ; Smooth entrance slide from right edge (if BossTimer < 414)
+        ; Smooth entrance slide from right edge (start at BossTimer 2200)
         move.l  BossTimer(pc),d0
-        sub.l   #350,d0
+        sub.l   #2200,d0
         cmp.l   #64,d0
         bge.s   .boss_in
         moveq   #64,d1
@@ -1186,6 +1188,9 @@ _EnemiesDraw:
         move.l  8(a2),d1
         cmp.l   #1,d4
         bne.s   .db_f_chk2
+        ; State 1 is stored in WORLD coords -> convert to screen coords!
+        sub.l   CurCamX(pc),d0
+        sub.l   CurCamY(pc),d1
         moveq   #0,d3                   ; frame 0: hanging upside-down!
         bra.s   .db_go
 .db_f_chk2:
@@ -1411,9 +1416,11 @@ update_bats:
         dbra    d7,.ub_sp
         bra.s   .ub_loop_start
 .ub_do_sp:
-        move.l  #1,(a2)                 ; state 1 = hanging on ceiling
-        move.l  #1220,4(a2)             ; right edge
-        move.l  #42,8(a2)               ; ceiling!
+        move.l  #1,(a2)                 ; state 1 = hanging on ceiling (world coords!)
+        move.l  CurCamX(pc),d0
+        add.l   #1240,d0
+        move.l  d0,4(a2)                ; world_x locked to ceiling!
+        move.l  #38,8(a2)               ; world_y = ceiling
         clr.l   12(a2)                  ; timer
         move.l  #2,16(a2)               ; hp = 2 (easy to shoot!)
         clr.l   20(a2)                  ; shake counter
@@ -1438,18 +1445,23 @@ update_bats:
         bra     .ub_nxt
 
 .ub_hang:
-        ; Scroll left with ceiling; swoop once ship has flown PAST (PlayerX > BatX + 80)!
-        subq.l  #2,4(a2)
-        cmp.l   #-90,4(a2)
+        ; Truly locked to ceiling world coordinates! Swoop once ship has flown PAST!
+        move.l  4(a2),d0
+        sub.l   CurCamX(pc),d0          ; screen_x
+        cmp.l   #-90,d0
         bge.s   .uh_ok
         clr.l   (a2)
         bra     .ub_nxt
 .uh_ok:
-        move.l  PlayerX,d0
-        move.l  4(a2),d1
-        add.l   #80,d1
-        cmp.l   d1,d0
+        move.l  PlayerX,d1
+        sub.l   #80,d1
+        cmp.l   d0,d1
         ble.s   .ub_hit_chk
+        ; Convert world coords to screen coords when detaching to dive!
+        move.l  d0,4(a2)
+        move.l  8(a2),d1
+        sub.l   CurCamY(pc),d1
+        move.l  d1,8(a2)
         move.l  #2,(a2)                 ; SWOOP!
         bra.s   .ub_hit_chk
 
@@ -1625,6 +1637,61 @@ spawn_enemy_orb:
         move.l  d2,12(a0)
         rts
 
+; d0=rx, d1=ry, d2=rw, d3=rh -> damage player ship (shield or life loss) if overlapping!
+check_player_rect:
+        tst.l   InvulTimer(pc)
+        bne.s   .cpr_no
+        tst.l   PlayerDeathTimer(pc)
+        bne.s   .cpr_no
+        movem.l d4-d5,-(sp)
+        move.l  PlayerX,d4
+        add.l   #16,d4
+        move.l  d0,d5
+        add.l   d2,d5
+        cmp.l   d5,d4
+        bgt.s   .cpr_out
+        add.l   #88,d4
+        cmp.l   d0,d4
+        blt.s   .cpr_out
+        move.l  PlayerY,d4
+        add.l   #10,d4
+        move.l  d1,d5
+        add.l   d3,d5
+        cmp.l   d5,d4
+        bgt.s   .cpr_out
+        add.l   #42,d4
+        cmp.l   d1,d4
+        blt.s   .cpr_out
+        cmp.l   #2,PowerStage
+        blt.s   .cpr_die
+        cmp.l   #35,ShieldCharge
+        blt.s   .cpr_die
+        sub.l   #35,ShieldCharge
+        move.l  #25,InvulTimer
+        movem.l d0-d1,-(sp)
+        moveq   #8,d0
+        move.l  #210,d1
+        bsr     _AudioPlaySFX
+        movem.l (sp)+,d0-d1
+        bra.s   .cpr_out
+.cpr_die:
+        move.l  #65,PlayerDeathTimer
+        move.l  #125,InvulTimer
+        bsr     _PlayerResetGear
+        move.l  PlayerX,d0
+        move.l  PlayerY,d1
+        bsr     spawn_explosion
+        moveq   #6,d0
+        move.l  #255,d1
+        bsr     _AudioPlaySFX
+        subq.l  #1,Lives
+        bge.s   .cpr_out
+        clr.l   Lives
+.cpr_out:
+        movem.l (sp)+,d4-d5
+.cpr_no:
+        rts
+
 ; d0=x, d1=y -> guaranteed Power-Up crystal drop!
 drop_powerup:
         move.l  #1,PowActive
@@ -1703,14 +1770,16 @@ update_m3_enemies:
         dbra    d7,.ts_lp
         bra.s   .tur_loop
 .ts_go: move.l  #1,(a2)
-        move.l  #1250,4(a2)
+        move.l  CurCamX(pc),d0
+        add.l   #1250,d0
+        move.l  d0,4(a2)                ; WORLD x locked to floor/ceiling!
         move.l  TurretSide(pc),d0
         eor.l   #1,TurretSide
         move.l  d0,20(a2)               ; is_top (0=floor, 1=ceiling)
         beq.s   .ts_fl
-        move.l  #44,8(a2)               ; ceiling!
+        move.l  #38,8(a2)               ; world_y = ceiling
         bra.s   .ts_fin
-.ts_fl: move.l  #600,8(a2)              ; floor!
+.ts_fl: move.l  #760,8(a2)              ; world_y = floor
 .ts_fin:move.l  #3,12(a2)               ; hp = 3
         move.l  #55,16(a2)              ; fire_cd
 
@@ -1719,17 +1788,20 @@ update_m3_enemies:
         moveq   #MAX_TURRETS-1,d7
 .tl_lp: tst.l   (a2)
         beq     .tl_nx
-        subq.l  #2,4(a2)                ; scroll with world
-        cmp.l   #-64,4(a2)
+        move.l  4(a2),d4
+        sub.l   CurCamX(pc),d4          ; d4 = screen_x
+        cmp.l   #-64,d4
         bgt.s   .tl_fire
         clr.l   (a2)
         bra     .tl_nx
 .tl_fire:
+        move.l  8(a2),d5
+        sub.l   CurCamY(pc),d5          ; d5 = screen_y
         subq.l  #1,16(a2)
         bgt.s   .tl_hit
         move.l  #80,16(a2)
-        move.l  4(a2),d0
-        move.l  8(a2),d1
+        move.l  d4,d0
+        move.l  d5,d1
         add.l   #20,d1
         moveq   #0,d2
         move.l  PlayerY,d3
@@ -1741,18 +1813,24 @@ update_m3_enemies:
 .tf_up: moveq   #-2,d2
 .tf_go: bsr     spawn_enemy_orb
 .tl_hit:
+        ; Player body collision vs Turret!
+        move.l  d4,d0
+        move.l  d5,d1
+        moveq   #56,d2
+        moveq   #48,d3
+        bsr     check_player_rect
         move.l  a4,a3
         moveq   #MAX_BULLETS-1,d6
 .th_lp: tst.l   (a3)
         beq.s   .th_nx
         move.l  4(a3),d0
-        sub.l   4(a2),d0
+        sub.l   d4,d0
         cmp.l   #-24,d0
         blt.s   .th_nx
         cmp.l   #60,d0
         bgt.s   .th_nx
         move.l  8(a3),d1
-        sub.l   8(a2),d1
+        sub.l   d5,d1
         cmp.l   #-16,d1
         blt.s   .th_nx
         cmp.l   #52,d1
@@ -1763,8 +1841,8 @@ update_m3_enemies:
         clr.l   (a2)
         add.l   #250,Score
         addq.l  #1,KillsCount
-        move.l  4(a2),d0
-        move.l  8(a2),d1
+        move.l  d4,d0
+        move.l  d5,d1
         bsr     spawn_explosion
         bra.s   .tl_nx
 .th_nx: add.l   #16,a3
@@ -1772,12 +1850,12 @@ update_m3_enemies:
 .tl_nx: add.l   #24,a2
         dbra    d7,.tl_lp
 
-        ; --- C) Biomech War-Core Mid-Boss (BossTimer == 150!) ---
+        ; --- C) Biomech War-Core Mid-Boss (BossTimer == 900 -> 18s!) ---
         tst.l   MidBossDefeated(pc)
         bne     .m3_done
         tst.l   MidBossActive(pc)
         bne.s   .mb_upd
-        cmp.l   #150,BossTimer(pc)
+        cmp.l   #900,BossTimer(pc)
         bne     .m3_done
         move.l  #1,MidBossActive
         move.l  #45,MidBossHP
@@ -1815,6 +1893,12 @@ update_m3_enemies:
         moveq   #0,d2
         bsr     spawn_enemy_orb
 .mb_hit:
+        ; Player body collision vs Mid-Boss!
+        move.l  MidBossX(pc),d0
+        move.l  MidBossY(pc),d1
+        move.l  #180,d2
+        move.l  #148,d3
+        bsr     check_player_rect
         move.l  a4,a3
         moveq   #MAX_BULLETS-1,d6
 .mh_lp: move.l  (a3),d4                 ; damage (1 / 18 / 30)!
@@ -1886,7 +1970,9 @@ draw_m3_enemies:
         lea     TurretUpSpr,a0
 .dt_go: move.l  ScrBack,a1
         move.l  4(a2),d0
+        sub.l   CurCamX(pc),d0
         move.l  8(a2),d1
+        sub.l   CurCamY(pc),d1
         moveq   #56,d2
         moveq   #48,d3
         move.l  #56*3,d4

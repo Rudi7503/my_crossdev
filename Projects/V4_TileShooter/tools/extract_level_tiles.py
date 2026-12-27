@@ -257,30 +257,32 @@ def extract_and_build(sector_paths, bridge_paths, boss_wreck_img):
                 if len(plan) < 66:
                     plan.append(item)
 
-    # 7) Generate ~10% animated 32x32 tiles for all 20 sector columns (avoiding outer 32px edges!)
+    # 7) Generate ONLY true glowing amber/orange bio-nodes & lamps (no random steel/fog!)
     anim_tiles_data = []
     anim_spots_per_col = {}
     for idx_u, tid in enumerate(col_tids):
         col_arr = tiles[tid][3]
         scored = []
-        for gy in range(0, 22):       # y = 0..704
+        for gy in range(1, 21):       # skip extreme top/bottom frame edges
             for gx in range(1, 9):    # x = 32..288
                 lx, ly = gx * 32, gy * 32
                 patch = col_arr[ly:ly+32, lx:lx+32].astype(np.float32)
                 mean = patch.mean(axis=(0, 1))
-                warm = float(mean[0] - mean[2])
-                lum = float(mean.mean())
-                score = lum + max(0.0, warm) * 1.4
-                scored.append((score, warm, lx, ly))
+                # Strict check: must contain a REAL bright warm glowing bio-node or lamp!
+                warm_px = (patch[:, :, 0] > 140) & ((patch[:, :, 0] - patch[:, :, 2]) > 55) & (patch[:, :, 0] > patch[:, :, 1] + 15)
+                warm_count = int(warm_px.sum())
+                if warm_count < 28 or float(patch[:, :, 0].max()) < 185.0:
+                    continue
+                score = float(warm_count) + float(mean[0] - mean[2]) * 2.0
+                scored.append((score, lx, ly))
         scored.sort(reverse=True)
         picked = []
-        for (sc, warm, lx, ly) in scored:
-            if len(picked) >= 18:
+        for (sc, lx, ly) in scored:
+            if len(picked) >= 6:      # max 6 true bio-nodes/lamps per 320px column!
                 break
-            if any(abs(lx - px) < 32 and abs(ly - py) < 32 for (_, _, px, py) in picked):
+            if any(abs(lx - px) < 64 and abs(ly - py) < 64 for (_, _, px, py) in picked):
                 continue
-            kind = 0 if warm > 18.0 else (1 if ly < 320 else (2 if (lx + ly) % 64 == 0 else 3))
-            picked.append((kind, (lx + ly + idx_u) & 3, lx, ly))
+            picked.append((0, (lx + ly + idx_u) & 3, lx, ly))  # kind 0 = gentle organic amber pulse only!
         spots = []
         for (kind, seed, lx, ly) in picked:
             patch = col_arr[ly:ly+32, lx:lx+32]
