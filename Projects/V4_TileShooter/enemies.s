@@ -779,7 +779,7 @@ _EnemiesUpdate:
 .phase_a:
         and.l   #15,d0
 .chk_fire_orb:
-        bne.s   .no_orb
+        bne.s   .skip_boss_upd
         move.l  #12,BossRecoil          ; instant recoil kickback!
         lea     BossOrbs(pc),a2
         moveq   #7,d7
@@ -787,7 +787,7 @@ _EnemiesUpdate:
         beq.s   .sp_orb
         add.l   #16,a2
         dbra    d7,.fo
-        bra.s   .no_orb
+        bra.s   .skip_boss_upd
 .sp_orb:
         move.l  #1,(a2)
         move.l  BossX(pc),d1
@@ -800,7 +800,7 @@ _EnemiesUpdate:
         move.l  d1,4(a2)
         move.l  d2,8(a2)
         move.l  #1,12(a2)               ; slight downward angle
-        bra.s   .no_orb
+        bra.s   .skip_boss_upd
 .orb_up:
         add.l   #8,d1                   ; upper cannon X
         add.l   #148,d2                 ; upper cannon Y
@@ -810,9 +810,13 @@ _EnemiesUpdate:
         and.l   #32,d0
         beq.s   .vy0
         move.l  #-2,12(a2)              ; upward spread
-        bra.s   .no_orb
+        bra.s   .skip_boss_upd
 .vy0:   clr.l   12(a2)                  ; straight shot
-.no_orb:
+.skip_boss_upd:
+        bsr     update_bats
+        bsr     update_m3_enemies
+
+        ; Always update ALL enemy/turret/mid-boss/boss orbs every frame!
         lea     BossOrbs(pc),a2
         moveq   #7,d7
 .uo:    tst.l   (a2)
@@ -825,11 +829,11 @@ _EnemiesUpdate:
         blt     .kill_orb
         cmp.l   #640,8(a2)
         bgt     .kill_orb
+        move.l  4(a2),d0
+        move.l  8(a2),d1
         ; Check Force Pod Shield collision (ONLY when PowerStage >= 1!)
         tst.l   PowerStage
         beq.s   .no_fblk
-        move.l  4(a2),d0
-        move.l  8(a2),d1
         move.l  ForceX,d2
         cmp.l   d2,d0
         blt.s   .no_fblk
@@ -915,9 +919,6 @@ _EnemiesUpdate:
         clr.l   (a2)
 .uon:   add.l   #16,a2
         dbra    d7,.uo
-.skip_boss_upd:
-        bsr     update_bats
-        bsr     update_m3_enemies
         ; Ambient dying embers/smoke over defeated Boss Wreck (wx=17280, wy=576)
         move.l  #17280,d0
         sub.l   CurCamX(pc),d0          ; screen_x of wreck
