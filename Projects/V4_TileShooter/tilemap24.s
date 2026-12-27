@@ -267,7 +267,7 @@ render_hero_col_320:
         rts
 
 ; blit_tile_to_bg: d0=wx, d1=wy, d2=tile_id, d3=placement_flags
-;   placement_flags: bit 2 = COLORKEY, bit 3 = FLIPX (on-the-fly mirror!), bit 4 = BLEND_L (sector crossfade!)
+;   placement_flags: bit 2 = COLORKEY, bit 3 = FLIPX, bit 4 = BLEND_L, bit 5 = FLIPY
 blit_tile_to_bg:
         movem.l d0-d7/a0-a5,-(sp)
         move.w  d3,PlacementFlags
@@ -284,6 +284,19 @@ blit_tile_to_bg:
         move.l  8(a0),d2                ; data offset
         move.l  LvlTileData(pc),a3
         add.l   d2,a3                   ; src RGB888 ptr
+        ; Source row stride (negative if FLAG_FLIPY = bit 5!)
+        move.l  d4,d7
+        mulu.l  #3,d7                   ; positive row_bytes
+        move.l  d7,SrcRowStep
+        btst    #5,d3
+        beq.s   .no_flipy
+        ; Start at last row and step backward (-row_bytes)!
+        move.l  d5,d2
+        subq.l  #1,d2
+        mulu.l  d7,d2
+        add.l   d2,a3
+        neg.l   SrcRowStep
+.no_flipy:
 
         ; local_x = wx % 1600 (5-column seamless ring buffer!)
         moveq   #0,d6
@@ -324,6 +337,8 @@ blit_tile_to_bg:
 .bo_px1:move.l  (a3)+,(a1)+
         dbra    d0,.bo_px1
 .bo_nxt:
+        add.l   SrcRowStep(pc),a3
+        sub.l   d7,a3                   ; undo (a3)+ advance of row copy!
         add.l   #LVL_BG_PITCH,a4
         dbra    d5,.bo_row
         bra     .bt_done
@@ -351,7 +366,7 @@ blit_tile_to_bg:
         move.b  2(a0),(a2)+
 .bf_nc2:
         dbra    d0,.bf_px
-        add.l   d7,a3
+        add.l   SrcRowStep(pc),a3
         add.l   #LVL_BG_PITCH,a4
         dbra    d5,.bf_row
         bra     .bt_done
@@ -514,6 +529,7 @@ LvlLoadErr:     dc.l 0
 PlacementFlags: dc.w 0
         even
 BlendFlags:     dc.l 0
+SrcRowStep:     dc.l 0
 LvlAnimMem:     dc.l 0
 LvlAnimList:    dc.l 0
 LvlAnimData:    dc.l 0
