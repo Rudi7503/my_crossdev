@@ -337,8 +337,15 @@ blit_tile_to_bg:
 .bo_px1:move.l  (a3)+,(a1)+
         dbra    d0,.bo_px1
 .bo_nxt:
-        add.l   SrcRowStep(pc),a3
-        sub.l   d7,a3                   ; undo (a3)+ advance of row copy!
+        move.l  SrcRowStep(pc),d0
+        btst    #5,d3
+        beq.s   .bo_fwd
+        ; For FLAG_FLIPY: undo +row_bytes advance, then step -row_bytes!
+        move.l  d4,d1
+        mulu.l  #3,d1
+        sub.l   d1,a3
+        sub.l   d1,a3
+.bo_fwd:
         add.l   #LVL_BG_PITCH,a4
         dbra    d5,.bo_row
         bra     .bt_done
