@@ -4,6 +4,7 @@
 
         xdef    _DispInit
         xdef    _DispFree
+        xdef    _DispFreeBG2x
         xdef    _DispBeginFrame
         xdef    _DispFlip
         xdef    _DispWaitVBL
@@ -174,6 +175,22 @@ _DispFree:
         jsr     _LVOCloseLibrary(a6)
         clr.l   GfxBase
 .done:  movem.l (sp)+,d2-d7/a2-a6
+        rts
+
+; ----------------------------------------------------------------------------
+; _DispFreeBG2x - Release 8.29 MB ring-buffer when Variant 2 Parallax is active
+; ----------------------------------------------------------------------------
+_DispFreeBG2x:
+        movem.l a6,-(sp)
+        move.l  Bg2xMem(pc),d0
+        beq.s   .fbx_done
+        clr.l   Bg2xMem
+        clr.l   Bg2xPtr
+        move.l  4.w,a6
+        move.l  d0,a1
+        jsr     _LVOFreeVec(a6)
+.fbx_done:
+        movem.l (sp)+,a6
         rts
 
 ; ----------------------------------------------------------------------------

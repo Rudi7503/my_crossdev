@@ -14,6 +14,12 @@
         xref    _DispFlip
         xref    _DispWaitVBL
         xref    _DispCopyBG24
+        xref    _DispFreeBG2x
+        xref    _ParallaxLoad
+        xref    _ParallaxFree
+        xref    _ParallaxUpdateAnims
+        xref    _ParallaxDraw
+        xref    HasParallax
         xref    ScrBack
         xref    DispEFreq
         xref    _TileInit24
@@ -91,7 +97,7 @@ STATE_PAUSE         equ 2
 STATE_GAMEOVER      equ 3
 STATE_CLEAR         equ 4
 
-SIM_FRAMES          equ 5000
+SIM_FRAMES          equ 1000
 MAP_W               equ 256
 MAP_H               equ 128
 NUM_TILES           equ 64
@@ -209,17 +215,26 @@ start:
         move.l  #MAP_H,d1
         bsr     _TileInit24
 
+        ; Prefer direct 2-layer PRX2 parallax (Variant 2: ZERO clr, ZERO 8.29 MB ring buffer!)
+        move.l  DosBase(pc),a6
+        bsr     _ParallaxLoad
+        tst.l   d0
+        beq.s   .load_legacy_lvl
+        bsr     _DispFreeBG2x
+        bra.s   .bg_ok
+.load_legacy_lvl:
         ; Load modular Level 1 Multi-Size Tilemap (write LVLERR to RAM:lvlerr.txt - no StdOut!)
         move.l  DosBase(pc),a6
         bsr     _TileLoadLevel1
         bsr     write_lvlerr_file
         cmp.l   #9,LvlLoadErr
-        beq.s   .bg_ok
+        beq.s   .bg_ok_an
         move.l  DosBase(pc),a6
         bsr     _TileLoadBackdrop
-.bg_ok:
+.bg_ok_an:
         move.l  DosBase(pc),a6
         bsr     _TileLoadAnim1
+.bg_ok:
         bsr     load_title_art
 
         ; Initial player & camera state (start with bare ship ONLY!)
@@ -331,12 +346,19 @@ start:
         bra     .frame_tail
 .sp_draw:
         bsr     _DispBeginFrame
+        tst.l   HasParallax
+        beq.s   .sp_old_bg
+        move.l  CamX(pc),d0
+        bsr     _ParallaxDraw
+        bra.s   .sp_ov
+.sp_old_bg:
         move.l  CamX(pc),d0
         moveq   #0,d2
         divu.l  #1600,d2:d0
         move.l  d2,d0
         move.l  CamY(pc),d1
         bsr     _DispCopyBG24
+.sp_ov:
         lea     OvPauseSpr,a0
         move.l  ScrBack,a1
         move.l  #500,d0
@@ -409,7 +431,15 @@ start:
         ble.s   .sv_pl
         move.l  #520,d2
 .sv_pl: move.l  d1,PlayerX
-        move.l  d2,PlayerY
+        tst.l   HasParallax
+        beq.s   .sv_py
+        cmp.l   #145,d2
+        bge.s   .sv_p1
+        move.l  #145,d2
+.sv_p1: cmp.l   #465,d2
+        ble.s   .sv_py
+        move.l  #465,d2
+.sv_py: move.l  d2,PlayerY
 
         ; --- Handle R-Type Force Pod (only if PowerStage >= 1!) ---
         tst.l   PowerStage(pc)
@@ -748,7 +778,12 @@ start:
         moveq   #0,d0
 .cx_ok: move.l  d0,CamX
 
-        ; Soft vertical camera follow (960px tall world -> cam_y 0..240)
+        ; Soft vertical camera follow (960px tall world -> cam_y 0..240; 0 in parallax mode)
+        tst.l   HasParallax
+        beq.s   .cy_legacy
+        clr.l   CamY
+        bra.s   .rf_begin
+.cy_legacy:
         move.l  PlayerY(pc),d1
         sub.l   #260,d1
         bge.s   .cy_lo
@@ -759,8 +794,17 @@ start:
 .cy_ok: move.l  d1,CamY
 
         ; --- Render Frame ---
+.rf_begin:
         bsr     _DispBeginFrame
 
+        tst.l   HasParallax
+        beq.s   .rf_legacy
+        move.l  FrameCount(pc),d0
+        bsr     _ParallaxUpdateAnims
+        move.l  CamX(pc),d0
+        bsr     _ParallaxDraw
+        bra.s   .rf_done
+.rf_legacy:
         move.l  CamX(pc),d0
         bsr     _TileStreamLevel1
 
@@ -774,6 +818,7 @@ start:
         move.l  d2,d0
         move.l  CamY(pc),d1
         bsr     _DispCopyBG24
+.rf_done:
 
         ; Player R-9 Starfighter (hidden while exploding, blinks during respawn!)
         tst.l   PlayerDeathTimer
@@ -971,34 +1016,22 @@ start:
 
         bsr     _DispFlip
 
-        ; If SIM mode, capture 6 key frames across 100s (Frame 250, 1000, 2000, 3000, 4000, 4950)
+        ; If SIM mode, capture 3 key frames across 20s (Frame 150, 500, 900)
         tst.l   AutoSimExit(pc)
         beq.s   .no_snap
         move.l  FrameCount(pc),d0
-        cmp.l   #250,d0
+        cmp.l   #150,d0
         beq.s   .sn_k1
-        cmp.l   #1000,d0
+        cmp.l   #500,d0
         beq.s   .sn_k2
-        cmp.l   #2000,d0
+        cmp.l   #900,d0
         beq.s   .sn_k3
-        cmp.l   #3000,d0
-        beq.s   .sn_k4
-        cmp.l   #4000,d0
-        beq.s   .sn_k5
-        cmp.l   #4950,d0
-        beq.s   .sn_k6
         bra.s   .no_snap
 .sn_k1: move.b  #'1',d1
         bra.s   .sn_go
 .sn_k2: move.b  #'2',d1
         bra.s   .sn_go
 .sn_k3: move.b  #'3',d1
-        bra.s   .sn_go
-.sn_k4: move.b  #'4',d1
-        bra.s   .sn_go
-.sn_k5: move.b  #'5',d1
-        bra.s   .sn_go
-.sn_k6: move.b  #'6',d1
 .sn_go: lea     snap_dyn_name(pc),a0
         move.b  #'0',5(a0)
         move.b  d1,6(a0)
@@ -1086,6 +1119,7 @@ start:
         jsr     _LVOFreeVec(a6)
 .cn:
         bsr     _AudioStopAll
+        bsr     _ParallaxFree
         bsr     _EnemiesFree
         bsr     _DispFree
 .close_timer:
@@ -1815,7 +1849,12 @@ draw_title_screen:
         move16  (a0)+,(a1)+
         dbra    d5,.dt_cp
         bra.s   .dt_fl
-.dt_fb: move.l  CamX(pc),d0
+.dt_fb: tst.l   HasParallax
+        beq.s   .dt_old
+        move.l  CamX(pc),d0
+        bsr     _ParallaxDraw
+        bra.s   .dt_fl
+.dt_old:move.l  CamX(pc),d0
         moveq   #0,d2
         divu.l  #1600,d2:d0
         move.l  d2,d0

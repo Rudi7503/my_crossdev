@@ -16,6 +16,8 @@
         xdef    _TileIsSolid
         xdef    _TileDamage
         xref    Bg2xPtr
+        xref    HasParallax
+        xref    _ParallaxIsSolid
 
 _LVOAllocVec equ -684
 _LVOFreeVec  equ -690
@@ -894,6 +896,10 @@ draw_tile_2x2:
 ;   Returns d0 = 1 if solid, 0 if passable
 ; ----------------------------------------------------------------------------
 _TileIsSolid:
+        tst.l   HasParallax(pc)
+        beq.s   .tis_old
+        bra     _ParallaxIsSolid
+.tis_old:
         movem.l d2-d3/a0,-(sp)
         tst.l   d0
         blt.s   .free

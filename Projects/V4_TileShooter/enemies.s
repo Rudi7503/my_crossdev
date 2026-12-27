@@ -24,6 +24,7 @@
         xref    _BlitAdd24
         xref    _TileIsSolid
         xref    _TileDamage
+        xref    HasParallax
         xref    _AudioPlaySFX
         xref    ForceX
         xref    ForceY
@@ -1421,6 +1422,10 @@ update_bats:
         add.l   #1240,d0
         move.l  d0,4(a2)                ; world_x locked to ceiling!
         move.l  #38,8(a2)               ; world_y = ceiling
+        tst.l   HasParallax
+        beq.s   .ub_by_ok
+        move.l  #104,8(a2)              ; hang cleanly below steel ceiling beam!
+.ub_by_ok:
         clr.l   12(a2)                  ; timer
         move.l  #2,16(a2)               ; hp = 2 (easy to shoot!)
         clr.l   20(a2)                  ; shake counter
@@ -1778,8 +1783,14 @@ update_m3_enemies:
         move.l  d0,20(a2)               ; is_top (0=floor, 1=ceiling)
         beq.s   .ts_fl
         move.l  #38,8(a2)               ; world_y = ceiling
+        tst.l   HasParallax
+        beq.s   .ts_fin
+        move.l  #108,8(a2)              ; mount cleanly under new steel ceiling beam!
         bra.s   .ts_fin
 .ts_fl: move.l  #760,8(a2)              ; world_y = floor
+        tst.l   HasParallax
+        beq.s   .ts_fin
+        move.l  #520,8(a2)              ; mount cleanly on new steel floor lip!
 .ts_fin:move.l  #3,12(a2)               ; hp = 3
         move.l  #55,16(a2)              ; fire_cd
 
