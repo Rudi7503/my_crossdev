@@ -1017,7 +1017,8 @@ _EnemiesDraw:
         move.l  #48*3,d4
         bsr     _BlitAdd24
 .no_core:
-        ; Pulsing purple muzzle charge glow on Boss twin arm cannons!
+        ; Purple muzzle charge glow & purple plasma orbs disabled per user feedback!
+        bra.s   .no_orbs
         move.l  BossTimer(pc),d0
         btst    #3,d0
         beq.s   .no_muz
@@ -1058,6 +1059,7 @@ _EnemiesDraw:
         bsr     _BlitAdd24
 .don:   add.l   #16,a2
         dbra    d7,.do
+.no_orbs:
 
         ; Draw active enemies with organic sine-wave wobble & pulsing core glow
         lea     SineTab(pc),a3
@@ -1630,6 +1632,8 @@ MidBossDir:     dc.l 2
 
 ; d0=x, d1=y, d2=vy -> spawn purple orb in shared BossOrbs pool
 spawn_enemy_orb:
+        ; Purple enemy orbs disabled per user feedback
+        rts
         lea     BossOrbs(pc),a0
         moveq   #7,d3
 .seo:   tst.l   (a0)

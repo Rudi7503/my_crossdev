@@ -574,20 +574,17 @@ start:
         beq.s   .wp_yel
         clr.l   d4                      ; Normal cyan laser
         bsr     spawn_bullet
-        bra     .upd_bullets
+        bra.s   .wp_opts
 .wp_red:
-        clr.l   d4                      ; Red twin laser (+ options if PowerStage >= 3)
+        clr.l   d4                      ; Red twin laser
         bsr     spawn_bullet
-        cmp.l   #3,PowerStage
-        blt     .upd_bullets
-        bsr     spawn_option_bullet
-        bra     .upd_bullets
+        bra.s   .wp_opts
 .wp_blue:
         moveq   #-4,d4                  ; Blue 45-deg bouncing lasers
         bsr     spawn_bullet
         moveq   #4,d4
         bsr     spawn_bullet
-        bra     .upd_bullets
+        bra.s   .wp_opts
 .wp_yel:
         moveq   #-2,d4                  ; Yellow 3-way spread
         bsr     spawn_bullet
@@ -595,6 +592,11 @@ start:
         bsr     spawn_bullet
         moveq   #2,d4
         bsr     spawn_bullet
+.wp_opts:
+        ; Both orbiting Option Drones (top & bottom) fire with ALL weapons when PowerStage >= 3!
+        cmp.l   #3,PowerStage
+        blt     .upd_bullets
+        bsr     spawn_option_bullet
         bra     .upd_bullets
 .charging:
         ; If a Giger Bio-Leech Bat is latched, energy is DRAINED instead of charging!
