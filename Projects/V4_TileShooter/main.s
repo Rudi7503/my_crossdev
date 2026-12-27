@@ -49,6 +49,7 @@
         xref    Score
         xref    Lives
         xref    InvulTimer
+        xref    BatDraining
         xref    PlayerDeathTimer
         xref    WeaponType
         xdef    PlayerX
@@ -436,6 +437,9 @@ start:
         bsr     spawn_bullet
         bra     .upd_bullets
 .charging:
+        ; If a Giger Bio-Leech Bat is latched, energy is DRAINED instead of charging!
+        tst.l   BatDraining
+        bne.s   .bat_drain_tick
         ; Charging Wave/Diffusion Beam while NOT shooting -> BOTH Beam and Shield charge!
         move.l  BeamCharge(pc),d3
         addq.l  #2,d3
@@ -444,15 +448,28 @@ start:
         move.l  #100,d3
 .sv_bc: move.l  d3,BeamCharge
         cmp.l   #2,PowerStage
-        blt.s   .upd_bullets
+        blt     .upd_bullets
         move.l  ShieldCharge(pc),d3
         addq.l  #1,d3
         cmp.l   #100,d3
         ble.s   .sv_sc1
         move.l  #100,d3
 .sv_sc1:move.l  d3,ShieldCharge
-        bra.s   .upd_bullets
+        bra     .upd_bullets
+.bat_drain_tick:
+        move.l  BeamCharge(pc),d3
+        beq.s   .bd_sh
+        subq.l  #1,d3
+        move.l  d3,BeamCharge
+.bd_sh: move.l  ShieldCharge(pc),d3
+        beq     .upd_bullets
+        subq.l  #1,d3
+        move.l  d3,ShieldCharge
+        bra     .upd_bullets
 .fire_rel:
+        ; If a Giger Bio-Leech Bat is latched, drain energy instead of charging!
+        tst.l   BatDraining
+        bne.s   .bat_drain_rel
         ; Not firing -> Shield charges smoothly when PowerStage >= 2!
         cmp.l   #2,PowerStage
         blt.s   .fr_no_sh
@@ -462,6 +479,16 @@ start:
         ble.s   .sv_sc2
         move.l  #100,d3
 .sv_sc2:move.l  d3,ShieldCharge
+        bra.s   .fr_no_sh
+.bat_drain_rel:
+        move.l  BeamCharge(pc),d3
+        beq.s   .bdr_sh
+        subq.l  #1,d3
+        move.l  d3,BeamCharge
+.bdr_sh:move.l  ShieldCharge(pc),d3
+        beq.s   .fr_no_sh
+        subq.l  #1,d3
+        move.l  d3,ShieldCharge
 .fr_no_sh:
         ; Fire button RELEASED?
         tst.l   WasFireDown(pc)
@@ -1263,6 +1290,17 @@ draw_beam_gauge:
         sub.l   d2,d3                   ; col 0..359
         cmp.l   d4,d3
         bhs.s   .bg_empty
+        ; Violet/red drain flicker while a Giger Bat is latched!
+        tst.l   BatDraining
+        beq.s   .bg_no_dr
+        move.l  FrameCount(pc),d6
+        btst    #2,d6
+        beq.s   .bg_no_dr
+        move.b  #$C0,(a0)+
+        move.b  #$20,(a0)+
+        move.b  #$E0,(a0)+
+        bra.s   .bgn
+.bg_no_dr:
         ; Diffusion window (BeamCharge >= 85) -> bright orange-gold flash!
         cmp.l   #85,BeamCharge
         blt.s   .bg_norm

@@ -15,6 +15,7 @@
         xdef    InvulTimer
         xdef    PlayerDeathTimer
         xdef    WeaponType
+        xdef    BatDraining
 
         xref    ScrBack
         xref    _BlitKey24
@@ -79,6 +80,12 @@ _EnemiesInit:
         clr.l   WeaponType
         clr.l   PowActive
         clr.l   PowKillCnt
+        clr.l   BatDraining
+        move.l  #60,BatSpawnCD
+        lea     Bats(pc),a0
+        moveq   #11,d0
+.cb_lp: clr.l   (a0)+
+        dbra    d0,.cb_lp
         move.l  #1280,BossX
         move.l  #192,BossY
         moveq   #1,d0
@@ -883,6 +890,7 @@ _EnemiesUpdate:
 .uon:   add.l   #16,a2
         dbra    d7,.uo
 .skip_boss_upd:
+        bsr     update_bats
         ; Ambient dying embers/smoke over defeated Boss Wreck (wx=17280, wy=576)
         move.l  #17280,d0
         sub.l   CurCamX(pc),d0          ; screen_x of wreck
@@ -1145,6 +1153,37 @@ _EnemiesDraw:
         move.l  #24*3,d4
         bsr     _BlitKey24
 .no_dpow:
+        ; Draw Giger Bio-Leech Bats (80x64, 4 frames: hanging/dive/flap/latched!)
+        lea     Bats(pc),a2
+        moveq   #MAX_BATS-1,d7
+.db_lp: move.l  (a2),d4                 ; state
+        beq.s   .db_nxt
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        cmp.l   #1,d4
+        bne.s   .db_f_chk2
+        moveq   #0,d3                   ; frame 0: hanging upside-down!
+        bra.s   .db_go
+.db_f_chk2:
+        cmp.l   #3,d4
+        bne.s   .db_flap
+        moveq   #3,d3                   ; frame 3: latched violet drain!
+        bra.s   .db_go
+.db_flap:
+        moveq   #1,d3
+        move.l  BossTimer(pc),d2
+        btst    #2,d2
+        beq.s   .db_go
+        moveq   #2,d3                   ; alternating wings 1/2
+.db_go: lea     BatFrameTab,a0
+        move.l  (a0,d3.l*4),a0
+        move.l  ScrBack,a1
+        moveq   #80,d2
+        moveq   #64,d3
+        move.l  #80*3,d4
+        bsr     _BlitKey24
+.db_nxt:add.l   #24,a2
+        dbra    d7,.db_lp
         movem.l (sp)+,d2-d7/a2-a3
         rts
 
@@ -1322,12 +1361,205 @@ SineTab:
 
 BossFrameTab:
         dc.l    BossF0,BossF1,BossF2,BossF3,BossF4,BossF5,BossF6,BossF7
+MAX_BATS    equ 2
+BatSpawnCD: dc.l 60
+BatDraining:dc.l 0
+Bats:       ds.l MAX_BATS*6             ; state, x, y, timer, hp, shake
+
+; ----------------------------------------------------------------------------
+; update_bats - Giger Bio-Leech Bats (ceiling hang -> swoop after ship passes
+;   -> latch & drain Beam/Shield for 5s (250 frames) -> detach & flee left!)
+; ----------------------------------------------------------------------------
+update_bats:
+        movem.l d2-d7/a2-a4,-(sp)
+        clr.l   BatDraining
+
+        subq.l  #1,BatSpawnCD
+        bgt.s   .ub_loop_start
+        move.l  #320,BatSpawnCD         ; ~6.4s between spawns
+        lea     Bats(pc),a2
+        moveq   #MAX_BATS-1,d7
+.ub_sp: tst.l   (a2)
+        beq.s   .ub_do_sp
+        add.l   #24,a2
+        dbra    d7,.ub_sp
+        bra.s   .ub_loop_start
+.ub_do_sp:
+        move.l  #1,(a2)                 ; state 1 = hanging on ceiling
+        move.l  #1220,4(a2)             ; right edge
+        move.l  #42,8(a2)               ; ceiling!
+        clr.l   12(a2)                  ; timer
+        move.l  #2,16(a2)               ; hp = 2 (easy to shoot!)
+        clr.l   20(a2)                  ; shake counter
+
+.ub_loop_start:
+        lea     Bats(pc),a2
+        moveq   #MAX_BATS-1,d7
+.ub_lp: move.l  (a2),d4                 ; state
+        beq     .ub_nxt
+        cmp.l   #1,d4
+        beq.s   .ub_hang
+        cmp.l   #2,d4
+        beq.s   .ub_dive
+        cmp.l   #3,d4
+        beq     .ub_latch
+        ; state 4: detached & fleeing left off-screen
+        subq.l  #7,4(a2)
+        subq.l  #1,8(a2)
+        cmp.l   #-90,4(a2)
+        bgt     .ub_nxt
+        clr.l   (a2)
+        bra     .ub_nxt
+
+.ub_hang:
+        ; Scroll left with ceiling; swoop once ship has flown PAST (PlayerX > BatX + 80)!
+        subq.l  #2,4(a2)
+        cmp.l   #-90,4(a2)
+        bge.s   .uh_ok
+        clr.l   (a2)
+        bra     .ub_nxt
+.uh_ok:
+        move.l  PlayerX,d0
+        move.l  4(a2),d1
+        add.l   #80,d1
+        cmp.l   d1,d0
+        ble.s   .ub_hit_chk
+        move.l  #2,(a2)                 ; SWOOP!
+        bra.s   .ub_hit_chk
+
+.ub_dive:
+        move.l  PlayerX,d0
+        add.l   #32,d0
+        move.l  4(a2),d1
+        cmp.l   d0,d1
+        beq.s   .ud_y
+        blt.s   .ud_r
+        subq.l  #5,4(a2)
+        bra.s   .ud_y
+.ud_r:  addq.l  #5,4(a2)
+.ud_y:  move.l  PlayerY,d0
+        sub.l   #10,d0
+        move.l  8(a2),d1
+        cmp.l   d0,d1
+        beq.s   .ud_col
+        blt.s   .ud_d
+        subq.l  #6,8(a2)
+        bra.s   .ud_col
+.ud_d:  addq.l  #6,8(a2)
+.ud_col:
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        move.l  PlayerX,d2
+        sub.l   #48,d2
+        cmp.l   d2,d0
+        blt.s   .ub_hit_chk
+        add.l   #144,d2
+        cmp.l   d2,d0
+        bgt.s   .ub_hit_chk
+        move.l  PlayerY,d2
+        sub.l   #44,d2
+        cmp.l   d2,d1
+        blt.s   .ub_hit_chk
+        add.l   #96,d2
+        cmp.l   d2,d1
+        bgt.s   .ub_hit_chk
+        ; LATCHED! Drain Beam & Shield for 5s (250 frames)!
+        move.l  #3,(a2)
+        move.l  #250,12(a2)
+        clr.l   20(a2)
+        move.l  #1,BatDraining
+        bra.s   .ub_nxt
+
+.ub_hit_chk:
+        move.l  a4,a3                   ; Bullets ptr
+        moveq   #MAX_BULLETS-1,d6
+.ub_bl: tst.l   (a3)
+        beq.s   .ub_bn
+        move.l  4(a3),d0
+        sub.l   4(a2),d0
+        cmp.l   #-24,d0
+        blt.s   .ub_bn
+        cmp.l   #84,d0
+        bgt.s   .ub_bn
+        move.l  8(a3),d1
+        sub.l   8(a2),d1
+        cmp.l   #-16,d1
+        blt.s   .ub_bn
+        cmp.l   #68,d1
+        bgt.s   .ub_bn
+        clr.l   (a3)
+        subq.l  #1,16(a2)
+        bgt.s   .ub_bn
+        clr.l   (a2)
+        add.l   #300,Score
+        addq.l  #1,KillsCount
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        bsr     spawn_explosion
+        bra.s   .ub_nxt
+.ub_bn: add.l   #16,a3
+        dbra    d6,.ub_bl
+        bra.s   .ub_nxt
+
+.ub_latch:
+        move.l  PlayerX,d0
+        add.l   #28,d0
+        move.l  d0,4(a2)
+        move.l  PlayerY,d1
+        sub.l   #18,d1
+        move.l  d1,8(a2)
+        move.l  #1,BatDraining
+        move.l  BossTimer(pc),d2
+        and.l   #15,d2
+        bne.s   .ul_no_fx
+        bsr     spawn_explosion
+.ul_no_fx:
+        ; Shake off with rapid Force Pod contact!
+        tst.l   PowerStage
+        beq.s   .ul_no_f
+        move.l  ForceX,d0
+        sub.l   4(a2),d0
+        cmp.l   #-56,d0
+        blt.s   .ul_no_f
+        cmp.l   #70,d0
+        bgt.s   .ul_no_f
+        move.l  ForceY,d1
+        sub.l   8(a2),d1
+        cmp.l   #-52,d1
+        blt.s   .ul_no_f
+        cmp.l   #52,d1
+        bgt.s   .ul_no_f
+        addq.l  #2,20(a2)
+        cmp.l   #6,20(a2)
+        blt.s   .ul_no_f
+        move.l  #4,(a2)
+        bra.s   .ub_nxt
+.ul_no_f:
+        subq.l  #1,12(a2)
+        bgt.s   .ub_nxt
+        move.l  #4,(a2)                 ; 5s over -> detach & flee left!
+
+.ub_nxt:add.l   #24,a2
+        dbra    d7,.ub_lp
+        movem.l (sp)+,d2-d7/a2-a4
+        rts
+
+BatFrameTab:
+        dc.l    BatF0,BatF1,BatF2,BatF3
 Enemy0FrameTab:
         dc.l    Enemy0F0,Enemy0F1,Enemy0F2,Enemy0F3
 Enemy1FrameTab:
         dc.l    Enemy1F0,Enemy1F1,Enemy1F2,Enemy1F3
 
         section data,data
+        cnop    0,64
+BatF0: incbin  "assets/bat_f0.bin"
+        cnop    0,64
+BatF1: incbin  "assets/bat_f1.bin"
+        cnop    0,64
+BatF2: incbin  "assets/bat_f2.bin"
+        cnop    0,64
+BatF3: incbin  "assets/bat_f3.bin"
         cnop    0,64
 Enemy0F0:       incbin  "assets/enemy0_f0.bin"
         cnop    0,64
