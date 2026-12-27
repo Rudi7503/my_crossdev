@@ -88,6 +88,19 @@ _EnemiesInit:
         moveq   #11,d0
 .cb_lp: clr.l   (a0)+
         dbra    d0,.cb_lp
+        clr.l   CarrierActive
+        move.l  #70,CarrierCD
+        clr.l   MidBossActive
+        clr.l   MidBossDefeated
+        move.l  #45,MidBossHP
+        move.l  #1280,MidBossX
+        move.l  #250,MidBossY
+        move.l  #40,TurretCD
+        clr.l   TurretSide
+        lea     Turrets(pc),a0
+        moveq   #MAX_TURRETS*6-1,d0
+.ct_lp: clr.l   (a0)+
+        dbra    d0,.ct_lp
         move.l  #1280,BossX
         move.l  #192,BossY
         moveq   #1,d0
@@ -901,6 +914,7 @@ _EnemiesUpdate:
         dbra    d7,.uo
 .skip_boss_upd:
         bsr     update_bats
+        bsr     update_m3_enemies
         ; Ambient dying embers/smoke over defeated Boss Wreck (wx=17280, wy=576)
         move.l  #17280,d0
         sub.l   CurCamX(pc),d0          ; screen_x of wreck
@@ -1194,6 +1208,7 @@ _EnemiesDraw:
         bsr     _BlitKey24
 .db_nxt:add.l   #24,a2
         dbra    d7,.db_lp
+        bsr     draw_m3_enemies
         movem.l (sp)+,d2-d7/a2-a3
         rts
 
@@ -1574,6 +1589,324 @@ update_bats:
 
 BatFrameTab:
         dc.l    BatF0,BatF1,BatF2,BatF3
+
+; ============================================================================
+; Milestone 3: Red Power-Up Carrier Drone, Floor/Ceiling Turrets & Mid-Boss
+; ============================================================================
+MAX_TURRETS     equ 4
+CarrierActive:  dc.l 0
+CarrierX:       dc.l 0
+CarrierY:       dc.l 0
+CarrierHP:      dc.l 2
+CarrierCD:      dc.l 70
+TurretCD:       dc.l 40
+TurretSide:     dc.l 0
+Turrets:        ds.l MAX_TURRETS*6      ; active, x, y, hp, fire_cd, is_top
+MidBossActive:  dc.l 0
+MidBossDefeated:dc.l 0
+MidBossX:       dc.l 1280
+MidBossY:       dc.l 250
+MidBossHP:      dc.l 45
+MidBossFireCD:  dc.l 55
+MidBossDir:     dc.l 2
+
+; d0=x, d1=y, d2=vy -> spawn purple orb in shared BossOrbs pool
+spawn_enemy_orb:
+        lea     BossOrbs(pc),a0
+        moveq   #7,d3
+.seo:   tst.l   (a0)
+        beq.s   .seo_ok
+        add.l   #16,a0
+        dbra    d3,.seo
+        rts
+.seo_ok:move.l  #1,(a0)
+        move.l  d0,4(a0)
+        move.l  d1,8(a0)
+        move.l  d2,12(a0)
+        rts
+
+; d0=x, d1=y -> guaranteed Power-Up crystal drop!
+drop_powerup:
+        move.l  #1,PowActive
+        move.l  d0,PowX
+        move.l  d1,PowY
+        rts
+
+update_m3_enemies:
+        movem.l d2-d7/a2-a4,-(sp)
+
+        ; --- A) Red Power-Up Carrier Drone ---
+        tst.l   CarrierActive(pc)
+        bne.s   .car_upd
+        subq.l  #1,CarrierCD
+        bgt.s   .tur_sp
+        move.l  #380,CarrierCD
+        move.l  #1,CarrierActive
+        move.l  #1260,CarrierX
+        move.l  #210,CarrierY
+        move.l  #2,CarrierHP
+        bra.s   .tur_sp
+.car_upd:
+        subq.l  #3,CarrierX
+        cmp.l   #-80,CarrierX
+        bgt.s   .car_bob
+        clr.l   CarrierActive
+        bra.s   .tur_sp
+.car_bob:
+        move.l  BossTimer(pc),d0
+        btst    #4,d0
+        beq.s   .cb_dn
+        subq.l  #1,CarrierY
+        bra.s   .car_hit
+.cb_dn: addq.l  #1,CarrierY
+.car_hit:
+        move.l  a4,a3                   ; Bullets ptr
+        moveq   #MAX_BULLETS-1,d6
+.ch_lp: tst.l   (a3)
+        beq.s   .ch_nx
+        move.l  4(a3),d0
+        sub.l   CarrierX(pc),d0
+        cmp.l   #-24,d0
+        blt.s   .ch_nx
+        cmp.l   #74,d0
+        bgt.s   .ch_nx
+        move.l  8(a3),d1
+        sub.l   CarrierY(pc),d1
+        cmp.l   #-16,d1
+        blt.s   .ch_nx
+        cmp.l   #52,d1
+        bgt.s   .ch_nx
+        clr.l   (a3)
+        subq.l  #1,CarrierHP
+        bgt.s   .ch_nx
+        clr.l   CarrierActive
+        add.l   #500,Score
+        addq.l  #1,KillsCount
+        move.l  CarrierX(pc),d0
+        move.l  CarrierY(pc),d1
+        bsr     spawn_explosion
+        bsr     drop_powerup            ; GUARANTEED crystal drop!
+        bra.s   .tur_sp
+.ch_nx: add.l   #16,a3
+        dbra    d6,.ch_lp
+
+        ; --- B) Floor & Ceiling Turrets ---
+.tur_sp:
+        subq.l  #1,TurretCD
+        bgt.s   .tur_loop
+        move.l  #150,TurretCD
+        lea     Turrets(pc),a2
+        moveq   #MAX_TURRETS-1,d7
+.ts_lp: tst.l   (a2)
+        beq.s   .ts_go
+        add.l   #24,a2
+        dbra    d7,.ts_lp
+        bra.s   .tur_loop
+.ts_go: move.l  #1,(a2)
+        move.l  #1250,4(a2)
+        move.l  TurretSide(pc),d0
+        eor.l   #1,TurretSide
+        move.l  d0,20(a2)               ; is_top (0=floor, 1=ceiling)
+        beq.s   .ts_fl
+        move.l  #44,8(a2)               ; ceiling!
+        bra.s   .ts_fin
+.ts_fl: move.l  #600,8(a2)              ; floor!
+.ts_fin:move.l  #3,12(a2)               ; hp = 3
+        move.l  #55,16(a2)              ; fire_cd
+
+.tur_loop:
+        lea     Turrets(pc),a2
+        moveq   #MAX_TURRETS-1,d7
+.tl_lp: tst.l   (a2)
+        beq     .tl_nx
+        subq.l  #2,4(a2)                ; scroll with world
+        cmp.l   #-64,4(a2)
+        bgt.s   .tl_fire
+        clr.l   (a2)
+        bra     .tl_nx
+.tl_fire:
+        subq.l  #1,16(a2)
+        bgt.s   .tl_hit
+        move.l  #80,16(a2)
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        add.l   #20,d1
+        moveq   #0,d2
+        move.l  PlayerY,d3
+        cmp.l   d1,d3
+        beq.s   .tf_go
+        blt.s   .tf_up
+        moveq   #2,d2
+        bra.s   .tf_go
+.tf_up: moveq   #-2,d2
+.tf_go: bsr     spawn_enemy_orb
+.tl_hit:
+        move.l  a4,a3
+        moveq   #MAX_BULLETS-1,d6
+.th_lp: tst.l   (a3)
+        beq.s   .th_nx
+        move.l  4(a3),d0
+        sub.l   4(a2),d0
+        cmp.l   #-24,d0
+        blt.s   .th_nx
+        cmp.l   #60,d0
+        bgt.s   .th_nx
+        move.l  8(a3),d1
+        sub.l   8(a2),d1
+        cmp.l   #-16,d1
+        blt.s   .th_nx
+        cmp.l   #52,d1
+        bgt.s   .th_nx
+        clr.l   (a3)
+        subq.l  #1,12(a2)
+        bgt.s   .th_nx
+        clr.l   (a2)
+        add.l   #250,Score
+        addq.l  #1,KillsCount
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        bsr     spawn_explosion
+        bra.s   .tl_nx
+.th_nx: add.l   #16,a3
+        dbra    d6,.th_lp
+.tl_nx: add.l   #24,a2
+        dbra    d7,.tl_lp
+
+        ; --- C) Biomech War-Core Mid-Boss (BossTimer == 150!) ---
+        tst.l   MidBossDefeated(pc)
+        bne     .m3_done
+        tst.l   MidBossActive(pc)
+        bne.s   .mb_upd
+        cmp.l   #150,BossTimer(pc)
+        bne     .m3_done
+        move.l  #1,MidBossActive
+        move.l  #45,MidBossHP
+        move.l  #1280,MidBossX
+        move.l  #250,MidBossY
+        move.l  #45,MidBossFireCD
+        bra     .m3_done
+.mb_upd:
+        ; Slide into arena to x=960, bob vertically
+        cmp.l   #960,MidBossX(pc)
+        ble.s   .mb_bob
+        subq.l  #3,MidBossX
+.mb_bob:
+        move.l  MidBossDir(pc),d0
+        add.l   d0,MidBossY
+        cmp.l   #120,MidBossY(pc)
+        bgt.s   .mb_cbot
+        move.l  #2,MidBossDir
+.mb_cbot:
+        cmp.l   #460,MidBossY(pc)
+        blt.s   .mb_fire
+        move.l  #-2,MidBossDir
+.mb_fire:
+        subq.l  #1,MidBossFireCD
+        bgt.s   .mb_hit
+        move.l  #55,MidBossFireCD
+        move.l  MidBossX(pc),d0
+        move.l  MidBossY(pc),d1
+        add.l   #24,d1
+        moveq   #0,d2
+        bsr     spawn_enemy_orb
+        move.l  MidBossX(pc),d0
+        move.l  MidBossY(pc),d1
+        add.l   #124,d1
+        moveq   #0,d2
+        bsr     spawn_enemy_orb
+.mb_hit:
+        move.l  a4,a3
+        moveq   #MAX_BULLETS-1,d6
+.mh_lp: move.l  (a3),d4                 ; damage (1 / 18 / 30)!
+        beq.s   .mh_nx
+        move.l  4(a3),d0
+        sub.l   MidBossX(pc),d0
+        cmp.l   #-24,d0
+        blt.s   .mh_nx
+        cmp.l   #192,d0
+        bgt.s   .mh_nx
+        move.l  8(a3),d1
+        sub.l   MidBossY(pc),d1
+        cmp.l   #-16,d1
+        blt.s   .mh_nx
+        cmp.l   #160,d1
+        bgt.s   .mh_nx
+        clr.l   (a3)
+        addq.l  #1,HitsCount
+        add.l   #100,Score
+        move.l  4(a3),d0
+        move.l  8(a3),d1
+        bsr     spawn_explosion
+        sub.l   d4,MidBossHP
+        bgt.s   .mh_nx
+        ; Mid-Boss destroyed! Big explosion + guaranteed crystal drop!
+        clr.l   MidBossActive
+        move.l  #1,MidBossDefeated
+        add.l   #2500,Score
+        addq.l  #1,KillsCount
+        move.l  MidBossX(pc),d0
+        add.l   #64,d0
+        move.l  MidBossY(pc),d1
+        add.l   #56,d1
+        bsr     spawn_explosion
+        bsr     drop_powerup
+        movem.l d0-d1,-(sp)
+        moveq   #6,d0                   ; SFX_BIGEXPL
+        move.l  #240,d1
+        bsr     _AudioPlaySFX
+        movem.l (sp)+,d0-d1
+        bra.s   .m3_done
+.mh_nx: add.l   #16,a3
+        dbra    d6,.mh_lp
+.m3_done:
+        movem.l (sp)+,d2-d7/a2-a4
+        rts
+
+draw_m3_enemies:
+        ; Draw Carrier Drone (72x48)
+        tst.l   CarrierActive(pc)
+        beq.s   .dm_tur
+        lea     CarrierSpr,a0
+        move.l  ScrBack,a1
+        move.l  CarrierX(pc),d0
+        move.l  CarrierY(pc),d1
+        moveq   #72,d2
+        moveq   #48,d3
+        move.l  #72*3,d4
+        bsr     _BlitKey24
+.dm_tur:
+        ; Draw Floor & Ceiling Turrets (56x48)
+        lea     Turrets(pc),a2
+        moveq   #MAX_TURRETS-1,d7
+.dt_lp: tst.l   (a2)
+        beq.s   .dt_nx
+        lea     TurretDnSpr,a0
+        tst.l   20(a2)
+        beq.s   .dt_go
+        lea     TurretUpSpr,a0
+.dt_go: move.l  ScrBack,a1
+        move.l  4(a2),d0
+        move.l  8(a2),d1
+        moveq   #56,d2
+        moveq   #48,d3
+        move.l  #56*3,d4
+        bsr     _BlitKey24
+.dt_nx: add.l   #24,a2
+        dbra    d7,.dt_lp
+        ; Draw Mid-Boss (192x160)
+        tst.l   MidBossActive(pc)
+        beq.s   .dm_done
+        lea     MidBossSpr,a0
+        move.l  ScrBack,a1
+        move.l  MidBossX(pc),d0
+        move.l  MidBossY(pc),d1
+        move.l  #192,d2
+        move.l  #160,d3
+        move.l  #192*3,d4
+        bsr     _BlitKey24
+.dm_done:
+        rts
+
 Enemy0FrameTab:
         dc.l    Enemy0F0,Enemy0F1,Enemy0F2,Enemy0F3
 Enemy1FrameTab:
@@ -1588,6 +1921,14 @@ BatF1: incbin  "assets/bat_f1.bin"
 BatF2: incbin  "assets/bat_f2.bin"
         cnop    0,64
 BatF3: incbin  "assets/bat_f3.bin"
+        cnop    0,64
+CarrierSpr: incbin "assets/carrier.bin"
+        cnop    0,64
+TurretDnSpr:incbin "assets/turret_dn.bin"
+        cnop    0,64
+TurretUpSpr:incbin "assets/turret_up.bin"
+        cnop    0,64
+MidBossSpr: incbin "assets/midboss.bin"
         cnop    0,64
 Enemy0F0:       incbin  "assets/enemy0_f0.bin"
         cnop    0,64
