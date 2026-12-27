@@ -1017,8 +1017,8 @@ _EnemiesDraw:
         move.l  #48*3,d4
         bsr     _BlitAdd24
 .no_core:
-        ; Purple muzzle charge glow & purple plasma orbs disabled per user feedback!
-        bra.s   .no_orbs
+        ; Pulsing purple muzzle flash on Boss arm cannons disabled (all enemy/boss shots remain active!)
+        bra.s   .no_muz
         move.l  BossTimer(pc),d0
         btst    #3,d0
         beq.s   .no_muz
@@ -1059,7 +1059,6 @@ _EnemiesDraw:
         bsr     _BlitAdd24
 .don:   add.l   #16,a2
         dbra    d7,.do
-.no_orbs:
 
         ; Draw active enemies with organic sine-wave wobble & pulsing core glow
         lea     SineTab(pc),a3
@@ -1538,7 +1537,6 @@ update_bats:
         cmp.l   #68,d1
         bgt.s   .ub_bn
         clr.l   (a3)
-.tl_fire_old:
         subq.l  #1,16(a2)
         bgt.s   .ub_bn
         clr.l   (a2)
@@ -1632,8 +1630,6 @@ MidBossDir:     dc.l 2
 
 ; d0=x, d1=y, d2=vy -> spawn purple orb in shared BossOrbs pool
 spawn_enemy_orb:
-        ; Purple enemy orbs disabled per user feedback
-        rts
         lea     BossOrbs(pc),a0
         moveq   #7,d3
 .seo:   tst.l   (a0)
@@ -1813,10 +1809,6 @@ update_m3_enemies:
 .tl_fire:
         move.l  8(a2),d5
         sub.l   CurCamY(pc),d5          ; d5 = screen_y
-        ; Purple turret orbs ("lila LEDs") disabled per user feedback!
-        bra.s   .tl_hit
-        sub.l   CurCamY(pc),d5          ; d5 = screen_y
-.tl_fire_old:
         subq.l  #1,16(a2)
         bgt.s   .tl_hit
         move.l  #80,16(a2)

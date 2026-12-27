@@ -371,6 +371,19 @@ start:
         bra     .frame_tail
 .st_gameover:
         bsr     _DispBeginFrame
+        tst.l   HasParallax
+        beq.s   .go_old_bg
+        move.l  CamX(pc),d0
+        bsr     _ParallaxDraw
+        bra.s   .go_ov
+.go_old_bg:
+        move.l  CamX(pc),d0
+        moveq   #0,d2
+        divu.l  #1600,d2:d0
+        move.l  d2,d0
+        move.l  CamY(pc),d1
+        bsr     _DispCopyBG24
+.go_ov:
         lea     OvGameOverSpr,a0
         move.l  ScrBack,a1
         move.l  #430,d0
@@ -387,6 +400,19 @@ start:
         bra     .frame_tail
 .st_clear:
         bsr     _DispBeginFrame
+        tst.l   HasParallax
+        beq.s   .cl_old_bg
+        move.l  CamX(pc),d0
+        bsr     _ParallaxDraw
+        bra.s   .cl_ov
+.cl_old_bg:
+        move.l  CamX(pc),d0
+        moveq   #0,d2
+        divu.l  #1600,d2:d0
+        move.l  d2,d0
+        move.l  CamY(pc),d1
+        bsr     _DispCopyBG24
+.cl_ov:
         lea     OvClearSpr,a0
         move.l  ScrBack,a1
         move.l  #400,d0
@@ -1226,19 +1252,38 @@ spawn_bullet_at:
         rts
 
 spawn_option_bullet:
+        ; Top option drone bullet (drawn at PlayerY - 46, height 32)
         lea     Bullets(pc),a0
         moveq   #MAX_BULLETS-1,d0
 .sob:   tst.l   (a0)
         beq.s   .sobf
         add.l   #16,a0
         dbra    d0,.sob
-        rts
+        bra.s   .sob_bot
 .sobf:  move.l  #1,(a0)
         move.l  PlayerX(pc),d1
         add.l   #48,d1
         move.l  d1,4(a0)
         move.l  PlayerY(pc),d1
         sub.l   #34,d1
+        move.l  d1,8(a0)
+        clr.l   12(a0)
+        addq.l  #1,ShotsFired
+.sob_bot:
+        ; Bottom option drone bullet (drawn at PlayerY + 78, height 32)
+        lea     Bullets(pc),a0
+        moveq   #MAX_BULLETS-1,d0
+.sob2:  tst.l   (a0)
+        beq.s   .sobf2
+        add.l   #16,a0
+        dbra    d0,.sob2
+        rts
+.sobf2: move.l  #1,(a0)
+        move.l  PlayerX(pc),d1
+        add.l   #48,d1
+        move.l  d1,4(a0)
+        move.l  PlayerY(pc),d1
+        add.l   #86,d1
         move.l  d1,8(a0)
         clr.l   12(a0)
         addq.l  #1,ShotsFired
