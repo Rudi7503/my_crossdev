@@ -1047,6 +1047,28 @@ start:
         move.l  d0,LastRenderTicks
         add.l   d0,RenderTicksSum
 
+        ; Update rolling live FPS every 25 frames (~0.5s window)
+        addq.l  #1,FpsFrames
+        cmp.l   #25,FpsFrames
+        blt.s   .fps_skip
+        clr.l   FpsFrames
+        move.l  EcNow+4(pc),d0
+        move.l  FpsStartEC(pc),d1
+        move.l  d0,FpsStartEC
+        tst.l   d1
+        beq.s   .fps_skip
+        sub.l   d1,d0                   ; elapsed ticks for 25 frames
+        beq.s   .fps_skip
+        move.l  DispEFreq,d1
+        mulu.l  #25,d1
+        moveq   #0,d2
+        divu.l  d0,d2:d1                ; d1 = FPS
+        cmp.l   #99,d1
+        ble.s   .fps_ok
+        move.l  #99,d1
+.fps_ok:move.l  d1,LiveFPS
+.fps_skip:
+
         bsr     _DispWaitVBL
 
         addq.l  #1,FrameCount
@@ -1685,6 +1707,25 @@ draw_hud_stats:
         move.l  #695,d3
         move.l  #$00FFE860,d4           ; bright yellow
         bsr     hud_draw_str
+
+        ; Draw live "XXFPS" beside frame time (x=242, y=695, bright green)
+        move.l  LiveFPS(pc),d0
+        lea     hud_fps_buf(pc),a3
+        moveq   #0,d5
+        divu.l  #10,d5:d0               ; d0 = tens, d5 = ones
+        add.b   #'0',d0
+        move.b  d0,(a3)+
+        add.b   #'0',d5
+        move.b  d5,(a3)+
+        move.b  #'F',(a3)+
+        move.b  #'P',(a3)+
+        move.b  #'S',(a3)+
+        clr.b   (a3)
+        lea     hud_fps_buf(pc),a2
+        move.l  #242,d2
+        move.l  #695,d3
+        move.l  #$0060FF90,d4           ; bright green
+        bsr     hud_draw_str
 .skip_ft:
         movem.l (sp)+,d2-d7/a2-a4
         rts
@@ -1773,8 +1814,16 @@ hud_glyph_ptr:
         moveq   #13,d0
         bra.s   .mul
 .cS:    cmp.b   #'S',d0
-        bne.s   .sp
+        bne.s   .cF
         moveq   #14,d0
+        bra.s   .mul
+.cF:    cmp.b   #'F',d0
+        bne.s   .cP
+        moveq   #16,d0
+        bra.s   .mul
+.cP:    cmp.b   #'P',d0
+        bne.s   .sp
+        moveq   #17,d0
         bra.s   .mul
 .sp:    moveq   #15,d0
 .mul:   mulu.l  #5,d0
@@ -1783,7 +1832,11 @@ hud_glyph_ptr:
 
 hud_mode_str:   dc.b "1280X720 24B",0
 hud_ft_buf:     ds.b 12
+hud_fps_buf:    ds.b 8
         even
+FpsStartEC:     dc.l 0
+FpsFrames:      dc.l 0
+LiveFPS:        dc.l 50
 hud_glyphs:
         dc.b 7,5,5,5,7                  ; 0
         dc.b 2,6,2,2,7                  ; 1
@@ -1801,6 +1854,8 @@ hud_glyphs:
         dc.b 5,7,5,5,5                  ; M (13)
         dc.b 7,4,7,1,7                  ; S (14)
         dc.b 0,0,0,0,0                  ; space (15)
+        dc.b 7,4,6,4,4                  ; F (16)
+        dc.b 7,5,7,4,4                  ; P (17)
         even
 
 ; ----------------------------------------------------------------------------

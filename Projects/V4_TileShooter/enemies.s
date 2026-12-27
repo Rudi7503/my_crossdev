@@ -1536,6 +1536,7 @@ update_bats:
         cmp.l   #68,d1
         bgt.s   .ub_bn
         clr.l   (a3)
+.tl_fire_old:
         subq.l  #1,16(a2)
         bgt.s   .ub_bn
         clr.l   (a2)
@@ -1808,6 +1809,10 @@ update_m3_enemies:
 .tl_fire:
         move.l  8(a2),d5
         sub.l   CurCamY(pc),d5          ; d5 = screen_y
+        ; Purple turret orbs ("lila LEDs") disabled per user feedback!
+        bra.s   .tl_hit
+        sub.l   CurCamY(pc),d5          ; d5 = screen_y
+.tl_fire_old:
         subq.l  #1,16(a2)
         bgt.s   .tl_hit
         move.l  #80,16(a2)
