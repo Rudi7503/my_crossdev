@@ -16,6 +16,7 @@
         xdef    PlayerDeathTimer
         xdef    WeaponType
         xdef    BatDraining
+        xdef    BossDefeated
 
         xref    ScrBack
         xref    _BlitKey24
@@ -329,8 +330,8 @@ _EnemiesUpdate:
         bsr     _AudioPlaySFX
         movem.l (sp)+,d0-d1
         subq.l  #1,Lives
-        bgt.s   .en
-        move.l  #3,Lives                ; auto-reset lives for continuous play
+        bge.s   .en
+        clr.l   Lives                   ; keep at 0 -> triggers GAME OVER in main.s!
 
 .en:    add.l   #28,a2
         dbra    d7,.el
@@ -891,9 +892,9 @@ _EnemiesUpdate:
         movem.l (sp)+,d0-d1
         move.l  #125,InvulTimer         ; covers explosion + respawn blink!
         subq.l  #1,Lives
-        bgt.s   .uon
-        move.l  #3,Lives                ; auto-reset lives for continuous demos
-        bra.s   .uon
+        bge.s   .uon
+        clr.l   Lives                   ; keep at 0 -> triggers GAME OVER in main.s!
+        bra     .uon
 .kill_orb:
         clr.l   (a2)
 .uon:   add.l   #16,a2

@@ -50,6 +50,7 @@
         xref    Lives
         xref    InvulTimer
         xref    BatDraining
+        xref    BossDefeated
         xref    PlayerDeathTimer
         xref    WeaponType
         xdef    PlayerX
@@ -69,6 +70,8 @@ _LVOUnLock          equ -90
 _LVOOutput          equ -60
 _LVOWrite           equ -48
 MODE_NEWFILE        equ 1006
+MODE_OLDFILE        equ 1005
+_LVORead            equ -42
 _LVOReadArgs        equ -798
 _LVOFreeArgs        equ -858
 _LVOReadEClock      equ -60
@@ -80,6 +83,13 @@ INP_RIGHT           equ 3
 INP_FIRE            equ 4
 INP_QUIT            equ 5
 INP_FORCE           equ 6
+INP_PAUSE           equ 7
+
+STATE_TITLE         equ 0
+STATE_PLAY          equ 1
+STATE_PAUSE         equ 2
+STATE_GAMEOVER      equ 3
+STATE_CLEAR         equ 4
 
 SIM_FRAMES          equ 2550
 MAP_W               equ 256
@@ -210,6 +220,7 @@ start:
 .bg_ok:
         move.l  DosBase(pc),a6
         bsr     _TileLoadAnim1
+        bsr     load_title_art
 
         ; Initial player & camera state (start with bare ship ONLY!)
         move.l  #200,PlayerX
@@ -222,6 +233,17 @@ start:
         clr.l   ShotsFired
         clr.l   FrameCount
         clr.l   RenderTicksSum
+        clr.l   HighScore
+        clr.l   ClearDelay
+        clr.l   GameState
+        tst.l   AutoSimExit(pc)
+        beq.s   .st_ready
+        ; In SIM mode: save 1 snapshot of the Title Screen right away, then jump into PLAY!
+        bsr     draw_title_screen
+        lea     snap_title_name(pc),a0
+        bsr     save_ppm_frame
+        move.l  #STATE_PLAY,GameState
+.st_ready:
 
         move.l  TimerBase(pc),a6
         lea     EcNow(pc),a0
@@ -250,6 +272,114 @@ start:
         btst    #INP_QUIT,d0
         bne     .loop_done
         move.l  d0,CurInput
+
+        ; --- Arcade State Machine ---
+        move.l  GameState(pc),d7
+        beq.s   .st_title
+        cmp.l   #STATE_PAUSE,d7
+        beq.s   .st_pause
+        cmp.l   #STATE_GAMEOVER,d7
+        beq     .st_gameover
+        cmp.l   #STATE_CLEAR,d7
+        beq     .st_clear
+        ; STATE_PLAY: check Pause toggle ('P')
+        btst    #INP_PAUSE,d0
+        beq.s   .play_cont
+        move.l  #STATE_PAUSE,GameState
+        bra     .frame_tail
+.play_cont:
+        ; Check Game Over (Lives == 0 & death explosion finished!)
+        tst.l   Lives
+        bne.s   .chk_clear
+        tst.l   PlayerDeathTimer
+        bne.s   .chk_clear
+        ; In SIM mode keep running for full 2550-frame benchmark; real player sees GAME OVER!
+        tst.l   AutoSimExit(pc)
+        beq.s   .go_gameover
+        move.l  #3,Lives
+        bra.s   .chk_clear
+.go_gameover:
+        bsr     update_highscore
+        move.l  #STATE_GAMEOVER,GameState
+        bra     .frame_tail
+.chk_clear:
+        ; Check Stage 1 Clear (200 frames after Boss defeated!)
+        tst.l   BossDefeated
+        beq     .play_go
+        addq.l  #1,ClearDelay
+        cmp.l   #200,ClearDelay
+        blt     .play_go
+        tst.l   AutoSimExit(pc)
+        bne     .play_go
+        add.l   #10000,Score
+        bsr     update_highscore
+        moveq   #10,d0                  ; SFX_CLEAR
+        move.l  #230,d1
+        bsr     _AudioPlaySFX
+        move.l  #STATE_CLEAR,GameState
+        bra     .frame_tail
+.st_title:
+        bsr     draw_title_screen
+        btst    #INP_FIRE,CurInput+3
+        beq     .frame_tail
+        bsr     restart_game
+        bra     .frame_tail
+.st_pause:
+        btst    #INP_PAUSE,d0
+        beq.s   .sp_draw
+        move.l  #STATE_PLAY,GameState
+        bra     .frame_tail
+.sp_draw:
+        bsr     _DispBeginFrame
+        move.l  CamX(pc),d0
+        moveq   #0,d2
+        divu.l  #1600,d2:d0
+        move.l  d2,d0
+        move.l  CamY(pc),d1
+        bsr     _DispCopyBG24
+        lea     OvPauseSpr,a0
+        move.l  ScrBack,a1
+        move.l  #500,d0
+        move.l  #324,d1
+        move.l  #280,d2
+        moveq   #72,d3
+        move.l  #280*3,d4
+        bsr     _BlitKey24
+        bsr     _DispFlip
+        bra     .frame_tail
+.st_gameover:
+        bsr     _DispBeginFrame
+        lea     OvGameOverSpr,a0
+        move.l  ScrBack,a1
+        move.l  #430,d0
+        move.l  #305,d1
+        move.l  #420,d2
+        moveq   #110,d3
+        move.l  #420*3,d4
+        bsr     _BlitKey24
+        bsr     draw_score_hud
+        bsr     _DispFlip
+        btst    #INP_FIRE,CurInput+3
+        beq     .frame_tail
+        bsr     restart_game
+        bra     .frame_tail
+.st_clear:
+        bsr     _DispBeginFrame
+        lea     OvClearSpr,a0
+        move.l  ScrBack,a1
+        move.l  #400,d0
+        move.l  #305,d1
+        move.l  #480,d2
+        moveq   #110,d3
+        move.l  #480*3,d4
+        bsr     _BlitKey24
+        bsr     draw_score_hud
+        bsr     _DispFlip
+        btst    #INP_FIRE,CurInput+3
+        beq     .frame_tail
+        bsr     restart_game
+        bra     .frame_tail
+.play_go:
 
         ; --- Update Player Position ---
         move.l  PlayerX(pc),d1
@@ -863,6 +993,7 @@ start:
         bsr     save_ppm_frame
 .no_snap:
 
+.frame_tail:
         move.l  TimerBase(pc),a6
         lea     EcNow(pc),a0
         jsr     _LVOReadEClock(a6)
@@ -1224,6 +1355,9 @@ timername:  dc.b "timer.device",0
 logname:    dc.b "RAM:shooter.log",0
 simfile:    dc.b "RAM:SIM",0
 snap1_name: dc.b "RAM:snap1.ppm",0
+snap_title_name: dc.b "RAM:snap_title.ppm",0
+title_file: dc.b "RAM:title.raw",0
+        even
 snap2_name: dc.b "RAM:snap2.ppm",0
 snap3_name: dc.b "RAM:snap3.ppm",0
 ppm_hdr:    dc.b "P6",10,"1280 720",10,"255",10,0
@@ -1622,6 +1756,88 @@ hud_glyphs:
         dc.b 0,0,0,0,0                  ; space (15)
         even
 
+; ----------------------------------------------------------------------------
+; load_title_art, draw_title_screen, restart_game, update_highscore
+; ----------------------------------------------------------------------------
+load_title_art:
+        movem.l d2-d5/a6,-(sp)
+        clr.l   TitleMem
+        move.l  DosBase(pc),a6
+        lea     title_file(pc),a0
+        move.l  a0,d1
+        move.l  #MODE_OLDFILE,d2
+        jsr     _LVOOpen(a6)
+        move.l  d0,d4
+        beq.s   .lt_done
+        move.l  4.w,a6
+        move.l  #1280*720*3+64,d0
+        move.l  #$10001,d1
+        jsr     _LVOAllocVec(a6)
+        move.l  d0,TitleMem
+        beq.s   .lt_close
+        move.l  DosBase(pc),a6
+        move.l  d4,d1
+        move.l  d0,d2
+        move.l  #1280*720*3,d3
+        jsr     _LVORead(a6)
+.lt_close:
+        move.l  DosBase(pc),a6
+        move.l  d4,d1
+        jsr     _LVOClose(a6)
+.lt_done:
+        movem.l (sp)+,d2-d5/a6
+        rts
+
+draw_title_screen:
+        movem.l d2-d5/a0-a1,-(sp)
+        bsr     _DispBeginFrame
+        move.l  TitleMem(pc),d0
+        beq.s   .dt_fb
+        move.l  d0,a0
+        move.l  ScrBack,a1
+        move.l  #(1280*720*3)/64-1,d5
+.dt_cp: move16  (a0)+,(a1)+
+        move16  (a0)+,(a1)+
+        move16  (a0)+,(a1)+
+        move16  (a0)+,(a1)+
+        dbra    d5,.dt_cp
+        bra.s   .dt_fl
+.dt_fb: move.l  CamX(pc),d0
+        moveq   #0,d2
+        divu.l  #1600,d2:d0
+        move.l  d2,d0
+        move.l  CamY(pc),d1
+        bsr     _DispCopyBG24
+.dt_fl: bsr     _DispFlip
+        movem.l (sp)+,d2-d5/a0-a1
+        rts
+
+update_highscore:
+        move.l  Score,d0
+        cmp.l   HighScore(pc),d0
+        ble.s   .uh_ok
+        move.l  d0,HighScore
+.uh_ok: rts
+
+restart_game:
+        move.l  #200,PlayerX
+        move.l  #340,PlayerY
+        clr.l   CamX
+        clr.l   CamY
+        clr.l   ClearDelay
+        clr.l   Score
+        move.l  #3,Lives
+        bsr     _PlayerResetGear
+        bsr     clear_bullets
+        bsr     _EnemiesInit
+        move.l  #STATE_PLAY,GameState
+        rts
+
+GameState:  dc.l 0
+HighScore:  dc.l 0
+ClearDelay: dc.l 0
+TitleMem:   dc.l 0
+
         section data,data
         cnop    0,64
 TileSetBin: incbin "assets/tileset.bin"
@@ -1643,3 +1859,9 @@ LaserSpr:   incbin "assets/laser.bin"
 ThrusterSpr:incbin "assets/thruster.bin"
         cnop    0,64
 HudSpr:     incbin "assets/hud.bin"
+        cnop    0,64
+OvPauseSpr: incbin "assets/ov_pause.bin"
+        cnop    0,64
+OvGameOverSpr: incbin "assets/ov_gameover.bin"
+        cnop    0,64
+OvClearSpr: incbin "assets/ov_clear.bin"

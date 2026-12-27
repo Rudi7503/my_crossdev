@@ -19,6 +19,7 @@ INP_RIGHT   equ 3
 INP_FIRE    equ 4
 INP_QUIT    equ 5
 INP_FORCE   equ 6
+INP_PAUSE   equ 7
 
 JOY1DAT     equ $DFF00C
 POTGOR      equ $DFF016
@@ -75,19 +76,19 @@ _InputRead:
         cmp.b   #$11,d1                 ; 'W'
         bne.s   .kd1
 .ku:    bset    #INP_UP,KeyState+3
-        bra.s   .hw_joy
+        bra     .hw_joy
 .kd1:   cmp.b   #$4D,d1                 ; Cursor Down
         beq.s   .kd
         cmp.b   #$21,d1                 ; 'S'
         bne.s   .kl1
 .kd:    bset    #INP_DOWN,KeyState+3
-        bra.s   .hw_joy
+        bra     .hw_joy
 .kl1:   cmp.b   #$4F,d1                 ; Cursor Left
         beq.s   .kl
         cmp.b   #$20,d1                 ; 'A'
         bne.s   .kr1
 .kl:    bset    #INP_LEFT,KeyState+3
-        bra.s   .hw_joy
+        bra     .hw_joy
 .kr1:   cmp.b   #$4E,d1                 ; Cursor Right
         beq.s   .kr
         cmp.b   #$22,d1                 ; 'D'
@@ -99,11 +100,18 @@ _InputRead:
         bset    #INP_FIRE,KeyState+3
         bra.s   .hw_joy
 .k_f:   cmp.b   #$23,d1                 ; 'F' = Detach/Recall Force Pod
-        bne.s   .hw_joy
+        bne.s   .k_p
         tst.l   FWasDown
         bne.s   .hw_joy
         move.l  #1,FWasDown
         bset    #INP_FORCE,d0
+        bra.s   .hw_joy
+.k_p:   cmp.b   #$19,d1                 ; 'P' = Pause toggle (debounced)
+        bne.s   .hw_joy
+        tst.l   PWasDown
+        bne.s   .hw_joy
+        move.l  #1,PWasDown
+        bset    #INP_PAUSE,d0
         bra.s   .hw_joy
 
 .key_up:
@@ -141,8 +149,12 @@ _InputRead:
         bclr    #INP_FIRE,KeyState+3
         bra.s   .hw_joy
 .cf_f:  cmp.b   #$23,d1
-        bne.s   .hw_joy
+        bne.s   .cf_p
         clr.l   FWasDown
+        bra.s   .hw_joy
+.cf_p:  cmp.b   #$19,d1
+        bne.s   .hw_joy
+        clr.l   PWasDown
 
 .hw_joy:
         or.l    KeyState(pc),d0
@@ -240,4 +252,5 @@ SimTick:    dc.l 0
 KeyState:   dc.l 0
 JWasDown:   dc.l 0
 FWasDown:   dc.l 0
+PWasDown:   dc.l 0
 J2WasDown:  dc.l 0
