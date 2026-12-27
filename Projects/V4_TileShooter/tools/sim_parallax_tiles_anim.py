@@ -524,7 +524,10 @@ def build_animations(recon):
     """
     entries = []
     used_coords = set()
-    counts = {"l1_biopod": 0, "l0_reactor": 0, "l0_cyan_mist": 0, "l1_spark": 0}
+    counts = {
+        "l1_biopod": 0, "l0_reactor": 0, "l0_cyan_mist": 0, "l1_spark": 0,
+        "l0_turbine": 0, "l1_slime": 0, "l0_steam": 0,
+    }
     cos_t8 = [0.5 - 0.5 * np.cos(np.pi * f / 7.0) for f in range(8)]
 
     def make_smooth_warm_frames(patch, pm, is_layer1):
@@ -773,9 +776,9 @@ def build_animations(recon):
     chosen_tips = []
     for item in tip_cands:
         _, ty, tx, max_y, tip_x = item
-        if all(abs(tx - c[1]) * TILE >= 190 and (1920 - abs(tx - c[1]) * TILE) >= 190 for c in chosen_tips):
+        if all(abs(tx - c[1]) * TILE >= 140 and (1920 - abs(tx - c[1]) * TILE) >= 140 for c in chosen_tips):
             chosen_tips.append((ty, tx, max_y, tip_x))
-        if len(chosen_tips) >= 7:
+        if len(chosen_tips) >= 10:
             break
 
     yy_s, xx_s = np.mgrid[0:TILE, 0:TILE].astype(np.float32)
@@ -874,6 +877,185 @@ def build_animations(recon):
         })
         used_coords.add(("ceil", ty, tx))
         counts["l1_spark"] += 1
+
+    # --- 5) Layer 0 Slowly Rotating / Shimmering Turbine Vents (12 cyclic frames) ---
+    turb_cands = []
+    l0_gray = 0.299 * l0_f[:, :, 0] + 0.587 * l0_f[:, :, 1] + 0.114 * l0_f[:, :, 2]
+    for ty in range(VIS_TY0 + 1, VIS_TY1 - 4, 2):
+        for tx in range(1, cols0 - 4, 2):
+            # Must not overlap any already-used L0 anim tiles in 3x3 block
+            if any(("layer0", ty + dy, tx + dx) in used_coords for dy in range(3) for dx in range(3)):
+                continue
+            patch = l0_gray[ty * TILE:(ty + 3) * TILE, tx * TILE:(tx + 3) * TILE]
+            turb_cands.append((float(patch.std()), ty, tx))
+    turb_cands.sort(key=lambda x: -x[0])
+    chosen_turbs = []
+    for _, ty, tx in turb_cands:
+        if all(abs(tx - c[1]) * TILE >= 280 and (2560 - abs(tx - c[1]) * TILE) >= 280 for c in chosen_turbs):
+            chosen_turbs.append((ty, tx))
+        if len(chosen_turbs) >= 5:
+            break
+
+    by48, bx48 = np.mgrid[0:48, 0:48].astype(np.float32)
+    rx48 = bx48 - 23.5
+    ry48 = by48 - 23.5
+    rad48 = np.sqrt(rx48 ** 2 + ry48 ** 2)
+    ang48 = np.arctan2(ry48, rx48)
+    # Smooth radial ring mask (tapers cleanly to 0.0 at center & outer edge -> ZERO block seams!)
+    ring_w = np.clip((rad48 - 3.5) / 5.0, 0.0, 1.0) * np.clip((23.0 - rad48) / 5.5, 0.0, 1.0)
+
+    for k_idx, (ty, tx) in enumerate(chosen_turbs):
+        base48 = l0_f[ty * TILE:(ty + 3) * TILE, tx * TILE:(tx + 3) * TILE]
+        # Subtle 6-blade rotating highlight modulated into metallic blue-amber turbine tone
+        frames48 = []
+        for f in range(12):
+            spin = 2.0 * np.pi * f / 12.0
+            blade = np.sin(6.0 * ang48 - spin)
+            # Soft metallic sheen wave (±18 on bright steel ridges, gentle ±9 on dark gaps)
+            lum_loc = (0.299 * base48[:, :, 0] + 0.587 * base48[:, :, 1] + 0.114 * base48[:, :, 2]) / 255.0
+            amp = (12.0 + 16.0 * lum_loc) * ring_w
+            w = blade * amp
+            fr = base48.copy()
+            fr[:, :, 0] += w * 0.72
+            fr[:, :, 1] += w * 0.92
+            fr[:, :, 2] += w * 1.15
+            frames48.append(np.clip(fr, 0, 255).astype(np.uint8))
+        for dy in range(3):
+            for dx in range(3):
+                t_frames = [fr[dy * TILE:(dy + 1) * TILE, dx * TILE:(dx + 1) * TILE].copy() for fr in frames48]
+                entries.append({
+                    "layer": "layer0", "ty": ty + dy, "tx": tx + dx, "cat": "l0_turbine",
+                    "frames": t_frames, "phase_off": (k_idx * 4) % 12,
+                    "cadence": 5, "mode": "loop12",
+                })
+                used_coords.add(("layer0", ty + dy, tx + dx))
+                counts["l0_turbine"] += 1
+
+    # --- 6) Layer 1 Ceiling Dripping Bio-Slime (8 smooth dripping frames) ---
+    slime_cands = []
+    for ty in range(6, c_rows - 1):
+        for tx in range(c_cols):
+            if ("ceil", ty, tx) in used_coords:
+                continue
+            y0, x0 = ty * TILE, tx * TILE
+            pm = c_key[y0:y0 + TILE, x0:x0 + TILE]
+            fg_cnt = TILE * TILE - int(pm.sum())
+            if not (35 <= fg_cnt <= 165):
+                continue
+            if int((~pm[:4, :]).sum()) < 10 or int(pm[10:, :].sum()) < 64:
+                continue
+            patch = ceil[y0:y0 + TILE, x0:x0 + TILE]
+            r = patch[:, :, 0].astype(np.int16)
+            b = patch[:, :, 2].astype(np.int16)
+            # Prefer warm brownish/organic rib tips
+            org_cnt = int(((~pm) & (r > b + 10) & (r > 50)).sum())
+            if org_cnt < 18:
+                continue
+            fg_coords = np.argwhere(~pm)
+            max_y = int(fg_coords[:, 0].max())
+            if max_y > 9:
+                continue
+            tip_xs = fg_coords[fg_coords[:, 0] == max_y, 1]
+            tip_x = int(np.median(tip_xs))
+            slime_cands.append((org_cnt + (9 - max_y) * 5, ty, tx, max_y, tip_x))
+
+    slime_cands.sort(key=lambda x: -x[0])
+    chosen_slime = []
+    for item in slime_cands:
+        _, ty, tx, max_y, tip_x = item
+        if all(abs(tx - c[1]) * TILE >= 150 and (1920 - abs(tx - c[1]) * TILE) >= 150 for c in chosen_slime):
+            chosen_slime.append((ty, tx, max_y, tip_x))
+        if len(chosen_slime) >= 9:
+            break
+
+    for k_idx, (ty, tx, max_y, tip_x) in enumerate(chosen_slime):
+        y0, x0 = ty * TILE, tx * TILE
+        patch = ceil[y0:y0 + TILE, x0:x0 + TILE]
+        pm = c_key[y0:y0 + TILE, x0:x0 + TILE]
+        fg = ~pm
+        base_f = patch.astype(np.float32)
+
+        def make_drip_frame(pts, tip_sheen=0.0):
+            out = base_f.copy()
+            if tip_sheen > 0.0:
+                d2 = (yy_s - max_y) ** 2 + (xx_s - tip_x) ** 2
+                m = fg & (d2 <= 6.0)
+                if m.any():
+                    gw = np.exp(-d2[m] / 3.0) * tip_sheen
+                    out[m, 0] += 55.0 * gw
+                    out[m, 1] += 78.0 * gw
+                    out[m, 2] += 28.0 * gw
+            u8 = np.clip(out, 0, 255).astype(np.uint8)
+            am = np.zeros((TILE, TILE), dtype=bool)
+            for py, px, col in pts:
+                if 0 <= py < TILE and 0 <= px < TILE:
+                    u8[py, px] = np.array(col, dtype=np.uint8)
+                    am[py, px] = True
+            final_fg = fg | am
+            acc = final_fg & is_key_mask(u8)
+            if acc.any():
+                u8[acc, 1] = 4
+            u8[~final_fg] = KEY
+            return u8
+
+        # Glossy wet amber-olive bio-slime drop descending smoothly from rib tip
+        col_dark = (108, 128, 52)
+        col_mid = (158, 186, 78)
+        col_hi = (224, 245, 148)
+        s_frames = [
+            patch.copy(),
+            make_drip_frame([(max_y + 1, tip_x, col_mid)], 0.35),
+            make_drip_frame([(max_y + 1, tip_x, col_dark), (max_y + 2, tip_x, col_hi)], 0.55),
+            make_drip_frame([(max_y + 1, tip_x, col_dark), (max_y + 3, tip_x, col_mid), (max_y + 4, tip_x, col_hi)], 0.65),
+            make_drip_frame([(max_y + 4, tip_x, col_mid), (max_y + 5, tip_x, col_hi)], 0.35),
+            make_drip_frame([(max_y + 6, tip_x, col_mid), (max_y + 7, tip_x, col_hi)], 0.20),
+            make_drip_frame([(min(TILE - 1, max_y + 8), tip_x, col_dark), (min(TILE - 1, max_y + 9), tip_x, col_mid)], 0.10),
+            make_drip_frame([], 0.18),
+        ]
+        entries.append({
+            "layer": "ceil", "ty": ty, "tx": tx, "cat": "l1_slime",
+            "frames": s_frames, "phase_off": (k_idx * 19) % 110,
+            "cadence": 5, "mode": "spark8", "tip": (max_y, tip_x),
+        })
+        used_coords.add(("ceil", ty, tx))
+        counts["l1_slime"] += 1
+
+    # --- 7) Layer 0 Rising Soft Steam Plumes (12 cyclic full-RGB feathered frames) ---
+    steam_cols = [14, 42, 74, 108, 136]  # evenly spaced across 160 L0 cols
+    sy48, sx48 = np.mgrid[0:48, 0:32].astype(np.float32)
+    # Soft teardrop/plume envelope tapering smoothly to 0.0 on all 4 edges!
+    env_x = np.sin(np.pi * (sx48 + 0.5) / 32.0) ** 1.6
+    env_y = np.sin(np.pi * (sy48 + 0.5) / 48.0) ** 1.3
+    steam_env = env_x * env_y
+
+    for k_idx, tx in enumerate(steam_cols):
+        ty = VIS_TY1 - 5  # lower corridor, rising cleanly behind floor grates!
+        if any(("layer0", ty + dy, tx + dx) in used_coords for dy in range(3) for dx in range(2)):
+            ty = VIS_TY1 - 8
+        if any(("layer0", ty + dy, tx + dx) in used_coords for dy in range(3) for dx in range(2)):
+            continue
+        base_st = l0_f[ty * TILE:(ty + 3) * TILE, tx * TILE:(tx + 2) * TILE]
+        st_frames = []
+        for f in range(12):
+            ph = 2.0 * np.pi * f / 12.0
+            # Two overlapping upward-drifting wispy sine puffs
+            w1 = 0.5 + 0.5 * np.sin((sy48 / 12.0) + ph + 0.25 * np.sin(sx48 / 5.0 - ph))
+            w2 = 0.5 + 0.5 * np.cos((sy48 / 8.5) + ph * 1.0 - 0.35 * np.sin(sx48 / 6.0))
+            puff = (0.62 * w1 + 0.38 * w2) * steam_env
+            alpha = np.clip(puff * 0.26, 0.0, 0.28)[:, :, None]
+            mist_col = np.array([150.0, 185.0, 200.0], dtype=np.float32)
+            fr = base_st * (1.0 - alpha) + mist_col * alpha
+            st_frames.append(np.clip(fr, 0, 255).astype(np.uint8))
+        for dy in range(3):
+            for dx in range(2):
+                t_frames = [fr[dy * TILE:(dy + 1) * TILE, dx * TILE:(dx + 1) * TILE].copy() for fr in st_frames]
+                entries.append({
+                    "layer": "layer0", "ty": ty + dy, "tx": tx + dx, "cat": "l0_steam",
+                    "frames": t_frames, "phase_off": (k_idx * 3) % 12,
+                    "cadence": 5, "mode": "loop12",
+                })
+                used_coords.add(("layer0", ty + dy, tx + dx))
+                counts["l0_steam"] += 1
 
     # Cluster-aligned 3-phase staggering: entire objects update on the exact same frame!
     for idx, e in enumerate(entries):
@@ -1171,6 +1353,9 @@ def main():
     print(f"L0 Reactor Pilot Lights:  {astats['counts']['l0_reactor']} tiles (8 keyf -> 14-step ping-pong, 2.24s)")
     print(f"L0 Cyan Light-Shafts:     {astats['counts']['l0_cyan_mist']} tiles (12 cyclic feathered frames, 1.44s)")
     print(f"L1 Hanging Cable Arcs:    {astats['counts']['l1_spark']} tiles (8 electric arc frames, 0.42s burst)")
+    print(f"L0 Rotating Turbines:     {astats['counts']['l0_turbine']} tiles (12 cyclic spin-shimmer frames)")
+    print(f"L1 Dripping Bio-Slime:    {astats['counts']['l1_slime']} tiles (8 dripping droplet frames)")
+    print(f"L0 Rising Steam Plumes:   {astats['counts']['l0_steam']} tiles (12 cyclic upward mist frames)")
     print(f"Total animated slots:     {astats['total_anim_slots']} ({anim_pct:.2f}% of all slots, {astats['n_clusters']} clusters)")
     print(f"Stagger phase loads:      P0={astats['phase_loads'][0]}, P1={astats['phase_loads'][1]}, P2={astats['phase_loads'][2]} tiles (max {astats['updates_per_frame']}/frame, avg ~{astats['avg_updates_per_frame']}/frame)")
     print(f"\n=== A6000 RAM FOOTPRINT ===")
