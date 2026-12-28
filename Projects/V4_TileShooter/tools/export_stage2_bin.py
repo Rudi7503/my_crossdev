@@ -10,10 +10,10 @@ from PIL import Image
 PROJ = r"\\wsl.localhost\Ubuntu\home\papa\Vampire_V4\ApolloCrossDev\Projects\V4_TileShooter"
 ART = r"C:\Users\Papa\.gemini\antigravity\brain\341025c7-003c-4728-a9e8-f3e519e92689"
 
-SRC_L0    = os.path.join(ART, "biomechanical_bunker_bg_v2_1798463913482.jpg")
+SRC_L0    = os.path.join(ART, "shmup_biomech_reactor_bg_1798464403354.jpg")
 SRC_ARENA = os.path.join(ART, "rtype_boss_arena_bg_1798463899795.jpg")
-SRC_CEIL  = os.path.join(ART, "raw_ceil_s2_45pct_1798462224554.jpg")
-SRC_FLR   = os.path.join(ART, "raw_floor_s2_1798462153607.jpg")
+SRC_CEIL  = os.path.join(ART, "biomech_ceiling_sprite_1798464399441.jpg")
+SRC_FLR   = os.path.join(ART, "biomech_floor_sprite_1798464398960.jpg")
 SRC_PIL   = os.path.join(ART, "raw_pillar_s2_1798462152474.jpg")
 SRC_BOSS  = os.path.join(ART, "raw_boss2_wall_1798462156116.jpg")
 
@@ -39,10 +39,22 @@ def clean_magenta(rgb_u8, strict=False):
     out = rgb_u8.copy()
     out[mask] = KEY
     if not strict:
-        # Remove subtle 1px anti-aliased pink edge fringe bordering exact #FF00FF
+        # Remove subtle anti-aliased pink edge fringe bordering exact #FF00FF (JPEG bleed)
         dist_k = np.abs(r - 255) + g + np.abs(b - 255)
-        fringe = (dist_k < 210) & (r > g + 35) & (b > g + 35)
+        fringe = (dist_k < 260) & (r > g + 22) & (b > g + 22)
         out[fringe] = KEY
+        # Despill remaining 1px neighbors touching key: clamp R/B excess over G-tinted shadow
+        km = is_key_mask(out)
+        touch = np.zeros_like(km)
+        touch[1:, :] |= km[:-1, :]
+        touch[:-1, :] |= km[1:, :]
+        touch[:, 1:] |= km[:, :-1]
+        touch[:, :-1] |= km[:, 1:]
+        near = touch & (~km)
+        if near.any():
+            rr, gg, bb = out[:, :, 0].astype(np.int16), out[:, :, 1].astype(np.int16), out[:, :, 2].astype(np.int16)
+            pink = near & (rr > gg + 15) & (bb > gg + 15)
+            out[pink] = KEY
     return out
 
 
@@ -142,10 +154,30 @@ def build_pillars():
     return make_var(0), make_var(1), make_var(2)
 
 
-def export_boss_arena():
-    im = Image.open(SRC_ARENA).convert("RGB").resize((1280, 720), Image.LANCZOS)
-    im.save(OUT_ARENA, format="JPEG", quality=92, optimize=True)
-    print(f"Wrote {OUT_ARENA} (1280x720 JPEG, {os.path.getsize(OUT_ARENA)//1024} KB)")
+def export_boss_arena(l0_arr, ce_arr, fl_arr):
+    # Composite cohesive 1280x720 Boss Arena: misty Giger chasm + glowing egg-sac ceil/floor + fixed Xenomorph wall-boss!
+    canvas = np.zeros((720, 1280, 3), dtype=np.uint8)
+    # Deep reactor backdrop spanning full corridor (y=112..575)
+    canvas[112:576, :, :] = l0_arr[:, :1280, :]
+    # Subtle fill top/bottom edges behind ceil/floor
+    canvas[:112, :, :] = l0_arr[:112, :1280, :]
+    canvas[576:, :, :] = l0_arr[464-144:, :1280, :]
+    # Fixed Xenomorph wall-boss fused cleanly into the right side (y=112..575, x=816..1279 -> full right edge!)
+    im_b = Image.open(SRC_BOSS).convert("RGB").resize((540, 540), Image.LANCZOS)
+    b_arr = clean_magenta(np.array(im_b, dtype=np.uint8))
+    b_key = is_key_mask(b_arr)
+    bx0, by0 = 1280 - 540, 96
+    roi = canvas[by0:by0+540, bx0:bx0+540]
+    roi[~b_key] = b_arr[~b_key]
+    # Overlay glowing Giger ceiling & floor strips (y=0..223 and y=476..683)
+    ck = is_key_mask(ce_arr[:, :1280])
+    canvas[:224, :, :][~ck] = ce_arr[:, :1280][~ck]
+    fk = is_key_mask(fl_arr[:, :1280])
+    canvas[476:684, :, :][~fk] = fl_arr[:, :1280][~fk]
+    # Subtle dark HUD band at y=684..719
+    canvas[684:, :, :] = (canvas[684:, :, :].astype(np.float32) * 0.35).astype(np.uint8)
+    Image.fromarray(canvas, mode="RGB").save(OUT_ARENA, format="JPEG", quality=92, optimize=True)
+    print(f"Wrote {OUT_ARENA} (1280x720 composited Giger Boss Arena, {os.path.getsize(OUT_ARENA)//1024} KB)")
 
 
 def export_boss_preview():
@@ -185,7 +217,7 @@ def main():
     ce = build_ceil()
     fl = build_floor()
     p0, p1, p2 = build_pillars()
-    export_boss_arena()
+    export_boss_arena(l0, ce, fl)
     export_boss_preview()
 
     layers = [
@@ -239,17 +271,26 @@ def main():
             for tx in range(cols):
                 t = img[ty*TILE:(ty+1)*TILE, tx*TILE:(tx+1)*TILE]
                 refs.append(register_tile(t))
-                # Detect glowing cyan/blue LED tiles in layer0/ceil/floor -> smooth pulse animation!
-                if lname in ("layer0", "ceil", "floor"):
+                # Detect glowing amber-orange egg-sac tiles in ceil/floor -> smooth pulse animation!
+                if lname in ("ceil", "floor"):
                     km = is_key_mask(t)
                     if (~km).any():
                         r, g, b = t[:,:,0].astype(int), t[:,:,1].astype(int), t[:,:,2].astype(int)
-                        cyan_px = ((b > 135) & (g > 105) & (b > r + 42) & (~km)).sum()
-                        if cyan_px >= 5:
-                            f_u8 = build_pulse_frames(t, 8, (10, 65, 95))
+                        amber_px = ((r > 180) & (g > 100) & (r > b + 75) & (~km)).sum()
+                        if amber_px >= 6:
+                            f_u8 = build_pulse_frames(t, 8, (58, 32, 6))
                             f_refs = [register_tile(fr) for fr in f_u8]
                             slot_off = cur_off + (ty * cols + tx) * 2
                             anim_entries.append((slot_off, (tx + ty) % 3, 0, 5, (tx * 3) % 14, f_refs))
+                # Detect distant warm amber furnace & cyan status glow tiles in layer0!
+                elif lname == "layer0":
+                    r, g, b = t[:,:,0].astype(int), t[:,:,1].astype(int), t[:,:,2].astype(int)
+                    warm_px = ((r > 165) & (g > 90) & (r > b + 70)).sum()
+                    if warm_px >= 6:
+                        f_u8 = build_pulse_frames(t, 8, (48, 24, 4))
+                        f_refs = [register_tile(fr) for fr in f_u8]
+                        slot_off = cur_off + (ty * cols + tx) * 2
+                        anim_entries.append((slot_off, (tx + ty) % 3, 0, 6, (tx * 5) % 14, f_refs))
         map_refs[lname] = refs
         cur_off += rows * cols * 2
 
