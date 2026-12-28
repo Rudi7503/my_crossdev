@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V4_TileShooter – PRX2 Hintergrund- & Animations-Inspektor</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --panel2: #1c232d;
+    --border: #2d3643;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --pp: #39d0ff;
+    --lp: #ffb84d;
+    --sp: #ff5fd2;
+    --bad: #ff5555;
+    --ok: #3fb950;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: 15px;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .badge.ok { color: var(--ok); border-color: #235c2c; }
+  .badge.bad { color: var(--bad); border-color: #6e2626; font-weight: 600; }
+  .spacer { flex: 1; }
+  button, select, input[type="number"], input[type="text"] {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: #1f6feb; border-color: #388bfd; font-weight: 600; }
+  button.danger { background: #5a1f1f; border-color: var(--bad); color: #ffb4b4; }
+  button.active { background: #264f78; border-color: var(--accent); color: #fff; }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 14px;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .controls label { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+  .controls input[type="range"] { vertical-align: middle; }
+  main {
+    flex: 1;
+    overflow: auto;
+    padding: 12px;
+    position: relative;
+  }
+  #dropOverlay {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 48px 24px;
+    text-align: center;
+    max-width: 640px;
+    margin: 60px auto;
+    background: var(--panel);
+  }
+  #dropOverlay.dragover { border-color: var(--accent); background: #162235; }
+  #dropOverlay h2 { margin: 0 0 8px; font-size: 18px; }
+  #dropOverlay p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+    background: #000;
+  }
+  .canvasWrap {
+    display: inline-block;
+    border: 1px solid var(--border);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.45);
+    position: relative;
+  }
+  #tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: rgba(13, 17, 23, 0.94);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 11px;
+    line-height: 1.45;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    z-index: 9999;
+    display: none;
+    white-space: pre;
+  }
+  .galleryGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+    gap: 10px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .card.marked {
+    border-color: var(--bad);
+    box-shadow: 0 0 0 1px rgba(255, 85, 85, 0.45);
+    background: #201518;
+  }
+  .cardHead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .cardHead .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .modeDot {
+    width: 9px; height: 9px; border-radius: 50%; display: inline-block;
+  }
+  .cardBody {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .stripWrap {
+    flex: 1;
+    overflow-x: auto;
+    background: #0a0c10;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px;
+  }
+  .cardNote {
+    width: 100%;
+    cursor: text;
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  .legend {
+    display: flex; gap: 10px; align-items: center; font-size: 11px; color: var(--muted);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .swatch { width: 10px; height: 10px; border: 2px solid; display: inline-block; }
+  #reportBar {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: none;
+    gap: 8px;
+    align-items: center;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.6);
+    z-index: 500;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>V4_TileShooter · PRX2 Hintergrund- & Animations-Inspektor</h1>
+  <span id="statusBadge" class="badge">Keine Datei geladen</span>
+  <span id="statsBadge" class="badge hidden"></span>
+  <div class="spacer"></div>
+  <input id="fileInput" type="file" accept=".bin" class="hidden">
+  <button id="btnOpen">parallax1.bin öffnen</button>
+  <button id="btnCopyReport" class="primary">Report kopieren (<span id="markCount">0</span>)</button>
+  <button id="btnClearMarks">Markierungen löschen</button>
+</header>
+
+<div class="tabs">
+  <button class="tabBtn active" data-tab="composite">1. Live-Scroll (1280×720)</button>
+  <button class="tabBtn" data-tab="layers">2. Layer-Streifen (ganze Maps)</button>
+  <button class="tabBtn" data-tab="gallery">3. Animations-Galerie (Frame-Check)</button>
+  <div class="spacer"></div>
+  <div class="legend">
+    <span><i class="swatch" style="border-color:var(--pp)"></i> pingpong14</span>
+    <span><i class="swatch" style="border-color:var(--lp)"></i> loop12</span>
+    <span><i class="swatch" style="border-color:var(--sp)"></i> spark8</span>
+    <span><i class="swatch" style="border-color:var(--bad)"></i> markiert</span>
+  </div>
+</div>
+
+<div class="controls" id="controlsBar">
+  <button id="btnPlay" class="active">Pause</button>
+  <button id="btnStep">+1 Frame</button>
+  <label>Frame: <b id="lblFrame" style="color:var(--text);min-width:44px;display:inline-block">0</b></label>
+  <label>FPS:
+    <select id="selFps">
+      <option value="12">12</option>
+      <option value="25">25</option>
+      <option value="50" selected>50 (V4)</option>
+    </select>
+  </label>
+  <label>CamX:
+    <input id="rngCamX" type="range" min="0" max="7680" step="2" value="0" style="width:180px">
+    <span id="lblCamX" style="color:var(--text);min-width:36px">0</span>
+  </label>
+  <label><input id="chkScroll" type="checkbox" checked> Auto-Scroll</label>
+  <label><input id="chkHighlight" type="checkbox" checked> Anim-Rahmen</label>
+  <label><input id="chkGrid" type="checkbox"> 16px-Raster</label>
+  <label><input id="chkKey" type="checkbox"> #FF00FF zeigen</label>
+  <label id="lblLayerSel" class="hidden">Layer:
+    <select id="selLayer">
+      <option value="layer0">layer0 (160×29)</option>
+      <option value="ceil">ceil (120×14)</option>
+      <option value="floor">floor (120×13)</option>
+      <option value="pillar_0">pillar_0 (16×29)</option>
+      <option value="pillar_1">pillar_1 (16×29)</option>
+      <option value="pillar_2">pillar_2 (16×29)</option>
+    </select>
+  </label>
+  <label id="lblZoomSel" class="hidden">Zoom:
+    <select id="selZoom">
+      <option value="1">1×</option>
+      <option value="2" selected>2×</option>
+      <option value="3">3×</option>
+    </select>
+  </label>
+  <label id="lblGalFilter" class="hidden">Filter:
+    <select id="selGalLayer">
+      <option value="all">Alle Layer</option>
+      <option value="layer0">layer0</option>
+      <option value="ceil">ceil</option>
+      <option value="floor">floor</option>
+      <option value="pillar_0">pillar_0</option>
+      <option value="pillar_1">pillar_1</option>
+      <option value="pillar_2">pillar_2</option>
+    </select>
+    <select id="selGalMode">
+      <option value="all">Alle Modi</option>
+      <option value="0">pingpong14</option>
+      <option value="1">loop12</option>
+      <option value="2">spark8</option>
+      <option value="marked">Nur markierte</option>
+    </select>
+  </label>
+</div>
+
+<main id="mainArea">
+  <div id="dropOverlay">
+    <h2><code>assets/parallax1.bin</code> hier hineinziehen</h2>
+    <p>
+      Oder oben auf <b>„parallax1.bin öffnen“</b> klicken.<br>
+      Du kannst jedes animierte Tile <b>anklicken</b>, um es als <b>unsauber zu markieren</b>,
+      eine Notiz dazuschreiben und oben mit <b>„Report kopieren“</b> direkt hier in den Chat einfügen.
+    </p>
+  </div>
+
+  <div id="tabComposite" class="hidden">
+    <div class="canvasWrap">
+      <canvas id="compCanvas" width="1280" height="720"></canvas>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:8px 0 0">
+      Klick auf ein farbig umrahmtes Animations-Tile markiert/entmarkiert es direkt. Pfeiltasten Links/Rechts bewegen <code>CamX</code>.
+    </p>
+  </div>
+
+  <div id="tabLayers" class="hidden">
+    <div class="canvasWrap">
+      <canvas id="layerCanvas"></canvas>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:8px 0 0">
+      Kompletter Layer-Streifen inkl. Live-Animation. Klick auf ein animiertes Tile markiert/entmarkiert es.
+    </p>
+  </div>
+
+  <div id="tabGallery" class="hidden">
+    <div id="galleryStats" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
+    <div id="galleryGrid" class="galleryGrid"></div>
+  </div>
+</main>
+
+<div id="tooltip"></div>
+<div id="reportBar">
+  <span id="toastText" style="font-size:12px"></span>
+</div>
+
+<script>
+(() => {
+  const PINGPONG14 = [0,1,2,3,4,5,6,7,6,5,4,3,2,1];
+  const MODE_NAMES = ['pingpong14', 'loop12', 'spark8'];
+  const MODE_COLORS = ['#39d0ff', '#ffb84d', '#ff5fd2'];
+  const PILLAR_SLOTS = [[380,0],[1490,1],[2610,2],[3890,0],[5140,1],[6480,2]];
+  const VIS_Y0 = 112;
+  const FLOOR_Y = 476;
+  const SCR_W = 1280, SCR_H = 720;
+
+  let prx = null;
+  let playing = true;
+  let frameCount = 0;
+  let camX = 0;
+  let lastTick = 0;
+  let currentTab = 'composite';
+  let animHitBoxes = []; // [{x,y,w,h,animIdx}]
+  const marked = new Map(); // animIdx -> note string
+  const tileCanvasesOpaque = new Map(); // tid -> HTMLCanvasElement
+  const tileCanvasesKey = new Map();    // tid -> HTMLCanvasElement (alpha for #FF00FF)
+  const tileCanvasesRaw = new Map();    // tid -> HTMLCanvasElement (raw incl. #FF00FF)
+  let galleryCards = []; // [{animIdx, liveCtx, frameCtxs, lastTid}]
+
+  const $ = id => document.getElementById(id);
+  const compCanvas = $('compCanvas'), compCtx = compCanvas.getContext('2d');
+  const layerCanvas = $('layerCanvas'), layerCtx = layerCanvas.getContext('2d');
+  const tooltip = $('tooltip');
+
+  function toast(msg, ms = 2200) {
+    $('toastText').textContent = msg;
+    const bar = $('reportBar');
+    bar.style.display = 'flex';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => bar.style.display = 'none', ms);
+  }
+
+  function updateMarkCount() {
+    $('markCount').textContent = String(marked.size);
+  }
+
+  function toggleMark(animIdx, forceNote) {
+    if (marked.has(animIdx) && forceNote === undefined) {
+      marked.delete(animIdx);
+      toast(`Markierung entfernt: #${animIdx}`);
+    } else {
+      marked.set(animIdx, forceNote !== undefined ? forceNote : (marked.get(animIdx) || ''));
+      toast(`Markiert: #${animIdx} (${prx.anims[animIdx].layer} ${prx.anims[animIdx].tx},${prx.anims[animIdx].ty})`);
+    }
+    updateMarkCount();
+    // Sync card UI if present
+    for (const c of galleryCards) {
+      if (c.animIdx === animIdx) {
+        c.cardEl.classList.toggle('marked', marked.has(animIdx));
+        c.btnEl.textContent = marked.has(animIdx) ? 'Entmarkieren' : 'Markieren';
+        c.btnEl.classList.toggle('danger', marked.has(animIdx));
+        if (marked.has(animIdx)) c.noteEl.value = marked.get(animIdx);
+      }
+    }
+  }
+
+  function parsePRX2(buffer) {
+    const dv = new DataView(buffer);
+    const bytes = new Uint8Array(buffer);
+    const magic = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+    if (magic !== 'PRX2') throw new Error(`Ungültiges Magic: "${magic}" (erwartet "PRX2")`);
+
+    const totalTiles = dv.getUint16(4, false);
+    const numOpaque  = dv.getUint16(6, false);
+    const l0Cols     = dv.getUint16(8, false),  l0Rows = dv.getUint16(10, false);
+    const cCols      = dv.getUint16(12, false), cRows  = dv.getUint16(14, false);
+    const fCols      = dv.getUint16(16, false), fRows  = dv.getUint16(18, false);
+    const pCols      = dv.getUint16(20, false), pRows  = dv.getUint16(22, false);
+    const numPillars = dv.getUint16(24, false);
+    const numAnims   = dv.getUint16(26, false);
+    const offMaps    = dv.getUint32(28, false);
+    const offAnims   = dv.getUint32(32, false);
+    const offTiles   = dv.getUint32(36, false);
+
+    const defs = [
+      { name: 'layer0', cols: l0Cols, rows: l0Rows },
+      { name: 'ceil',   cols: cCols,  rows: cRows },
+      { name: 'floor',  cols: fCols,  rows: fRows },
+    ];
+    for (let i = 0; i < numPillars; i++) {
+      defs.push({ name: `pillar_${i}`, cols: pCols, rows: pRows });
+    }
+
+    const layers = {};
+    let mOff = offMaps;
+    const ranges = [];
+    for (const d of defs) {
+      const len = d.cols * d.rows;
+      const map = new Uint16Array(len);
+      for (let i = 0; i < len; i++) map[i] = dv.getUint16(mOff + i * 2, false);
+      const byteStart = mOff - offMaps;
+      const byteEnd = byteStart + len * 2;
+      ranges.push({ name: d.name, start: byteStart, end: byteEnd, cols: d.cols, rows: d.rows });
+      layers[d.name] = { name: d.name, cols: d.cols, rows: d.rows, map, byteStart };
+      mOff += len * 2;
+    }
+
+    function locateSlot(slotOff) {
+      for (const r of ranges) {
+        if (slotOff >= r.start && slotOff < r.end) {
+          const idx = (slotOff - r.start) >> 1;
+          return { layer: r.name, tx: idx % r.cols, ty: Math.floor(idx / r.cols), mapIdx: idx };
+        }
+      }
+      return { layer: 'unknown', tx: 0, ty: 0, mapIdx: 0 };
+    }
+
+    const anims = [];
+    const animByLayerTile = {};
+    for (let i = 0; i < numAnims; i++) {
+      const base = offAnims + i * 32;
+      const slotOff = dv.getUint32(base, false);
+      const stagger = dv.getUint8(base + 4);
+      const mode    = dv.getUint8(base + 5);
+      const cadence = Math.max(1, dv.getUint8(base + 6));
+      const phaseOff= dv.getUint8(base + 7);
+      const fids = [];
+      for (let f = 0; f < 12; f++) fids.push(dv.getUint16(base + 8 + f * 2, false));
+      const loc = locateSlot(slotOff);
+      const entry = {
+        idx: i, slotOff, stagger, mode, cadence, phaseOff, fids,
+        layer: loc.layer, tx: loc.tx, ty: loc.ty, mapIdx: loc.mapIdx,
+      };
+      anims.push(entry);
+      if (!animByLayerTile[loc.layer]) animByLayerTile[loc.layer] = new Map();
+      animByLayerTile[loc.layer].set(loc.mapIdx, entry);
+    }
+
+    // Clear tile caches
+    tileCanvasesOpaque.clear();
+    tileCanvasesKey.clear();
+    tileCanvasesRaw.clear();
+    marked.clear();
+    updateMarkCount();
+
+    prx = { totalTiles, numOpaque, offTiles, bytes, layers, anims, animByLayerTile };
+    $('statusBadge').textContent = `PRX2 geladen (${(buffer.byteLength / 1048576).toFixed(2)} MiB)`;
+    $('statusBadge').className = 'badge ok';
+    $('statsBadge').textContent = `${totalTiles} Tiles (${numOpaque} opaque) · ${numAnims} Animationen`;
+    $('statsBadge').classList.remove('hidden');
+    $('dropOverlay').classList.add('hidden');
+    switchTab(currentTab);
+    buildGallery();
+    renderNow();
+  }
+
+  function getTileCanvas(tid, useKey, showRawKey) {
+    if (tid === 0 || tid >= prx.totalTiles) return null;
+    const cache = showRawKey ? tileCanvasesRaw : (useKey ? tileCanvasesKey : tileCanvasesOpaque);
+    let c = cache.get(tid);
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = 16; c.height = 16;
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(16, 16);
+    const dst = img.data;
+    const src = prx.bytes;
+    let p = prx.offTiles + tid * 768;
+    for (let i = 0; i < 256; i++) {
+      const r = src[p++], g = src[p++], b = src[p++];
+      const isKey = (r === 0xFF && g === 0x00 && b === 0xFF);
+      const q = i * 4;
+      dst[q] = r; dst[q + 1] = g; dst[q + 2] = b;
+      dst[q + 3] = (!showRawKey && useKey && isKey) ? 0 : 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    cache.set(tid, c);
+    return c;
+  }
+
+  function evalAnimFrameId(a, fc) {
+    let f = 0;
+    if (a.mode === 0) {
+      const step = (Math.floor(fc / a.cadence) + a.phaseOff) % 14;
+      f = PINGPONG14[step];
+    } else if (a.mode === 1) {
+      f = (Math.floor(fc / a.cadence) + a.phaseOff) % 12;
+    } else {
+      const t = (fc + a.phaseOff) % 110;
+      const step = Math.floor(t / a.cadence);
+      f = step < 7 ? step + 1 : 0;
+    }
+    return a.fids[f] || a.fids[0];
+  }
+
+  function getLiveTid(layerName, mapIdx, fc) {
+    const aMap = prx.animByLayerTile[layerName];
+    if (aMap) {
+      const a = aMap.get(mapIdx);
+      if (a) return evalAnimFrameId(a, fc);
+    }
+    return prx.layers[layerName].map[mapIdx];
+  }
+
+  function drawHighlight(ctx, x, y, w, h, anim) {
+    const isMarked = marked.has(anim.idx);
+    ctx.strokeStyle = isMarked ? '#ff5555' : MODE_COLORS[anim.mode] || '#fff';
+    ctx.lineWidth = isMarked ? 2.5 : 1.5;
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    if (isMarked) {
+      ctx.fillStyle = 'rgba(255,85,85,0.22)';
+      ctx.fillRect(x, y, w, h);
+    }
+  }
+
+  function renderComposite() {
+    const showHl = $('chkHighlight').checked;
+    const showGrid = $('chkGrid').checked;
+    const showRaw = $('chkKey').checked;
+    animHitBoxes = [];
+
+    compCtx.fillStyle = '#090b10';
+    compCtx.fillRect(0, 0, SCR_W, SCR_H);
+
+    // 1) Layer 0 (CamX / 2 mod 2560, y = 112..575)
+    const l0 = prx.layers.layer0;
+    const l0x = Math.floor(camX / 2) % 2560;
+    const l0tx0 = Math.floor(l0x / 16);
+    const l0sub = l0x & 15;
+    for (let ty = 0; ty < l0.rows; ty++) {
+      for (let col = 0; col <= 80; col++) {
+        const tx = (l0tx0 + col) % l0.cols;
+        const mi = ty * l0.cols + tx;
+        const tid = getLiveTid('layer0', mi, frameCount);
+        const dx = col * 16 - l0sub;
+        const dy = VIS_Y0 + ty * 16;
+        if (tid !== 0) {
+          const tc = getTileCanvas(tid, tid > prx.numOpaque, showRaw);
+          if (tc) compCtx.drawImage(tc, dx, dy);
+        }
+        const a = prx.animByLayerTile.layer0?.get(mi);
+        if (a && showHl) {
+          drawHighlight(compCtx, dx, dy, 16, 16, a);
+          animHitBoxes.push({ x: dx, y: dy, w: 16, h: 16, animIdx: a.idx });
+        }
+      }
+    }
+
+    // 2) Pillars (mod 7680, y = 112..575)
+    const cMod = camX % 7680;
+    for (const [wx, pi] of PILLAR_SLOTS) {
+      let sx = wx - cMod;
+      if (sx < -300) sx += 7680;
+      else if (sx > 7380) sx -= 7680;
+      if (sx <= -256 || sx >= SCR_W) continue;
+      const pname = `pillar_${pi}`;
+      const pil = prx.layers[pname];
+      if (!pil) continue;
+      for (let ty = 0; ty < pil.rows; ty++) {
+        for (let tx = 0; tx < pil.cols; tx++) {
+          const mi = ty * pil.cols + tx;
+          const tid = getLiveTid(pname, mi, frameCount);
+          const dx = sx + tx * 16;
+          const dy = VIS_Y0 + ty * 16;
+          if (tid !== 0) {
+            const tc = getTileCanvas(tid, tid > prx.numOpaque, showRaw);
+            if (tc) compCtx.drawImage(tc, dx, dy);
+          }
+          const a = prx.animByLayerTile[pname]?.get(mi);
+          if (a && showHl) {
+            drawHighlight(compCtx, dx, dy, 16, 16, a);
+            animHitBoxes.push({ x: dx, y: dy, w: 16, h: 16, animIdx: a.idx });
+          }
+        }
+      }
+    }
+
+    // 3) Ceiling & Floor (CamX mod 1920)
+    const x1 = camX % 1920;
+    const tx1 = Math.floor(x1 / 16);
+    const sub1 = x1 & 15;
+    const drawStrip = (lname, y0, maxH) => {
+      const L = prx.layers[lname];
+      for (let ty = 0; ty < L.rows; ty++) {
+        const dy = y0 + ty * 16;
+        const dh = Math.min(16, maxH - dy);
+        if (dh <= 0) break;
+        for (let col = 0; col <= 80; col++) {
+          const tx = (tx1 + col) % L.cols;
+          const mi = ty * L.cols + tx;
+          const tid = getLiveTid(lname, mi, frameCount);
+          const dx = col * 16 - sub1;
+          if (tid !== 0) {
+            const tc = getTileCanvas(tid, tid > prx.numOpaque, showRaw);
+            if (tc) compCtx.drawImage(tc, 0, 0, 16, dh, dx, dy, 16, dh);
+          }
+          const a = prx.animByLayerTile[lname]?.get(mi);
+          if (a && showHl) {
+            drawHighlight(compCtx, dx, dy, 16, dh, a);
+            animHitBoxes.push({ x: dx, y: dy, w: 16, h: dh, animIdx: a.idx });
+          }
+        }
+      }
+    };
+    drawStrip('ceil', 0, 224);
+    drawStrip('floor', FLOOR_Y, 680);
+
+    // HUD safe zone shade
+    compCtx.fillStyle = 'rgba(0,0,0,0.65)';
+    compCtx.fillRect(0, 680, SCR_W, 40);
+    compCtx.fillStyle = '#8b949e';
+    compCtx.font = '12px ui-monospace, monospace';
+    compCtx.fillText(`HUD-ZONE (y=680..719)  ·  CamX=${camX}  ·  Frame=${frameCount}`, 14, 704);
+
+    if (showGrid) {
+      compCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+      compCtx.lineWidth = 1;
+      for (let x = 0; x < SCR_W; x += 16) {
+        compCtx.beginPath(); compCtx.moveTo(x + 0.5, 0); compCtx.lineTo(x + 0.5, 680); compCtx.stroke();
+      }
+      for (let y = 0; y < 680; y += 16) {
+        compCtx.beginPath(); compCtx.moveTo(0, y + 0.5); compCtx.lineTo(SCR_W, y + 0.5); compCtx.stroke();
+      }
+    }
+  }
+
+  function renderLayerStrip() {
+    const lname = $('selLayer').value;
+    const zoom = parseInt($('selZoom').value, 10);
+    const showHl = $('chkHighlight').checked;
+    const showGrid = $('chkGrid').checked;
+    const showRaw = $('chkKey').checked;
+    const L = prx.layers[lname];
+    if (!L) return;
+    const w = L.cols * 16 * zoom;
+    const h = L.rows * 16 * zoom;
+    if (layerCanvas.width !== w || layerCanvas.height !== h) {
+      layerCanvas.width = w; layerCanvas.height = h;
+    }
+    layerCtx.imageSmoothingEnabled = false;
+    layerCtx.fillStyle = showRaw ? '#300030' : '#090b10';
+    layerCtx.fillRect(0, 0, w, h);
+    animHitBoxes = [];
+    const ts = 16 * zoom;
+
+    for (let ty = 0; ty < L.rows; ty++) {
+      for (let tx = 0; tx < L.cols; tx++) {
+        const mi = ty * L.cols + tx;
+        const tid = getLiveTid(lname, mi, frameCount);
+        const dx = tx * ts, dy = ty * ts;
+        if (tid !== 0) {
+          const tc = getTileCanvas(tid, tid > prx.numOpaque, showRaw);
+          if (tc) layerCtx.drawImage(tc, 0, 0, 16, 16, dx, dy, ts, ts);
+        }
+        const a = prx.animByLayerTile[lname]?.get(mi);
+        if (a && showHl) {
+          drawHighlight(layerCtx, dx, dy, ts, ts, a);
+          animHitBoxes.push({ x: dx, y: dy, w: ts, h: ts, animIdx: a.idx });
+        }
+      }
+    }
+    if (showGrid) {
+      layerCtx.strokeStyle = 'rgba(255,255,255,0.14)';
+      layerCtx.lineWidth = 1;
+      for (let x = 0; x <= w; x += ts) {
+        layerCtx.beginPath(); layerCtx.moveTo(x + 0.5, 0); layerCtx.lineTo(x + 0.5, h); layerCtx.stroke();
+      }
+      for (let y = 0; y <= h; y += ts) {
+        layerCtx.beginPath(); layerCtx.moveTo(0, y + 0.5); layerCtx.lineTo(w, y + 0.5); layerCtx.stroke();
+      }
+    }
+  }
+
+  function buildGallery() {
+    if (!prx) return;
+    const grid = $('galleryGrid');
+    grid.innerHTML = '';
+    galleryCards = [];
+    const fl = $('selGalLayer').value;
+    const fm = $('selGalMode').value;
+    const showRaw = $('chkKey').checked;
+
+    const list = prx.anims.filter(a => {
+      if (fl !== 'all' && a.layer !== fl) return false;
+      if (fm === 'marked') return marked.has(a.idx);
+      if (fm !== 'all' && String(a.mode) !== fm) return false;
+      return true;
+    });
+
+    $('galleryStats').textContent = `Zeige ${list.length} von ${prx.anims.length} animierten Tiles (Klick auf „Markieren“ + Notiz → oben „Report kopieren“)`;
+
+    const maxFramesShown = 12;
+    for (const a of list) {
+      const card = document.createElement('div');
+      card.className = 'card' + (marked.has(a.idx) ? ' marked' : '');
+
+      const head = document.createElement('div');
+      head.className = 'cardHead';
+      head.innerHTML = `<span class="modeDot" style="background:${MODE_COLORS[a.mode]}"></span>
+        <b>#${a.idx}</b>
+        <span class="mono">${a.layer} (${a.tx},${a.ty}) · ${MODE_NAMES[a.mode]} · cad=${a.cadence} ph=${a.phaseOff} stg=${a.stagger}</span>`;
+      const sp = document.createElement('div'); sp.className = 'spacer'; head.appendChild(sp);
+      const btn = document.createElement('button');
+      btn.textContent = marked.has(a.idx) ? 'Entmarkieren' : 'Markieren';
+      if (marked.has(a.idx)) btn.classList.add('danger');
+      btn.onclick = () => toggleMark(a.idx);
+      head.appendChild(btn);
+
+      const body = document.createElement('div');
+      body.className = 'cardBody';
+
+      const live = document.createElement('canvas');
+      live.width = 64; live.height = 64;
+      live.style.width = '64px'; live.style.height = '64px';
+      live.style.border = '1px solid #30363d';
+      live.title = 'Live-Vorschau (4×)';
+      const liveCtx = live.getContext('2d');
+      liveCtx.imageSmoothingEnabled = false;
+      body.appendChild(live);
+
+      // Unique frames in order
+      const uniq = a.mode === 0 ? a.fids.slice(0, 8) : (a.mode === 2 ? a.fids.slice(0, 8) : a.fids.slice(0, maxFramesShown));
+      const stripWrap = document.createElement('div');
+      stripWrap.className = 'stripWrap';
+      const strip = document.createElement('canvas');
+      strip.width = uniq.length * 34; strip.height = 36;
+      strip.style.width = `${uniq.length * 34}px`; strip.style.height = '36px';
+      strip.style.background = showRaw ? '#200020' : '#090b10';
+      const sctx = strip.getContext('2d');
+      sctx.imageSmoothingEnabled = false;
+      uniq.forEach((fid, fi) => {
+        const tc = getTileCanvas(fid, fid > prx.numOpaque, showRaw);
+        if (tc) sctx.drawImage(tc, 0, 0, 16, 16, fi * 34 + 1, 2, 32, 32);
+      });
+      stripWrap.appendChild(strip);
+      body.appendChild(stripWrap);
+
+      const note = document.createElement('input');
+      note.type = 'text';
+      note.className = 'cardNote';
+      note.placeholder = 'Notiz (optional, z. B. „pinke Pixel“, „Naht“, „flackert“)...';
+      note.value = marked.get(a.idx) || '';
+      note.oninput = () => {
+        if (!marked.has(a.idx) && note.value.trim()) {
+          marked.set(a.idx, note.value);
+          card.classList.add('marked');
+          btn.textContent = 'Entmarkieren'; btn.classList.add('danger');
+          updateMarkCount();
+        } else if (marked.has(a.idx)) {
+          marked.set(a.idx, note.value);
+        }
+      };
+
+      card.appendChild(head);
+      card.appendChild(body);
+      card.appendChild(note);
+      grid.appendChild(card);
+      galleryCards.push({ anim: a, animIdx: a.idx, liveCtx, cardEl: card, btnEl: btn, noteEl: note, lastTid: -1 });
+    }
+    updateGalleryLive();
+  }
+
+  function updateGalleryLive() {
+    const showRaw = $('chkKey').checked;
+    for (const c of galleryCards) {
+      const tid = evalAnimFrameId(c.anim, frameCount);
+      if (tid === c.lastTid) continue;
+      c.lastTid = tid;
+      c.liveCtx.fillStyle = showRaw ? '#200020' : '#090b10';
+      c.liveCtx.fillRect(0, 0, 64, 64);
+      const tc = getTileCanvas(tid, tid > prx.numOpaque, showRaw);
+      if (tc) c.liveCtx.drawImage(tc, 0, 0, 16, 16, 0, 0, 64, 64);
+    }
+  }
+
+  function renderNow() {
+    if (!prx) return;
+    $('lblFrame').textContent = String(frameCount);
+    $('rngCamX').value = String(camX);
+    $('lblCamX').textContent = String(camX);
+    if (currentTab === 'composite') renderComposite();
+    else if (currentTab === 'layers') renderLayerStrip();
+    else updateGalleryLive();
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tabBtn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    $('tabComposite').classList.toggle('hidden', !prx || tab !== 'composite');
+    $('tabLayers').classList.toggle('hidden', !prx || tab !== 'layers');
+    $('tabGallery').classList.toggle('hidden', !prx || tab !== 'gallery');
+    $('lblLayerSel').classList.toggle('hidden', tab !== 'layers');
+    $('lblZoomSel').classList.toggle('hidden', tab !== 'layers');
+    $('lblGalFilter').classList.toggle('hidden', tab !== 'gallery');
+    if (prx && tab === 'gallery' && galleryCards.length === 0) buildGallery();
+    renderNow();
+  }
+
+  // Hover + click picking on composite & layer canvases
+  function attachCanvasPicker(canvas) {
+    canvas.addEventListener('mousemove', e => {
+      if (!prx || !animHitBoxes.length) { tooltip.style.display = 'none'; return; }
+      const r = canvas.getBoundingClientRect();
+      const x = (e.clientX - r.left) * (canvas.width / r.width);
+      const y = (e.clientY - r.top) * (canvas.height / r.height);
+      let hit = null;
+      for (let i = animHitBoxes.length - 1; i >= 0; i--) {
+        const b = animHitBoxes[i];
+        if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) { hit = b; break; }
+      }
+      if (!hit) { tooltip.style.display = 'none'; canvas.style.cursor = 'default'; return; }
+      const a = prx.anims[hit.animIdx];
+      const curTid = evalAnimFrameId(a, frameCount);
+      tooltip.style.display = 'block';
+      tooltip.style.left = `${e.clientX + 14}px`;
+      tooltip.style.top = `${e.clientY + 14}px`;
+      tooltip.textContent =
+        `#${a.idx} ${a.layer} (${a.tx}, ${a.ty})\n` +
+        `mode=${MODE_NAMES[a.mode]}  cad=${a.cadence}  ph=${a.phaseOff}  stg=${a.stagger}\n` +
+        `slot_off=${a.slotOff}  tid=${curTid}  ${marked.has(a.idx) ? '[MARKIERT]' : '(Klick zum Markieren)'}`;
+      canvas.style.cursor = 'pointer';
+    });
+    canvas.addEventListener('mouseleave', () => tooltip.style.display = 'none');
+    canvas.addEventListener('click', e => {
+      if (!prx || !animHitBoxes.length) return;
+      const r = canvas.getBoundingClientRect();
+      const x = (e.clientX - r.left) * (canvas.width / r.width);
+      const y = (e.clientY - r.top) * (canvas.height / r.height);
+      for (let i = animHitBoxes.length - 1; i >= 0; i--) {
+        const b = animHitBoxes[i];
+        if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) {
+          toggleMark(b.animIdx);
+          renderNow();
+          return;
+        }
+      }
+    });
+  }
+  attachCanvasPicker(compCanvas);
+  attachCanvasPicker(layerCanvas);
+
+  // Events
+  document.querySelectorAll('.tabBtn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+  $('btnPlay').onclick = () => {
+    playing = !playing;
+    $('btnPlay').textContent = playing ? 'Pause' : 'Play';
+    $('btnPlay').classList.toggle('active', playing);
+  };
+  $('btnStep').onclick = () => { playing = false; $('btnPlay').textContent = 'Play'; $('btnPlay').classList.remove('active'); frameCount++; renderNow(); };
+  $('rngCamX').oninput = e => { camX = parseInt(e.target.value, 10); renderNow(); };
+  $('chkHighlight').onchange = renderNow;
+  $('chkGrid').onchange = renderNow;
+  $('chkKey').onchange = () => {
+    galleryCards.forEach(c => c.lastTid = -1);
+    if (currentTab === 'gallery') buildGallery();
+    renderNow();
+  };
+  $('selLayer').onchange = renderNow;
+  $('selZoom').onchange = renderNow;
+  $('selGalLayer').onchange = buildGallery;
+  $('selGalMode').onchange = buildGallery;
+
+  $('btnOpen').onclick = () => $('fileInput').click();
+  $('fileInput').onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try { parsePRX2(await f.arrayBuffer()); }
+    catch (err) { toast(`Fehler: ${err.message}`, 4000); }
+  };
+
+  // Drag & Drop
+  window.addEventListener('dragover', e => { e.preventDefault(); $('dropOverlay').classList.add('dragover'); });
+  window.addEventListener('dragleave', () => $('dropOverlay').classList.remove('dragover'));
+  window.addEventListener('drop', async e => {
+    e.preventDefault();
+    $('dropOverlay').classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (!f) return;
+    try { parsePRX2(await f.arrayBuffer()); }
+    catch (err) { toast(`Fehler: ${err.message}`, 4000); }
+  });
+
+  // Report copy
+  $('btnCopyReport').onclick = async () => {
+    if (!prx || marked.size === 0) { toast('Noch keine Tiles markiert.'); return; }
+    const lines = [`Unsaubere PRX2-Animations-Tiles (${marked.size}):`];
+    for (const [idx, note] of [...marked.entries()].sort((a, b) => a[0] - b[0])) {
+      const a = prx.anims[idx];
+      const noteTxt = note.trim() ? ` — ${note.trim()}` : '';
+      lines.push(`- #${a.idx} \`${a.layer}\` (${a.tx}, ${a.ty}) mode=${MODE_NAMES[a.mode]} cad=${a.cadence} ph=${a.phaseOff} slot_off=${a.slotOff}${noteTxt}`);
+    }
+    const text = lines.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(`Report (${marked.size} Tiles) in Zwischenablage kopiert!`);
+    } catch {
+      prompt('Report kopieren:', text);
+    }
+  };
+  $('btnClearMarks').onclick = () => {
+    marked.clear(); updateMarkCount();
+    galleryCards.forEach(c => { c.cardEl.classList.remove('marked'); c.btnEl.textContent = 'Markieren'; c.btnEl.classList.remove('danger'); c.noteEl.value = ''; });
+    renderNow();
+    toast('Alle Markierungen gelöscht.');
+  };
+
+  window.addEventListener('keydown', e => {
+    if (document.activeElement.tagName === 'INPUT') return;
+    if (e.key === ' ') { e.preventDefault(); $('btnPlay').click(); }
+    else if (e.key === 'ArrowRight') { camX = (camX + 16) % 7680; renderNow(); }
+    else if (e.key === 'ArrowLeft') { camX = (camX - 16 + 7680) % 7680; renderNow(); }
+  });
+
+  // Main animation loop
+  function loop(ts) {
+    const fps = parseInt($('selFps').value, 10);
+    const interval = 1000 / fps;
+    if (prx && playing && ts - lastTick >= interval) {
+      lastTick = ts;
+      frameCount++;
+      if ($('chkScroll').checked && currentTab === 'composite') camX = (camX + 2) % 7680;
+      renderNow();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // Auto-load ../assets/parallax1.bin when served via HTTP
+  if (location.protocol.startsWith('http')) {
+    fetch('../assets/parallax1.bin')
+      .then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`)))
+      .then(buf => parsePRX2(buf))
+      .catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

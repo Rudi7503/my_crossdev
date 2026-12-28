@@ -31,6 +31,35 @@ def align16(b):
     return b if rem == 0 else b + b"\x00" * (16 - rem)
 
 
+def smooth_wrap_seam(img, width=64):
+    """Eliminate brightness/color jump at the horizontal wrap boundary (x=W-1 -> x=0)
+    by smoothly distributing half the edge delta across both outer bands (cosine falloff).
+    Preserves crisp texture detail (zero ghosting) and leaves #FF00FF colorkey untouched."""
+    out = img.astype(np.float32).copy()
+    h, w, _ = out.shape
+    span = min(width, w // 4)
+    key = sim.is_key_mask(img)
+    # Cosine ramp from 1.0 at the seam edge to 0.0 at distance=span
+    t = np.linspace(0.0, 1.0, span, dtype=np.float32)
+    weight = 0.5 * (1.0 + np.cos(np.pi * t))  # 1.0 -> 0.0
+    valid_edge = (~key[:, 0]) & (~key[:, -1])
+    delta = np.zeros((h, 3), dtype=np.float32)
+    delta[valid_edge] = out[valid_edge, 0] - out[valid_edge, -1]
+    for i in range(span):
+        wi = 0.5 * weight[i]
+        # Left band: subtract wi * delta
+        ml = ~key[:, i]
+        out[ml, i] -= wi * delta[ml]
+        # Right band: add wi * delta
+        rx = w - 1 - i
+        mr = ~key[:, rx]
+        out[mr, rx] += wi * delta[mr]
+    out = np.clip(np.rint(out), 0, 255).astype(np.uint8)
+    # Guarantee colorkey pixels remain exact #FF00FF
+    out[key] = sim.KEY
+    return out
+
+
 def main():
     print("=== export_parallax_bin.py (PRX2 for Apollo A6000) ===")
     sc = sim.SC
@@ -42,6 +71,9 @@ def main():
         "pillar_1": sim.load_rgb(os.path.join(sc, "layer1_pillar_1.png")),
         "pillar_2": sim.load_rgb(os.path.join(sc, "layer1_pillar_2.png")),
     }
+    # Smooth horizontal wrap boundaries before padding/deduplication
+    for lname in ("layer0", "ceil", "floor"):
+        raw_layers[lname] = smooth_wrap_seam(raw_layers[lname], width=64)
     padded = {
         "layer0": raw_layers["layer0"],
         "ceil": sim.pad_layer(raw_layers["ceil"], top=0, bottom=4),     # 224 (14 rows)
@@ -106,16 +138,51 @@ def main():
         fl_m = fl_maps[lname]
         rows = ty1 - ty0
         assert id_m.shape[1] == cols
-        refs = []
+        # Build oriented tiles for this layer so we can snap outer wrap edges to exact 0.0 delta
+        # (prevents Weber-Law deduplication from re-introducing brightness steps at x=W-1 -> x=0)
+        grid = []
         for ty in range(ty0, ty1):
+            row_tiles = []
             for tx in range(cols):
                 tid = int(id_m[ty, tx])
                 fc = int(fl_m[ty, tx])
-                if tid == 0:
-                    refs.append(("zero", 0))
-                else:
-                    oriented = sim.flip_tile(atlas[tid], fc)
-                    refs.append(register_tile(oriented))
+                row_tiles.append(None if tid == 0 else sim.flip_tile(atlas[tid], fc))
+            grid.append(row_tiles)
+        if lname in ("layer0", "ceil", "floor"):
+            t_ramp = np.linspace(0.0, 1.0, TILE, dtype=np.float32)
+            w_ramp = 0.5 * (1.0 + np.cos(np.pi * t_ramp))
+            for r_i in range(rows):
+                tL = grid[r_i][0]
+                tR = grid[r_i][cols - 1]
+                if tL is None or tR is None:
+                    continue
+                kL = sim.is_key_mask(tL)
+                kR = sim.is_key_mask(tR)
+                valid = (~kL[:, 0]) & (~kR[:, TILE - 1])
+                if not valid.any():
+                    continue
+                oL = tL.astype(np.float32)
+                oR = tR.astype(np.float32)
+                delta = np.zeros((TILE, 3), dtype=np.float32)
+                delta[valid] = oL[valid, 0] - oR[valid, TILE - 1]
+                for i in range(TILE):
+                    wi = 0.5 * w_ramp[i]
+                    ml = ~kL[:, i]
+                    oL[ml, i] -= wi * delta[ml]
+                    rx = TILE - 1 - i
+                    mr = ~kR[:, rx]
+                    oR[mr, rx] += wi * delta[mr]
+                outL = np.clip(np.rint(oL), 0, 255).astype(np.uint8)
+                outR = np.clip(np.rint(oR), 0, 255).astype(np.uint8)
+                outL[kL] = sim.KEY
+                outR[kR] = sim.KEY
+                grid[r_i][0] = outL
+                grid[r_i][cols - 1] = outR
+        refs = []
+        for r_i in range(rows):
+            for tx in range(cols):
+                tile_u8 = grid[r_i][tx]
+                refs.append(("zero", 0) if tile_u8 is None else register_tile(tile_u8))
         map_refs[lname] = refs
         map_byte_base[lname] = (cur_map_off, ty0, cols)
         cur_map_off += rows * cols * 2

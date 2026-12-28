@@ -1,7 +1,8 @@
 ; ============================================================================
 ; audio16.s - Apollo Arne 16-Channel Hardware DMA Audio Engine
 ;   Channels 0..14 : 15-channel round-robin SFX pool (16-bit OneShot Stereo)
-;   Channel  15    : Dedicated endless-loop BGM stream (RAM:bgm.wav, FastRAM)
+;   Channel  15    : Dedicated endless-loop BGM stream (RAM:bgm.mp3 decoded
+;                    via mpega.library on load, fallback RAM:bgm.wav)
 ; ============================================================================
 
         xdef    _AudioInit
@@ -21,6 +22,8 @@ SFX_SHIELD_HIT  equ 8
 SFX_SHIELD_BRK  equ 9
 SFX_CLEAR       equ 10
 
+_LVOOpenLibrary  equ -552
+_LVOCloseLibrary equ -414
 _LVOAllocVec    equ -684
 _LVOFreeVec     equ -690
 _LVOOpen        equ -30
@@ -31,6 +34,12 @@ MODE_OLDFILE    equ 1005
 OFFSET_END      equ 1
 OFFSET_BEGIN    equ -1
 
+_LVOMPEGA_open         equ -30
+_LVOMPEGA_close        equ -36
+_LVOMPEGA_decode_frame equ -42
+MPEGA_PCM_SIZE         equ 1152
+ARNE_CLOCK             equ 3546895      ; PAL/V4 Arne clock for PER = clock / Hz
+
 DMACON          equ $DFF096
 DMACON2         equ $DFF296
 ARNE_BASE       equ $DFF400
@@ -38,6 +47,7 @@ BGM_CH          equ 15
 BGM_VOL         equ $8888               ; ~53% balanced under SFX
 
         section code,code
+        ; keep SfxTable in code section (referenced PC-relatively)
 
 _AudioInit:
         clr.l   NextChan
@@ -48,14 +58,196 @@ _AudioInit:
         rts
 
 ; ----------------------------------------------------------------------------
-; _AudioLoadBGM - Load RAM:bgm.wav (16-bit stereo PCM), byte-swap LE->BE,
-;                 start endless hardware DMA loop on Arne channel AUD15!
+; _AudioLoadBGM - Prefer RAM:bgm.mp3 via mpega.library -> Arne AUD15 loop!
+;                 Fallback to RAM:bgm.wav (16-bit stereo PCM, LE->BE swap).
 ;   a6 = DosBase
-;   Returns d0 = 1 if started, 0 if RAM:bgm.wav missing/failed
+;   Returns d0 = 1 if started, 0 if missing/failed
 ; ----------------------------------------------------------------------------
 _AudioLoadBGM:
         movem.l d2-d7/a2-a6,-(sp)
         move.l  a6,DosSave
+        bsr     load_bgm_mp3
+        tst.l   d0
+        bne.s   .bgm_started
+        move.l  DosSave(pc),a6
+        bra     load_bgm_wav
+.bgm_started:
+        moveq   #1,d0
+        movem.l (sp)+,d2-d7/a2-a6
+        rts
+
+; ----------------------------------------------------------------------------
+; load_bgm_mp3 - Open mpega.library v2, decode RAM:bgm.mp3 into FastRAM as
+;                interleaved BE 16-bit stereo PCM, start AUD15 DMA loop!
+;   Returns d0 = 1 OK, 0 Fail (caller falls back to RAM:bgm.wav)
+; ----------------------------------------------------------------------------
+load_bgm_mp3:
+        movem.l d2-d7/a2-a6,-(sp)
+        clr.l   MpegaBase
+        clr.l   MpegaStream
+        clr.l   BgmMem
+
+        ; Open mpega.library (version >= 2)
+        move.l  4.w,a6
+        lea     mpega_lib_name(pc),a1
+        moveq   #2,d0
+        jsr     _LVOOpenLibrary(a6)
+        move.l  d0,MpegaBase
+        beq     .mp3_fail
+
+        ; Open RAM:bgm.mp3 using default DOS access (bs_access = NULL)
+        move.l  MpegaBase(pc),a6
+        lea     mp3_name(pc),a0
+        lea     MpegaCtrl(pc),a1
+        jsr     _LVOMPEGA_open(a6)
+        move.l  d0,MpegaStream
+        beq     .mp3_close_lib
+
+        ; Read stream info (2-byte aligned Amiga struct offsets!)
+        move.l  d0,a0
+        moveq   #0,d5
+        move.w  24(a0),d5               ; dec_channels (1 or 2)
+        move.l  d5,MpegaDecCh
+        move.l  28(a0),d6               ; dec_frequency (Hz)
+        cmp.l   #8000,d6
+        bge.s   .freq_ok
+        move.l  #48000,d6
+.freq_ok:
+        move.l  d6,MpegaDecFreq
+
+        ; Compute buffer bytes = (ms_duration/1000 + 2) * dec_frequency * 4
+        move.l  14(a0),d4               ; ms_duration
+        cmp.l   #1000,d4
+        bgt.s   .dur_ok
+        move.l  #190000,d4              ; safe default (~3:10) if header missing
+.dur_ok:
+        moveq   #0,d3
+        divu.l  #1000,d3:d4             ; d4 = seconds
+        addq.l  #2,d4                   ; +2s padding
+        mulu.l  d6,d4                   ; stereo frames
+        lsl.l   #2,d4                   ; * 4 bytes (16-bit L + 16-bit R)
+        and.l   #~7,d4                  ; multiple of 8 bytes
+        move.l  d4,MpegaMaxBytes
+
+        ; Allocate FastRAM for decoded interleaved PCM
+        move.l  4.w,a6
+        move.l  d4,d0
+        add.l   #64,d0
+        move.l  #$10001,d1              ; MEMF_PUBLIC | MEMF_CLEAR
+        jsr     _LVOAllocVec(a6)
+        move.l  d0,BgmMem
+        beq     .mp3_close_stream
+        add.l   #63,d0
+        and.l   #~63,d0
+        move.l  d0,BgmPtr
+        move.l  d0,a4                   ; a4 = current write pointer
+
+        ; Decode loop: MPEGA_decode_frame(mpds, pcm_ptrs)
+        clr.l   MpegaOutBytes
+        clr.l   MpegaErrStreak
+.mp3_dec_lp:
+        move.l  MpegaBase(pc),a6
+        move.l  MpegaStream(pc),a0
+        lea     PcmPtrs(pc),a1
+        jsr     _LVOMPEGA_decode_frame(a6)
+        tst.l   d0
+        bgt.s   .mp3_got_pcm
+        beq.s   .mp3_dec_lp             ; 0 samples = skip empty frame
+        cmp.l   #-1,d0                  ; MPEGA_ERR_EOF
+        beq.s   .mp3_dec_done
+        addq.l  #1,MpegaErrStreak
+        cmp.l   #32,MpegaErrStreak
+        bge.s   .mp3_dec_done
+        bra.s   .mp3_dec_lp
+
+.mp3_got_pcm:
+        clr.l   MpegaErrStreak
+        ; Guard against buffer overflow
+        move.l  d0,d1
+        lsl.l   #2,d1                   ; bytes = samples * 4
+        move.l  MpegaOutBytes(pc),d2
+        add.l   d1,d2
+        cmp.l   MpegaMaxBytes(pc),d2
+        bgt.s   .mp3_dec_done
+        move.l  d2,MpegaOutBytes
+
+        ; Interleave native BE 16-bit PCM into Arne buffer (L0, R0, L1, R1...)
+        lea     PcmBufL,a2
+        lea     PcmBufR,a3
+        cmp.l   #1,MpegaDecCh
+        bne.s   .mp3_ilv_lp
+        move.l  a2,a3                   ; mono -> duplicate L into R
+.mp3_ilv_lp:
+        move.w  (a2)+,(a4)+
+        move.w  (a3)+,(a4)+
+        subq.l  #1,d0
+        bgt.s   .mp3_ilv_lp
+        bra.s   .mp3_dec_lp
+
+.mp3_dec_done:
+        ; Close stream & mpega.library (no longer needed during gameplay!)
+        move.l  MpegaBase(pc),a6
+        move.l  MpegaStream(pc),a0
+        jsr     _LVOMPEGA_close(a6)
+        clr.l   MpegaStream
+        move.l  4.w,a6
+        move.l  MpegaBase(pc),a1
+        jsr     _LVOCloseLibrary(a6)
+        clr.l   MpegaBase
+
+        move.l  MpegaOutBytes(pc),d0
+        and.l   #~7,d0                  ; multiple of 8 bytes (Arne 64-bit chunks)
+        beq.s   .mp3_free_fail
+        move.l  d0,BgmBytes
+
+        ; Compute Arne period: PER = ARNE_CLOCK / dec_frequency
+        move.l  #ARNE_CLOCK,d1
+        moveq   #0,d2
+        divu.l  MpegaDecFreq(pc),d2:d1
+        move.w  d1,BgmPeriod
+
+        ; Start endless hardware DMA loop on Arne channel AUD15!
+        move.w  #(1<<(BGM_CH-4)),DMACON2
+        lea     ARNE_BASE+(BGM_CH*$10),a1
+        move.l  BgmPtr(pc),(a1)         ; +0x00 PTR
+        move.l  BgmBytes(pc),d0
+        lsr.l   #3,d0                   ; 64-bit chunks
+        subq.l  #1,d0
+        move.l  d0,4(a1)                ; +0x04 LEN
+        move.w  #BGM_VOL,8(a1)          ; +0x08 VOL (balanced stereo)
+        move.w  #$0005,10(a1)           ; +0x0A CTRL: 16-bit LOOP Stereo!
+        move.w  BgmPeriod(pc),12(a1)    ; +0x0C PER
+        move.w  #($8000+(1<<(BGM_CH-4))),DMACON2
+
+        moveq   #1,d0
+        movem.l (sp)+,d2-d7/a2-a6
+        rts
+
+.mp3_free_fail:
+        move.l  BgmMem(pc),d0
+        beq.s   .mp3_fail
+        clr.l   BgmMem
+        move.l  d0,a1
+        move.l  4.w,a6
+        jsr     _LVOFreeVec(a6)
+        bra.s   .mp3_fail
+
+.mp3_close_stream:
+        move.l  MpegaBase(pc),a6
+        move.l  MpegaStream(pc),a0
+        jsr     _LVOMPEGA_close(a6)
+        clr.l   MpegaStream
+.mp3_close_lib:
+        move.l  4.w,a6
+        move.l  MpegaBase(pc),a1
+        jsr     _LVOCloseLibrary(a6)
+        clr.l   MpegaBase
+.mp3_fail:
+        moveq   #0,d0
+        movem.l (sp)+,d2-d7/a2-a6
+        rts
+
+load_bgm_wav:
         lea     bgm_name(pc),a0
         move.l  a0,d1
         move.l  #MODE_OLDFILE,d2
@@ -262,7 +454,41 @@ DosSave:    dc.l 0
 BgmPeriod:  dc.w 80
 wav_hdr:    ds.b 48
 bgm_name:   dc.b "RAM:bgm.wav",0
+mp3_name:   dc.b "RAM:bgm.mp3",0
+mpega_lib_name: dc.b "mpega.library",0
         even
+MpegaBase:      dc.l 0
+MpegaStream:    dc.l 0
+MpegaDecCh:     dc.l 2
+MpegaDecFreq:   dc.l 48000
+MpegaMaxBytes:  dc.l 0
+MpegaOutBytes:  dc.l 0
+MpegaErrStreak: dc.l 0
+; MPEGA_CTRL (46 bytes, 2-byte aligned classic m68k struct layout)
+MpegaCtrl:
+        dc.l    0                       ; +0  bs_access (NULL = DOS file)
+        dc.w    0                       ; +4  layer_1_2.force_mono
+        dc.w    1,2                     ; +6  layer_1_2.mono (freq_div=1, HIGH)
+        dc.l    48000                   ; +10 layer_1_2.mono.freq_max
+        dc.w    1,2                     ; +14 layer_1_2.stereo (freq_div=1, HIGH)
+        dc.l    48000                   ; +18 layer_1_2.stereo.freq_max
+        dc.w    0                       ; +22 layer_3.force_mono
+        dc.w    1,2                     ; +24 layer_3.mono (freq_div=1, HIGH)
+        dc.l    48000                   ; +28 layer_3.mono.freq_max
+        dc.w    1,2                     ; +32 layer_3.stereo (freq_div=1, HIGH)
+        dc.l    48000                   ; +36 layer_3.stereo.freq_max
+        dc.w    0                       ; +40 check_mpeg
+        dc.l    32768                   ; +42 stream_buffer_size
+        even
+PcmPtrs:
+        dc.l    PcmBufL
+        dc.l    PcmBufR
+        section bss,bss
+        cnop    0,8
+PcmBufL: ds.w   MPEGA_PCM_SIZE
+PcmBufR: ds.w   MPEGA_PCM_SIZE
+        section code,code
+        ; keep SfxTable in code section (referenced PC-relatively)
 
 SfxTable:
         dc.l    SfxLaser, (SfxLaserEnd-SfxLaser)/8-1

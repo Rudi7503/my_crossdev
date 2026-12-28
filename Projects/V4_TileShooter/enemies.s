@@ -42,6 +42,21 @@ MAX_ENEMIES     equ 16
 MAX_EXPL        equ 16
 MAX_BULLETS     equ 32
 
+; Stage-1 3-minute timeline @ 50 Hz (~9000 frames total)
+ACT2_TIME       equ 1750                ; 0:35 escalation start
+MIDBOSS_QUIET   equ 3630                ; 1:12.6 quiet pause before mid-boss
+MIDBOSS_WARN1   equ 3690                ; 1:13.8 warning SFX 1
+MIDBOSS_WARN2   equ 3720                ; 1:14.4 warning SFX 2
+MIDBOSS_TIME    equ 3750                ; 1:15.0 mid-boss arrival
+ACT3_TIME       equ 5250                ; 1:45.0 act 3 high-intensity push
+BOSS_QUIET_FROM equ 7630                ; 2:32.6 quiet pause before end-boss
+BOSS_WARN1      equ 7690                ; 2:33.8 boss warning SFX 1
+BOSS_WARN2      equ 7720                ; 2:34.4 boss warning SFX 2
+BOSS_TIME       equ 7750                ; 2:35.0 end-boss arrival (~25s fight -> 3:00!)
+MIDBOSS_MAX_HP  equ 90
+BOSS_MAX_HP     equ 200
+BOSS_RAGE_HP    equ 80
+
         section code,code
 
 ; ----------------------------------------------------------------------------
@@ -71,7 +86,7 @@ _EnemiesInit:
         clr.l   BossTimer
         clr.l   BossRecoil
         clr.l   BossActive
-        move.l  #120,BossHP
+        move.l  #BOSS_MAX_HP,BossHP
         clr.l   BossFlash
         clr.l   BossDeathTimer
         clr.l   BossDefeated
@@ -93,7 +108,7 @@ _EnemiesInit:
         move.l  #70,CarrierCD
         clr.l   MidBossActive
         clr.l   MidBossDefeated
-        move.l  #45,MidBossHP
+        move.l  #MIDBOSS_MAX_HP,MidBossHP
         move.l  #1280,MidBossX
         move.l  #250,MidBossY
         move.l  #40,TurretCD
@@ -121,28 +136,80 @@ _EnemiesUpdate:
         move.l  d0,CurCamX
         move.l  d1,CurCamY
 
-        ; --- 1) Scripted Stage-1 Wave Choreography (then periodic boss escorts) ---
+        ; --- 1) Scripted 3-Minute Stage-1 Wave Choreography (3 Acts + Boss Pauses) ---
         move.l  BossTimer(pc),d0
+        ; Act 1 formations (0:00 - 0:35)
         cmp.l   #30,d0
-        beq.s   .wave_v
+        beq     .wave_v
         cmp.l   #110,d0
-        beq.s   .wave_pincer
+        beq     .wave_pincer
         cmp.l   #200,d0
-        beq.s   .wave_swarm
-        cmp.l   #290,d0
+        beq     .wave_swarm
+        cmp.l   #650,d0
+        beq     .wave_v
+        cmp.l   #1100,d0
+        beq     .wave_pincer
+        cmp.l   #1500,d0
+        beq     .wave_swarm
+        ; Act 2 formations (0:35 - 1:15)
+        cmp.l   #1800,d0
+        beq     .wave_pincer
+        cmp.l   #2300,d0
+        beq     .wave_swarm
+        cmp.l   #2800,d0
+        beq     .wave_v
+        cmp.l   #3250,d0
+        beq     .wave_pincer
+        ; Act 3 formations (1:45 - 2:35)
+        cmp.l   #5300,d0
+        beq     .wave_pincer
+        cmp.l   #5900,d0
+        beq     .wave_swarm
+        cmp.l   #6500,d0
+        beq     .wave_v
+        cmp.l   #7100,d0
+        beq     .wave_pincer
+        ; Quiet dramatic pause before Mid-Boss (3630..3749)
+        cmp.l   #MIDBOSS_QUIET,d0
         blt.s   .wave_esc
-        cmp.l   #420,d0
-        blt.s   .move_en                ; quiet dramatic pause for Boss Warning & Entrance!
+        cmp.l   #MIDBOSS_TIME,d0
+        blt     .move_en
+        ; Quiet dramatic pause before End-Boss (7630..7749)
+        cmp.l   #BOSS_QUIET_FROM,d0
+        blt.s   .wave_esc
+        cmp.l   #BOSS_TIME,d0
+        blt     .move_en
 .wave_esc:
-        move.l  SpawnTimer(pc),d0
+        move.l  SpawnTimer(pc),d1
         beq.s   .do_spawn
-        subq.l  #1,d0
-        move.l  d0,SpawnTimer
-        bra.s   .move_en
+        subq.l  #1,d1
+        move.l  d1,SpawnTimer
+        bra     .move_en
 .do_spawn:
         bsr     spawn_enemy
+        ; Scale spawn cooldown by act (keep boss fights cleaner with slower escorts)
+        move.l  BossTimer(pc),d0
+        tst.l   MidBossActive(pc)
+        bne.s   .sp_boss_esc
+        tst.l   BossActive(pc)
+        bne.s   .sp_boss_esc
+        cmp.l   #BOSS_TIME,d0
+        bge.s   .sp_boss_esc
+        cmp.l   #ACT3_TIME,d0
+        bge.s   .sp_act3
+        cmp.l   #ACT2_TIME,d0
+        bge.s   .sp_act2
+        move.l  #32,SpawnTimer
+        bra     .move_en
+.sp_act2:
         move.l  #24,SpawnTimer
-        bra.s   .move_en
+        bra     .move_en
+.sp_act3:
+        move.l  #19,SpawnTimer
+        bra     .move_en
+.sp_boss_esc:
+        move.l  #32,SpawnTimer
+        bra     .move_en
 .wave_v:
         move.l  #1240,d0
         move.l  #260,d1
@@ -698,7 +765,7 @@ _EnemiesUpdate:
 .xn:    add.l   #16,a2
         dbra    d7,.xl
 
-        ; --- 5) Stage-1 Boss Entrance (ONLY AFTER MidBoss defeated & BossTimer >= 2200!) ---
+        ; --- 5) Stage-1 Boss Entrance (ONLY AFTER MidBoss defeated & BossTimer >= BOSS_TIME!) ---
         addq.l  #1,BossTimer
         tst.l   BossDefeated(pc)
         bne     .skip_boss_upd
@@ -706,16 +773,16 @@ _EnemiesUpdate:
         bne.s   .boss_on
         tst.l   MidBossDefeated(pc)
         beq     .skip_boss_upd
-        cmp.l   #2200,BossTimer
+        cmp.l   #BOSS_TIME,BossTimer
         blt.s   .chk_warn_sfx
         move.l  #1,BossActive
         move.l  #1280,BossX
         move.l  #192,BossY
         bra.s   .boss_on
 .chk_warn_sfx:
-        cmp.l   #2140,BossTimer
+        cmp.l   #BOSS_WARN1,BossTimer
         beq.s   .play_warn
-        cmp.l   #2170,BossTimer
+        cmp.l   #BOSS_WARN2,BossTimer
         bne     .skip_boss_upd
 .play_warn:
         moveq   #5,d0                   ; SFX_WARN
@@ -759,9 +826,9 @@ _EnemiesUpdate:
         add.l   #192,d2
         move.l  d2,BossY
 
-        ; Smooth entrance slide from right edge (start at BossTimer 2200)
+        ; Smooth entrance slide from right edge (start at BOSS_TIME)
         move.l  BossTimer(pc),d0
-        sub.l   #2200,d0
+        sub.l   #BOSS_TIME,d0
         cmp.l   #64,d0
         bge.s   .boss_in
         moveq   #64,d1
@@ -770,9 +837,9 @@ _EnemiesUpdate:
         add.l   d1,BossX
 .boss_in:
 
-        ; Fire purple plasma orbs (Phase A: every 16 frames, Phase B Rage HP<=50: every 8 frames!)
+        ; Fire purple plasma orbs (Phase A: every 16 frames, Phase B Rage HP<=BOSS_RAGE_HP: every 8 frames!)
         move.l  BossTimer(pc),d0
-        cmp.l   #50,BossHP
+        cmp.l   #BOSS_RAGE_HP,BossHP
         bgt.s   .phase_a
         and.l   #7,d0
         bra.s   .chk_fire_orb
@@ -985,10 +1052,10 @@ _EnemiesDraw:
         move.l  #320*3,d4
         bsr     _BlitKey24
 
-        ; Pulsing additive orange bio-core glow on Boss chest (constant in Phase B Rage HP<=50!)
+        ; Pulsing additive orange bio-core glow on Boss chest (constant in Phase B Rage HP<=BOSS_RAGE_HP!)
         tst.l   BossFlash(pc)
         bne.s   .do_core
-        cmp.l   #50,BossHP
+        cmp.l   #BOSS_RAGE_HP,BossHP
         ble.s   .do_core
         move.l  BossTimer(pc),d0
         btst    #2,d0
@@ -1227,10 +1294,21 @@ _EnemiesDrawBossBar:
         bne.s   .bar_ret
         tst.l   BossActive(pc)
         bne.s   .bar_go
-        ; During Boss Warning (t = 290..349), flash a red warning bar at top-center!
+        ; Flash red warning bar strictly during Mid-Boss or End-Boss warning windows!
         move.l  BossTimer(pc),d0
-        cmp.l   #290,d0
+        tst.l   MidBossDefeated(pc)
+        bne.s   .chk_bwarn
+        cmp.l   #MIDBOSS_WARN1,d0
         blt.s   .bar_ret
+        cmp.l   #MIDBOSS_TIME,d0
+        bge.s   .bar_ret
+        bra.s   .warn_flash
+.chk_bwarn:
+        cmp.l   #BOSS_QUIET_FROM,d0
+        blt.s   .bar_ret
+        cmp.l   #BOSS_TIME,d0
+        bge.s   .bar_ret
+.warn_flash:
         btst    #3,d0
         beq.s   .bar_ret
         move.l  ScrBack,a1
@@ -1253,7 +1331,7 @@ _EnemiesDrawBossBar:
         move.l  BossHP(pc),d4
         mulu.l  #400,d4
         moveq   #0,d5
-        divu.l  #120,d5:d4              ; 0..120 -> 0..400 filled px
+        divu.l  #BOSS_MAX_HP,d5:d4      ; 0..BOSS_MAX_HP -> 0..400 filled px
         moveq   #13,d5                  ; row 0..13
 .br:    move.l  a1,a0
         move.l  #399,d2                 ; x 0..399
@@ -1362,7 +1440,7 @@ BossX:      dc.l 920
 BossY:      dc.l 200
 BossRecoil: dc.l 0
 BossActive: dc.l 0
-BossHP:     dc.l 120
+BossHP:     dc.l BOSS_MAX_HP
 BossFlash:  dc.l 0
 BossDeathTimer: dc.l 0
 BossDefeated:   dc.l 0
@@ -1625,7 +1703,7 @@ MidBossActive:  dc.l 0
 MidBossDefeated:dc.l 0
 MidBossX:       dc.l 1280
 MidBossY:       dc.l 250
-MidBossHP:      dc.l 45
+MidBossHP:      dc.l MIDBOSS_MAX_HP
 MidBossFireCD:  dc.l 55
 MidBossDir:     dc.l 2
 
@@ -1769,6 +1847,10 @@ update_m3_enemies:
         subq.l  #1,TurretCD
         bgt.s   .tur_loop
         move.l  #150,TurretCD
+        cmp.l   #ACT3_TIME,BossTimer(pc)
+        blt.s   .tur_pick
+        move.l  #120,TurretCD
+.tur_pick:
         lea     Turrets(pc),a2
         moveq   #MAX_TURRETS-1,d7
 .ts_lp: tst.l   (a2)
@@ -1863,18 +1945,28 @@ update_m3_enemies:
 .tl_nx: add.l   #24,a2
         dbra    d7,.tl_lp
 
-        ; --- C) Biomech War-Core Mid-Boss (BossTimer == 900 -> 18s!) ---
+        ; --- C) Biomech War-Core Mid-Boss (BossTimer == MIDBOSS_TIME -> 1:15!) ---
         tst.l   MidBossDefeated(pc)
         bne     .m3_done
         tst.l   MidBossActive(pc)
         bne.s   .mb_upd
-        cmp.l   #900,BossTimer(pc)
+        move.l  BossTimer(pc),d0
+        cmp.l   #MIDBOSS_WARN1,d0
+        beq.s   .mb_warn
+        cmp.l   #MIDBOSS_WARN2,d0
+        beq.s   .mb_warn
+        cmp.l   #MIDBOSS_TIME,d0
         bne     .m3_done
         move.l  #1,MidBossActive
-        move.l  #45,MidBossHP
+        move.l  #MIDBOSS_MAX_HP,MidBossHP
         move.l  #1280,MidBossX
         move.l  #250,MidBossY
         move.l  #45,MidBossFireCD
+        bra     .m3_done
+.mb_warn:
+        moveq   #5,d0                   ; SFX_WARN
+        move.l  #190,d1
+        bsr     _AudioPlaySFX
         bra     .m3_done
 .mb_upd:
         ; Slide into arena to x=960, bob vertically

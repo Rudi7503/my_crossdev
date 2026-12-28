@@ -398,6 +398,7 @@ _ParallaxDraw:
         ; Wrapping row path: part1 = (2560 - x0)*3 bytes, part2 = (x0 - 1280)*3 bytes
         move.l  d2,d0
         mulu.l  #3,d0
+        move.l  d0,L0X0Bytes            ; save x0*3 for next-row advance
         add.l   d0,a0                   ; row start in L0Strip
         move.l  #L0_STRIP_W,d0
         sub.l   d2,d0
@@ -446,7 +447,7 @@ _ParallaxDraw:
         add.l   d1,a1
 .l0_wnxt:
         move.l  a4,a0
-        add.l   L0P2Bytes(pc),a0        ; advance a0 by (7680 - p1_bytes)
+        add.l   L0X0Bytes(pc),a0        ; advance (y+1)*7680 -> (y+1)*7680 + x0*3!
         add.l   #L0_STRIP_PITCH,a2
         dbra    d4,.l0_wr_r
 
@@ -999,6 +1000,7 @@ L0StripRaw:     dc.l 0
 L0StripPtr:     dc.l 0
 L0P1Bytes:      dc.l 0
 L0P2Bytes:      dc.l 0
+L0X0Bytes:      dc.l 0
 L0P1Blk:        dc.l 0
 L0P1Tail:       dc.l 0
 L0P2Blk:        dc.l 0
