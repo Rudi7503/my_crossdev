@@ -60,12 +60,20 @@ _ParallaxLoad:
         clr.l   HasParallax
         clr.l   PrxRawMem
 
+        ; Prefer RAM:parallax2.bin (Stage 2 panorama) if present, else RAM:parallax1.bin!
+        lea     prx2_name(pc),a0
+        move.l  a0,d1
+        move.l  #MODE_OLDFILE,d2
+        jsr     _LVOOpen(a6)
+        move.l  d0,d4
+        bne.s   .pl_opened
         lea     prx_name(pc),a0
         move.l  a0,d1
         move.l  #MODE_OLDFILE,d2
         jsr     _LVOOpen(a6)
         move.l  d0,d4
         beq     .pl_fail
+.pl_opened:
 
         move.l  d4,d1
         moveq   #0,d2
@@ -118,12 +126,35 @@ _ParallaxLoad:
         move.w  26(a0),d0
         move.l  d0,PrxNumAnims
 
+        ; Dynamic L0 dimensions (Stage 1: 160x29+layers, Stage 2 pano: 284x45, ceil_rows=0)
+        moveq   #0,d0
+        move.w  8(a0),d0                ; l0_cols
+        move.l  d0,PrxL0Cols
+        lsl.l   #4,d0
+        move.l  d0,PrxL0W
+        mulu.l  #3,d0
+        move.l  d0,PrxL0Pitch
+        moveq   #0,d1
+        move.w  10(a0),d1               ; l0_rows
+        move.l  d1,PrxL0Rows
+        lsl.l   #4,d1
+        move.l  d1,PrxL0H
+        move.l  PrxL0Cols(pc),d0
+        mulu.l  PrxL0Rows(pc),d0
+        add.l   d0,d0
+        move.l  d0,PrxL0MapBytes
+        clr.l   PrxIsPano
+        tst.w   14(a0)                  ; ceil_rows == 0 -> full-height panoramic Stage 2!
+        bne.s   .pl_not_pano
+        move.l  #1,PrxIsPano
+.pl_not_pano:
+
         move.l  28(a0),d0               ; OffMaps
         add.l   a0,d0
         move.l  d0,PrxMaps
         move.l  d0,a1
         move.l  a1,PrxL0Map
-        add.l   #L0_ROWS*L0_COLS*2,a1
+        add.l   PrxL0MapBytes(pc),a1
         move.l  a1,PrxCeilMap
         add.l   #CEIL_ROWS*CEIL_COLS*2,a1
         move.l  a1,PrxFloorMap
@@ -141,9 +172,11 @@ _ParallaxLoad:
         add.l   a0,d0
         move.l  d0,PrxTiles
 
-        ; --- Hybrid Variant 3: Allocate & bake linear L0Strip (2560x464x3 = 3.40 MiB) ---
+        ; Allocate & bake linear L0Strip (Stage 1: 3.40 MiB, Stage 2 pano: ~9.36 MiB)
         move.l  4.w,a6
-        move.l  #L0_STRIP_SIZE,d0
+        move.l  PrxL0Pitch(pc),d0
+        mulu.l  PrxL0H(pc),d0
+        add.l   #128,d0
         move.l  #$10001,d1
         jsr     _LVOAllocVec(a6)
         move.l  d0,L0StripRaw
@@ -201,10 +234,17 @@ bake_l0_strip:
         move.l  PrxL0Map(pc),a2
         move.l  L0StripPtr(pc),a3
         move.l  PrxTiles(pc),a5
-        moveq   #L0_ROWS-1,d4
+        move.l  PrxL0Pitch(pc),d2
+        move.l  d2,d3
+        sub.l   #48,d3                  ; row stride delta
+        move.l  d2,d6
+        lsl.l   #4,d6                   ; 16 * pitch
+        move.l  PrxL0Rows(pc),d4
+        subq.l  #1,d4
 .bls_r:
         move.l  a3,a4
-        move.l  #L0_COLS-1,d5
+        move.l  PrxL0Cols(pc),d5
+        subq.l  #1,d5
 .bls_c:
         moveq   #0,d0
         move.w  (a2)+,d0
@@ -220,11 +260,11 @@ bake_l0_strip:
         move16  (a0)+,(a1)+
         move16  (a0)+,(a1)+
         move16  (a0)+,(a1)+
-        add.l   #L0_STRIP_PITCH-48,a1
+        add.l   d3,a1
         dbra    d7,.bls_p
         add.l   #48,a4
         dbra    d5,.bls_c
-        add.l   #16*L0_STRIP_PITCH,a3
+        add.l   d6,a3
         dbra    d4,.bls_r
         movem.l (sp)+,d2-d7/a2-a5
         rts
@@ -310,18 +350,22 @@ _ParallaxUpdateAnims:
         beq.s   .ua_nxt                 ; unchanged -> skip L0Strip update!
         move.w  d2,(a1,d0.l)            ; write new uint16 tile ID!
 
-        ; If Layer 0 animated tile (map_byte_off < L0_MAP_BYTES), patch L0Strip directly!
-        cmp.l   #L0_MAP_BYTES,d0
+        ; If Layer 0 animated tile (map_byte_off < PrxL0MapBytes), patch L0Strip directly!
+        cmp.l   PrxL0MapBytes(pc),d0
         bhs.s   .ua_nxt
         movem.l d0-d7/a0-a1,-(sp)
-        lsr.l   #1,d0                   ; tile index = ty * 160 + tx
+        lsr.l   #1,d0                   ; tile index = ty * l0_cols + tx
         moveq   #0,d3
-        divu.l  #L0_COLS,d3:d0          ; d0 = ty (0..28), d3 = tx (0..159)
-        mulu.l  #16*L0_STRIP_PITCH,d0
+        divu.l  PrxL0Cols(pc),d3:d0     ; d0 = ty, d3 = tx
+        move.l  PrxL0Pitch(pc),d4
+        move.l  d4,d6
+        lsl.l   #4,d6                   ; 16 * pitch
+        mulu.l  d6,d0
         mulu.l  #48,d3
         add.l   d3,d0
         move.l  L0StripPtr(pc),a1
         add.l   d0,a1                   ; dst in L0Strip
+        sub.l   #48,d4                  ; pitch - 48
         ; src = PrxTiles + new_tid * 768
         move.l  d2,d1
         add.l   d1,d1
@@ -334,7 +378,7 @@ _ParallaxUpdateAnims:
         move16  (a0)+,(a1)+
         move16  (a0)+,(a1)+
         move16  (a0)+,(a1)+
-        add.l   #L0_STRIP_PITCH-48,a1
+        add.l   d4,a1
         dbra    d7,.ua_l0b
         movem.l (sp)+,d0-d7/a0-a1
 .ua_nxt:
@@ -354,6 +398,38 @@ _ParallaxDraw:
         beq     .pd_done
 
         move.l  d0,CurPrxCamX
+        tst.l   PrxIsPano(pc)
+        beq.s   .pd_stage1
+        ; === Stage 2 Full-Height Panorama (4544x720, STOPS at fixed Boss Arena!) ===
+        move.l  PrxL0W(pc),d1
+        sub.l   #SCR_W,d1               ; max_cam = 4544 - 1280 = 3264
+        cmp.l   d1,d0
+        ble.s   .pano_cx_ok
+        move.l  d1,d0
+.pano_cx_ok:
+        tst.l   d0
+        bge.s   .pano_cx_ok2
+        moveq   #0,d0
+.pano_cx_ok2:
+        move.l  L0StripPtr(pc),a0
+        mulu.l  #3,d0
+        add.l   d0,a0
+        move.l  ScrBack,a1
+        move.l  PrxL0Pitch(pc),d3
+        sub.l   #SCR_PITCH,d3           ; row stride delta
+        move.l  #SCR_H-1,d4             ; 720 rows!
+.pano_r:
+        moveq   #59,d0                  ; 60 x (4 x MOVE16) = 3840 bytes/row
+.pano_m:move16  (a0)+,(a1)+
+        move16  (a0)+,(a1)+
+        move16  (a0)+,(a1)+
+        move16  (a0)+,(a1)+
+        dbra    d0,.pano_m
+        add.l   d3,a0
+        dbra    d4,.pano_r
+        bra     .pd_done
+
+.pd_stage1:
         move.l  PrxTiles(pc),a5
         move.l  PrxNumOpaque(pc),d6
 
@@ -898,6 +974,8 @@ _ParallaxIsSolid:
         blt.s   .pis_free
         cmp.l   #HUD_Y,d1
         bge.s   .pis_free
+        tst.l   PrxIsPano(pc)
+        bne.s   .pis_free
         tst.l   d0
         bge.s   .pis_xok
         moveq   #0,d0
@@ -962,8 +1040,16 @@ _ParallaxIsSolid:
 ; Data & Constants
 ; ============================================================================
 prx_name:       dc.b "RAM:parallax1.bin",0
+prx2_name:      dc.b "RAM:parallax2.bin",0
 PingPong14Tbl:  dc.b 0,1,2,3,4,5,6,7,6,5,4,3,2,1
         even
+PrxL0Cols:      dc.l L0_COLS
+PrxL0Rows:      dc.l L0_ROWS
+PrxL0W:         dc.l L0_STRIP_W
+PrxL0H:         dc.l L0_STRIP_H
+PrxL0Pitch:     dc.l L0_STRIP_PITCH
+PrxL0MapBytes:  dc.l L0_MAP_BYTES
+PrxIsPano:      dc.l 0
         cnop    0,8
 zero_q:         dc.l 0,0
 key24_q:        dc.l $00FF00FF,$00FF00FF
