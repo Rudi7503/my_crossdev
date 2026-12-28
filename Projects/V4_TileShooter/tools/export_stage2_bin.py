@@ -15,7 +15,7 @@ SRC_ARENA = os.path.join(ART, "rtype_boss_arena_bg_1798463899795.jpg")
 SRC_CEIL  = os.path.join(ART, "biomech_ceiling_sprite_1798464399441.jpg")
 SRC_FLR   = os.path.join(ART, "biomech_floor_sprite_1798464398960.jpg")
 SRC_PIL   = os.path.join(ART, "raw_pillar_s2_1798462152474.jpg")
-SRC_BOSS  = os.path.join(ART, "raw_boss2_wall_1798462156116.jpg")
+SRC_BOSS  = os.path.join(ART, "xenomorph_wall_boss_1798466152328.jpg")
 
 OUT_PRX   = os.path.join(PROJ, "assets", "parallax2.bin")
 OUT_BOSS  = os.path.join(PROJ, "assets", "boss2_preview.png")
