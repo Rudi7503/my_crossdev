@@ -20,6 +20,7 @@ INP_FIRE    equ 4
 INP_QUIT    equ 5
 INP_FORCE   equ 6
 INP_PAUSE   equ 7
+INP_TRAINER equ 8
 
 JOY1DAT     equ $DFF00C
 POTGOR      equ $DFF016
@@ -107,11 +108,18 @@ _InputRead:
         bset    #INP_FORCE,d0
         bra.s   .hw_joy
 .k_p:   cmp.b   #$19,d1                 ; 'P' = Pause toggle (debounced)
-        bne.s   .hw_joy
+        bne.s   .k_t
         tst.l   PWasDown
         bne.s   .hw_joy
         move.l  #1,PWasDown
         bset    #INP_PAUSE,d0
+        bra.s   .hw_joy
+.k_t:   cmp.b   #$14,d1                 ; 'T' = Trainer mode toggle (debounced)
+        bne.s   .hw_joy
+        tst.l   TWasDown
+        bne.s   .hw_joy
+        move.l  #1,TWasDown
+        bset    #INP_TRAINER,d0
         bra.s   .hw_joy
 
 .key_up:
@@ -153,8 +161,12 @@ _InputRead:
         clr.l   FWasDown
         bra.s   .hw_joy
 .cf_p:  cmp.b   #$19,d1
-        bne.s   .hw_joy
+        bne.s   .cf_t
         clr.l   PWasDown
+        bra.s   .hw_joy
+.cf_t:  cmp.b   #$14,d1
+        bne.s   .hw_joy
+        clr.l   TWasDown
 
 .hw_joy:
         or.l    KeyState(pc),d0
@@ -253,4 +265,5 @@ KeyState:   dc.l 0
 JWasDown:   dc.l 0
 FWasDown:   dc.l 0
 PWasDown:   dc.l 0
+TWasDown:   dc.l 0
 J2WasDown:  dc.l 0

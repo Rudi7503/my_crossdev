@@ -18,8 +18,11 @@
         xdef    BatDraining
         xdef    BossActive
         xdef    BossDefeated
+        xdef    TrainerMode
 
         xref    ScrBack
+        xref    PrxIsPano
+        xref    _Finale2Trigger
         xref    _BlitKey24
         xref    _BlitAlpha24
         xref    _BlitAdd24
@@ -92,6 +95,8 @@ _EnemiesInit:
         clr.l   BossDeathTimer
         clr.l   BossDefeated
         clr.l   BossPartsOn
+        clr.l   Boss2MouthPhase
+        clr.l   Boss2CannonIdx
         clr.l   PlayerDeathTimer
         clr.l   Score
         move.l  #3,Lives
@@ -337,7 +342,7 @@ _EnemiesUpdate:
         move.l  4(a2),d0
         move.l  8(a2),d1
         bsr     spawn_explosion
-        bra.s   .en
+        bra     .en
 .no_tcrash:
         addq.l  #8,sp
 
@@ -411,6 +416,8 @@ _EnemiesUpdate:
         move.l  #255,d1
         bsr     _AudioPlaySFX
         movem.l (sp)+,d0-d1
+        tst.l   TrainerMode(pc)
+        bne.s   .en
         subq.l  #1,Lives
         bge.s   .en
         clr.l   Lives                   ; keep at 0 -> triggers GAME OVER in main.s!
@@ -766,10 +773,87 @@ _EnemiesUpdate:
 .xn:    add.l   #16,a2
         dbra    d7,.xl
 
-        ; --- 5) Stage-1 Boss Entrance (ONLY AFTER MidBoss defeated & BossTimer >= BOSS_TIME!) ---
+        ; --- 5) Boss Entrance (Stage 1: timer+MidBoss; Stage 2: CamX >= 3264!) ---
         addq.l  #1,BossTimer
         tst.l   BossDefeated(pc)
         bne     .skip_boss_upd
+        tst.l   PrxIsPano
+        beq.s   .s1_boss_chk
+        ; Stage 2: activate integrated Xenomorph wall-boss once camera stops at 3264!
+        tst.l   BossActive(pc)
+        bne.s   .s2_boss_on
+        cmp.l   #3264,CurCamX(pc)
+        blt     .skip_boss_upd
+        move.l  #1,BossActive
+        move.l  #810,BossX
+        move.l  #110,BossY
+.s2_boss_on:
+        ; Phase 2 (HP <= 50%): stop firing, wait until all enemy orbs clear -> _Finale2Trigger!
+        cmp.l   #(BOSS_MAX_HP/2),BossHP
+        bgt.s   .s2_fire_3
+        move.l  #1,Boss2MouthPhase
+        lea     BossOrbs(pc),a2
+        moveq   #7,d7
+.s2_chk_orbs:
+        tst.l   (a2)
+        bne     .skip_boss_upd          ; wait until 0 enemy shots remain!
+        add.l   #16,a2
+        dbra    d7,.s2_chk_orbs
+        bsr     _Finale2Trigger
+        bra     .skip_boss_upd
+.s2_fire_3:
+        ; Phase 1: alternate firing slow heavy aimed orbs from the 3 cannons!
+        move.l  BossTimer(pc),d0
+        and.l   #31,d0
+        bne     .skip_boss_upd
+        lea     BossOrbs(pc),a2
+        moveq   #7,d7
+.s2_fo: tst.l   (a2)
+        beq.s   .s2_sp_orb
+        add.l   #16,a2
+        dbra    d7,.s2_fo
+        bra     .skip_boss_upd
+.s2_sp_orb:
+        move.l  #2,(a2)                 ; type 2 = slow heavy cannon orb!
+        move.l  Boss2CannonIdx(pc),d3
+        move.l  d3,d4
+        addq.l  #1,d4
+        cmp.l   #3,d4
+        blt.s   .s2_ci_ok
+        moveq   #0,d4
+.s2_ci_ok:
+        move.l  d4,Boss2CannonIdx
+        tst.l   d3
+        beq.s   .s2_can0
+        cmp.l   #1,d3
+        beq.s   .s2_can1
+        move.l  #945,d1                 ; Cannon 2: lower arm
+        move.l  #515,d2
+        bra.s   .s2_aim
+.s2_can0:
+        move.l  #910,d1                 ; Cannon 0: upper arm
+        move.l  #360,d2
+        bra.s   .s2_aim
+.s2_can1:
+        move.l  #920,d1                 ; Cannon 1: middle arm
+        move.l  #455,d2
+.s2_aim:
+        move.l  d1,4(a2)
+        move.l  d2,8(a2)
+        ; Aim slowly toward PlayerY (-2..+2 vy)
+        move.l  PlayerY,d3
+        sub.l   d2,d3
+        asr.l   #6,d3
+        cmp.l   #3,d3
+        ble.s   .s2_vhi
+        moveq   #3,d3
+.s2_vhi:cmp.l   #-3,d3
+        bge.s   .s2_vlo
+        moveq   #-3,d3
+.s2_vlo:move.l  d3,12(a2)
+        bra     .skip_boss_upd
+
+.s1_boss_chk:
         tst.l   BossActive(pc)
         bne.s   .boss_on
         tst.l   MidBossDefeated(pc)
@@ -887,9 +971,15 @@ _EnemiesUpdate:
         ; Always update ALL enemy/turret/mid-boss/boss orbs every frame!
         lea     BossOrbs(pc),a2
         moveq   #7,d7
-.uo:    tst.l   (a2)
+.uo:    move.l  (a2),d5                 ; 1 = normal orb (vx=-10), 2 = heavy boss orb (vx=-5)
         beq     .uon
+        cmp.l   #2,d5
+        bne.s   .uo_norm
+        subq.l  #5,4(a2)                ; slow heavy Stage-2 cannon shot!
+        bra.s   .uo_chkx
+.uo_norm:
         sub.l   #10,4(a2)
+.uo_chkx:
         ble     .kill_orb
         move.l  12(a2),d0
         add.l   d0,8(a2)
@@ -916,11 +1006,11 @@ _EnemiesUpdate:
         bgt.s   .no_fblk
         clr.l   (a2)                    ; orb blocked by Force Pod shield!
         bsr     spawn_explosion
-        bra.s   .uon
+        bra     .uon
 .no_fblk:
         ; Check purple orb hit vs Player Ship (when InvulTimer == 0)
         tst.l   InvulTimer(pc)
-        bne.s   .uon
+        bne     .uon
         move.l  PlayerX,d2
         add.l   #16,d2
         cmp.l   d2,d0
@@ -935,13 +1025,20 @@ _EnemiesUpdate:
         add.l   #44,d2
         cmp.l   d2,d1
         bgt.s   .uon
+        move.l  (a2),d5                 ; save orb type (2 = heavy strips full shield!)
         clr.l   (a2)
         ; Energy Shield intercepts normal shots (PowerStage >= 2 & ShieldCharge >= 35)!
         cmp.l   #2,PowerStage
         blt.s   .no_shield_save
         cmp.l   #35,ShieldCharge
         blt.s   .no_shield_save
+        cmp.l   #2,d5
+        bne.s   .sh_norm_dmg
+        clr.l   ShieldCharge            ; heavy Stage-2 cannon shot drains full shield!
+        bra.s   .sh_hit_fx
+.sh_norm_dmg:
         sub.l   #35,ShieldCharge
+.sh_hit_fx:
         move.l  #20,InvulTimer
         movem.l d0-d1,-(sp)
         moveq   #8,d0                   ; SFX_SHIELD_HIT (crystalline absorb!)
@@ -979,6 +1076,8 @@ _EnemiesUpdate:
         bsr     _AudioPlaySFX
         movem.l (sp)+,d0-d1
         move.l  #125,InvulTimer         ; covers explosion + respawn blink!
+        tst.l   TrainerMode(pc)
+        bne.s   .uon
         subq.l  #1,Lives
         bge.s   .uon
         clr.l   Lives                   ; keep at 0 -> triggers GAME OVER in main.s!
@@ -1035,6 +1134,8 @@ _EnemiesDraw:
         addq.l  #4,a3
         dbra    d7,.dr_bp
 .chk_boss_draw:
+        tst.l   PrxIsPano
+        bne     .no_muz                 ; Stage 2 boss is integrated into background!
         tst.l   BossDefeated(pc)
         bne     .no_muz
         tst.l   BossActive(pc)
@@ -1434,6 +1535,9 @@ spawn_explosion:
         move.l  d1,8(a0)
         rts
 
+Boss2MouthPhase: dc.l 0
+Boss2CannonIdx:  dc.l 0
+TrainerMode:     dc.l 1                 ; ON by default (infinite lives, toggle with 'T'!)
 SpawnTimer: dc.l 0
 WaveSeed:   dc.l 0
 BossTimer:  dc.l 0
@@ -1770,6 +1874,8 @@ check_player_rect:
         moveq   #6,d0
         move.l  #255,d1
         bsr     _AudioPlaySFX
+        tst.l   TrainerMode(pc)
+        bne.s   .cpr_out
         subq.l  #1,Lives
         bge.s   .cpr_out
         clr.l   Lives

@@ -20,6 +20,11 @@
         xref    _ParallaxUpdateAnims
         xref    _ParallaxDraw
         xref    HasParallax
+        xref    PrxIsPano
+        xref    _Finale2Load
+        xref    _Finale2Free
+        xref    _Finale2UpdateAndDraw
+        xref    TrainerMode
         xref    ScrBack
         xref    DispEFreq
         xref    _TileInit24
@@ -56,7 +61,6 @@
         xref    Lives
         xref    InvulTimer
         xref    BatDraining
-        xref    BossActive
         xref    BossDefeated
         xref    PlayerDeathTimer
         xref    WeaponType
@@ -91,6 +95,7 @@ INP_FIRE            equ 4
 INP_QUIT            equ 5
 INP_FORCE           equ 6
 INP_PAUSE           equ 7
+INP_TRAINER         equ 8
 
 STATE_TITLE         equ 0
 STATE_PLAY          equ 1
@@ -222,6 +227,10 @@ start:
         tst.l   d0
         beq.s   .load_legacy_lvl
         bsr     _DispFreeBG2x
+        tst.l   PrxIsPano
+        beq.s   .bg_ok
+        move.l  DosBase(pc),a6
+        bsr     _Finale2Load
         bra.s   .bg_ok
 .load_legacy_lvl:
         ; Load modular Level 1 Multi-Size Tilemap (write LVLERR to RAM:lvlerr.txt - no StdOut!)
@@ -287,6 +296,10 @@ start:
         bsr     _InputRead              ; d0 = input bitmask
         btst    #INP_QUIT,d0
         bne     .loop_done
+        btst    #INP_TRAINER,d0
+        beq.s   .no_trn_tog
+        eor.l   #1,TrainerMode
+.no_trn_tog:
         move.l  d0,CurInput
 
         ; --- Arcade State Machine ---
@@ -304,6 +317,21 @@ start:
         move.l  #STATE_PAUSE,GameState
         bra     .frame_tail
 .play_cont:
+        ; Check Stage 2 End-Boss Finale (swallow -> burp -> 25 throat-dive frames!)
+        bsr     _DispBeginFrame
+        bsr     _Finale2UpdateAndDraw
+        tst.l   d0
+        beq.s   .fin_not_on
+        cmp.l   #2,d0
+        beq.s   .fin_done
+        bsr     _DispFlip
+        bra     .frame_tail
+.fin_done:
+        add.l   #10000,Score
+        bsr     update_highscore
+        move.l  #STATE_CLEAR,GameState
+        bra     .frame_tail
+.fin_not_on:
         ; Check Game Over (Lives == 0 & death explosion finished!)
         tst.l   Lives
         bne.s   .chk_clear
@@ -1170,6 +1198,7 @@ start:
         jsr     _LVOFreeVec(a6)
 .cn:
         bsr     _AudioStopAll
+        bsr     _Finale2Free
         bsr     _ParallaxFree
         bsr     _EnemiesFree
         bsr     _DispFree

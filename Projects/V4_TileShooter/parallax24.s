@@ -14,6 +14,7 @@
         xdef    _ParallaxDraw
         xdef    _ParallaxIsSolid
         xdef    HasParallax
+        xdef    PrxIsPano
         xref    ScrBack
 
 _LVOAllocVec    equ -684
