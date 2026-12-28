@@ -950,13 +950,24 @@
   }
   requestAnimationFrame(loop);
 
-  // Auto-load ../assets/parallax1.bin when served via HTTP
-  if (location.protocol.startsWith('http')) {
-    fetch('../assets/parallax1.bin')
-      .then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`)))
-      .then(buf => parsePRX2(buf))
-      .catch(() => {});
+  // Auto-load ../assets/parallax1.bin (localhost / GitHub Pages), with raw GitHub fallback
+  const RAW_URL = 'https://raw.githubusercontent.com/Rudi7503/my_crossdev/main/Projects/V4_TileShooter/assets/parallax1.bin';
+  async function autoLoad() {
+    const candidates = location.protocol.startsWith('http')
+      ? ['../assets/parallax1.bin', RAW_URL]
+      : [RAW_URL];
+    for (const url of candidates) {
+      try {
+        $('statusBadge').textContent = 'Lade parallax1.bin…';
+        const r = await fetch(url);
+        if (!r.ok) continue;
+        parsePRX2(await r.arrayBuffer());
+        return;
+      } catch {}
+    }
+    $('statusBadge').textContent = 'Keine Datei geladen';
   }
+  autoLoad();
 })();
 </script>
 </body>
