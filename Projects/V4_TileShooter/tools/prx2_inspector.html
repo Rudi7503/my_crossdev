@@ -212,6 +212,10 @@
 
 <header>
   <h1>V4_TileShooter · PRX2 Hintergrund- & Animations-Inspektor</h1>
+  <select id="selStage" title="Stage wechseln">
+    <option value="1">Stage 1 (parallax1.bin)</option>
+    <option value="2">Stage 2 – Biomech Bunker (parallax2.bin)</option>
+  </select>
   <span id="statusBadge" class="badge">Keine Datei geladen</span>
   <span id="statsBadge" class="badge hidden"></span>
   <div class="spacer"></div>
@@ -250,6 +254,7 @@
     <span id="lblCamX" style="color:var(--text);min-width:36px">0</span>
   </label>
   <label><input id="chkScroll" type="checkbox" checked> Auto-Scroll</label>
+  <label id="lblBossPrev" class="hidden"><input id="chkBossPrev" type="checkbox"> Boss-Arena (Stopp)</label>
   <label><input id="chkHighlight" type="checkbox" checked> Anim-Rahmen</label>
   <label><input id="chkGrid" type="checkbox"> 16px-Raster</label>
   <label><input id="chkKey" type="checkbox"> #FF00FF zeigen</label>
@@ -351,6 +356,8 @@
   const tileCanvasesKey = new Map();    // tid -> HTMLCanvasElement (alpha for #FF00FF)
   const tileCanvasesRaw = new Map();    // tid -> HTMLCanvasElement (raw incl. #FF00FF)
   let galleryCards = []; // [{animIdx, liveCtx, frameCtxs, lastTid}]
+  let boss2Img = null;
+  let currentStage = '1';
 
   const $ = id => document.getElementById(id);
   const compCanvas = $('compCanvas'), compCtx = compCanvas.getContext('2d');
@@ -630,6 +637,11 @@
     drawStrip('ceil', 0, 224);
     drawStrip('floor', FLOOR_Y, 680);
 
+    // Optional Stage 2 fixed Boss-Arena preview (Xenomorph Wall-Boss on right edge!)
+    if (currentStage === '2' && $('chkBossPrev').checked && boss2Img && boss2Img.complete) {
+      compCtx.drawImage(boss2Img, SCR_W - 464, VIS_Y0, 464, 464);
+    }
+
     // HUD safe zone shade
     compCtx.fillStyle = 'rgba(0,0,0,0.65)';
     compCtx.fillRect(0, 680, SCR_W, 40);
@@ -873,6 +885,12 @@
   };
   $('btnStep').onclick = () => { playing = false; $('btnPlay').textContent = 'Play'; $('btnPlay').classList.remove('active'); frameCount++; renderNow(); };
   $('rngCamX').oninput = e => { camX = parseInt(e.target.value, 10); renderNow(); };
+  $('chkScroll').onchange = renderNow;
+  $('chkBossPrev').onchange = () => {
+    if ($('chkBossPrev').checked) $('chkScroll').checked = false;
+    renderNow();
+  };
+  $('selStage').onchange = () => loadStage($('selStage').value);
   $('chkHighlight').onchange = renderNow;
   $('chkGrid').onchange = renderNow;
   $('chkKey').onchange = () => {
@@ -950,24 +968,33 @@
   }
   requestAnimationFrame(loop);
 
-  // Auto-load ../assets/parallax1.bin (localhost / GitHub Pages), with raw GitHub fallback
-  const RAW_URL = 'https://raw.githubusercontent.com/Rudi7503/my_crossdev/main/Projects/V4_TileShooter/assets/parallax1.bin';
-  async function autoLoad() {
+  // Auto-load ../assets/parallax{1,2}.bin (localhost / GitHub Pages), with raw GitHub fallback
+  const RAW_BASE = 'https://raw.githubusercontent.com/Rudi7503/my_crossdev/main/Projects/V4_TileShooter/assets/';
+  async function loadStage(stage) {
+    currentStage = String(stage);
+    const fname = stage === '2' ? 'parallax2.bin' : 'parallax1.bin';
+    $('lblBossPrev').classList.toggle('hidden', currentStage !== '2');
+    if (currentStage === '2' && !boss2Img) {
+      boss2Img = new Image();
+      boss2Img.crossOrigin = 'anonymous';
+      boss2Img.onload = renderNow;
+      boss2Img.src = location.protocol.startsWith('http') ? '../assets/boss2_preview.png' : `${RAW_BASE}boss2_preview.png`;
+    }
     const candidates = location.protocol.startsWith('http')
-      ? ['../assets/parallax1.bin', RAW_URL]
-      : [RAW_URL];
+      ? [`../assets/${fname}`, `${RAW_BASE}${fname}`]
+      : [`${RAW_BASE}${fname}`];
     for (const url of candidates) {
       try {
-        $('statusBadge').textContent = 'Lade parallax1.bin…';
+        $('statusBadge').textContent = `Lade ${fname}…`;
         const r = await fetch(url);
         if (!r.ok) continue;
         parsePRX2(await r.arrayBuffer());
         return;
       } catch {}
     }
-    $('statusBadge').textContent = 'Keine Datei geladen';
+    $('statusBadge').textContent = `${fname} nicht gefunden`;
   }
-  autoLoad();
+  loadStage('1');
 })();
 </script>
 </body>

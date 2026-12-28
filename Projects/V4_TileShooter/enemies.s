@@ -16,6 +16,7 @@
         xdef    PlayerDeathTimer
         xdef    WeaponType
         xdef    BatDraining
+        xdef    BossActive
         xdef    BossDefeated
 
         xref    ScrBack
