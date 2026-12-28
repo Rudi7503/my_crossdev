@@ -229,6 +229,7 @@
   <button class="tabBtn active" data-tab="composite">1. Live-Scroll (1280×720)</button>
   <button class="tabBtn" data-tab="layers">2. Layer-Streifen (ganze Maps)</button>
   <button class="tabBtn" data-tab="gallery">3. Animations-Galerie (Frame-Check)</button>
+  <button class="tabBtn" data-tab="finale" style="border-color:#d97028;color:#ffb84d">4. Boss-Finale (25 Frames + Rülpser)</button>
   <div class="spacer"></div>
   <div class="legend">
     <span><i class="swatch" style="border-color:var(--pp)"></i> pingpong14</span>
@@ -326,6 +327,18 @@
   <div id="tabGallery" class="hidden">
     <div id="galleryStats" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
     <div id="galleryGrid" class="galleryGrid"></div>
+  </div>
+
+  <div id="tabFinale" class="hidden">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+      <button id="btnPlayFinale" class="primary">Finale abspielen (inkl. Rülpser)</button>
+      <button id="btnPlayBurp">Nur Rülps-SFX</button>
+      <span id="finaleStatus" class="badge">Bereit (4 Verschling- + 25 Schlund-Frames @ 12,5 FPS)</span>
+    </div>
+    <div class="canvasWrap">
+      <canvas id="finaleCanvas" width="1280" height="720" style="max-width:100%;height:auto"></canvas>
+    </div>
+    <div id="finaleStrip" style="display:flex;gap:4px;overflow-x:auto;margin-top:10px;padding:6px;background:var(--panel);border:1px solid var(--border);border-radius:6px"></div>
   </div>
 </main>
 
@@ -906,6 +919,9 @@
     $('tabComposite').classList.toggle('hidden', !prx || tab !== 'composite');
     $('tabLayers').classList.toggle('hidden', !prx || tab !== 'layers');
     $('tabGallery').classList.toggle('hidden', !prx || tab !== 'gallery');
+    $('tabFinale').classList.toggle('hidden', tab !== 'finale');
+    $('dropOverlay').classList.toggle('hidden', !!prx || tab === 'finale');
+    if (tab === 'finale') initFinale();
     $('lblLayerSel').classList.toggle('hidden', tab !== 'layers');
     $('lblZoomSel').classList.toggle('hidden', tab !== 'layers');
     $('lblGalFilter').classList.toggle('hidden', tab !== 'gallery');
@@ -1092,7 +1108,91 @@
     }
     $('statusBadge').textContent = `${fname} nicht gefunden`;
   }
+  // --- Stage 2 Boss Finale Preview (4 swallow beats + sfx_burp.wav + 25 throat-dive frames @ 12.5 FPS) ---
+  let finaleLoaded = false, finaleTimer = null;
+  const swImgs = [], thImgs = [];
+  const burpAudio = new Audio();
+  const finaleCanvas = $('finaleCanvas'), fctx = finaleCanvas ? finaleCanvas.getContext('2d') : null;
+  const FIN_BASE = location.protocol.startsWith('http')
+    ? '../assets/'
+    : 'https://raw.githubusercontent.com/Rudi7503/my_crossdev/main/Projects/V4_TileShooter/assets/';
+
+  function initFinale() {
+    if (finaleLoaded) return;
+    finaleLoaded = true;
+    burpAudio.src = `${FIN_BASE}sfx_burp.wav`;
+    const strip = $('finaleStrip');
+    for (let i = 0; i < 4; i++) {
+      const im = new Image(); im.crossOrigin = 'anonymous';
+      im.src = `${FIN_BASE}finale/swallow_f0${i}.jpg`;
+      im.onload = () => { if (i === 0 && fctx) fctx.drawImage(im, 0, 0, 1280, 720); };
+      swImgs.push(im);
+    }
+    for (let i = 0; i < 25; i++) {
+      const idx = String(i).padStart(2, '0');
+      const im = new Image(); im.crossOrigin = 'anonymous';
+      im.src = `${FIN_BASE}finale/throat_f${idx}.jpg`;
+      thImgs.push(im);
+      const th = document.createElement('img');
+      th.src = im.src;
+      th.title = `Schlund-Frame ${i}/24`;
+      th.style.cssText = 'height:54px;border:1px solid #30363d;cursor:pointer;border-radius:3px';
+      th.onclick = () => {
+        if (finaleTimer) { clearTimeout(finaleTimer); finaleTimer = null; }
+        fctx.drawImage(im, 0, 0, 1280, 720);
+        $('finaleStatus').textContent = `Schlund-Frame ${i + 1}/25`;
+      };
+      strip.appendChild(th);
+    }
+  }
+
+  function playFinale() {
+    initFinale();
+    if (finaleTimer) { clearTimeout(finaleTimer); finaleTimer = null; }
+    const steps = [
+      { ms: 900,  label: 'Phase 2: Maul öffnet sich — Tentakel kommen heraus!', img: () => swImgs[1] },
+      { ms: 1300, label: 'Schiff wird im Tentakel-Griff unter vollem Schub hineingezogen!', img: () => swImgs[2] },
+      { ms: 650,  label: 'SCHNAPP! *RÜLPS!*', img: () => swImgs[3], sfx: true },
+    ];
+    for (let i = 0; i < 25; i++) {
+      steps.push({ ms: 80, label: `Kamerafahrt in den Schlund: Frame ${i + 1}/25 (12,5 FPS)`, img: () => thImgs[i] });
+    }
+    steps.push({ ms: 2000, label: 'STAGE 2 CLEAR — TO BE CONTINUED…', end: true });
+
+    let si = 0;
+    const run = () => {
+      if (si >= steps.length) { finaleTimer = null; return; }
+      const st = steps[si++];
+      $('finaleStatus').textContent = st.label;
+      if (st.sfx) { try { burpAudio.currentTime = 0; burpAudio.play().catch(() => {}); } catch {} }
+      if (st.end) {
+        fctx.fillStyle = '#000'; fctx.fillRect(0, 0, 1280, 720);
+        fctx.fillStyle = '#ffb84d'; fctx.font = 'bold 52px ui-monospace, monospace';
+        fctx.textAlign = 'center';
+        fctx.fillText('STAGE 2 CLEAR', 640, 340);
+        fctx.fillStyle = '#e6edf3'; fctx.font = '24px ui-monospace, monospace';
+        fctx.fillText('TO BE CONTINUED…', 640, 395);
+        fctx.textAlign = 'left';
+        finaleTimer = null;
+        return;
+      }
+      const im = st.img();
+      if (im && im.complete) fctx.drawImage(im, 0, 0, 1280, 720);
+      finaleTimer = setTimeout(run, st.ms);
+    };
+    if (swImgs[0] && swImgs[0].complete) fctx.drawImage(swImgs[0], 0, 0, 1280, 720);
+    finaleTimer = setTimeout(run, 350);
+  }
+
+  $('btnPlayFinale').onclick = playFinale;
+  $('btnPlayBurp').onclick = () => {
+    initFinale();
+    try { burpAudio.currentTime = 0; burpAudio.play().catch(() => {}); } catch {}
+  };
+
+  const urlTab = new URLSearchParams(location.search).get('tab');
   const urlStage = new URLSearchParams(location.search).get('stage');
+  if (urlTab === 'finale') switchTab('finale');
   loadStage(urlStage === '2' ? '2' : '1');
 })();
 </script>
