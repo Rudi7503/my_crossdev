@@ -65,6 +65,39 @@ def stitch_zones(imgs, xfade=XFADE):
     return u8
 
 
+def make_smoke_frames(tile_u8, density, dir_sign, n_frames, strength):
+    """Create smooth billowing/drifting steam frames using a seamless 2D wave inside the tile.
+    - dir_sign: -1 = rising from floor vents, +1 = venting downward from ceiling
+    - n_frames: 12 for thick foreground steam (loop12), 8 for medium/bg mist (pingpong14)
+    - strength: modulates amplitude based on density & foreground/background depth
+    """
+    base = tile_u8.astype(np.float32)
+    r, g, b = base[:, :, 0], base[:, :, 1], base[:, :, 2]
+    lum = (r + g + b) / 3.0
+    sat = np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)
+    # Only affect cool/neutral steam & mist pixels (never touch warm amber egg-sacs or dark steel!)
+    steam_mask = np.clip((lum - 92.0) / 70.0, 0.0, 1.0) * np.clip((48.0 - sat) / 28.0, 0.0, 1.0)
+    steam_mask *= np.clip((b - r + 14.0) / 24.0, 0.0, 1.0)
+
+    yy, xx = np.mgrid[0:TILE, 0:TILE].astype(np.float32)
+    steam_tint = np.array([205.0, 224.0, 236.0], dtype=np.float32)
+    frames = []
+    for i in range(n_frames):
+        phase = (2.0 * np.pi * i) / float(n_frames)
+        # Seamless scrolling wispy wave + gentle curl
+        w1 = np.sin((yy * 0.42) - dir_sign * phase + 0.55 * np.sin(xx * 0.35 + phase * 0.5))
+        w2 = 0.5 * np.cos((yy * 0.25) - dir_sign * phase * 2.0 + xx * 0.28)
+        wave = (w1 + w2) / 1.5  # -1..+1
+        delta = steam_mask * wave * strength * density
+        # Blend softly toward cool bright steam or slightly thinner mist
+        fr = base + delta[:, :, None] * (steam_tint[None, None, :] - base * 0.35) * 0.55
+        u8 = np.clip(np.rint(fr), 0, 255).astype(np.uint8)
+        k = (u8[:, :, 0] == 255) & (u8[:, :, 1] == 0) & (u8[:, :, 2] == 255)
+        u8[k] = (254, 0, 254)
+        frames.append(u8)
+    return frames
+
+
 def make_pulse_frames(tile_u8, boost_rgb, n_frames=8, lum_lo=90.0, lum_hi=90.0):
     base = tile_u8.astype(np.float32)
     lum = base.mean(axis=2, keepdims=True)
@@ -120,7 +153,12 @@ def main():
 
     map_ids = []
     anim_entries = []
-    n_cyan = n_amber = n_steam = 0
+    n_cyan = n_amber = 0
+    n_smoke_fg = n_smoke_mid = n_smoke_bg = 0
+    MAX_SMOKE_ANIMS = 260  # Hard cap for A6000 50 Hz budget (staggered 1/3 per frame!)
+
+    # Collect candidate smoke tiles with (priority_score, slot_off, tx, ty, t, density, tier)
+    smoke_candidates = []
 
     for ty in range(rows):
         for tx in range(cols):
@@ -128,7 +166,7 @@ def main():
             tid = register_tile(t)
             map_ids.append(tid)
 
-            # Classify tile for subtle living PRX2 animations (keep density tasteful & fast!)
+            # Classify tile for living PRX2 animations
             r = t[:, :, 0].astype(np.int16)
             g = t[:, :, 1].astype(np.int16)
             b = t[:, :, 2].astype(np.int16)
@@ -152,16 +190,52 @@ def main():
                 n_amber += 1
                 continue
 
-            # 3) Subtle drifting steam/smoke shimmer (every 3rd bright cool mist tile)
-            if ((tx + ty) % 3 == 0) and (ty >= 6 and ty <= 39):
-                lum = (r + g + b) / 3.0
-                sat = np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)
-                steam_px = ((lum > 145) & (sat < 34) & (b >= r)).sum()
-                if steam_px >= 72:
-                    frs = make_pulse_frames(t, (24, 28, 32), 8, 120.0, 70.0)
-                    fids = [register_tile(fr) for fr in frs]
-                    anim_entries.append((slot_off, (tx + ty) % 3, 0, 7, (tx * 2 + ty * 3) % 14, fids))
-                    n_steam += 1
+            # 3) Density- & depth-ranked smoke/steam/mist candidate scoring
+            lum = (r + g + b) / 3.0
+            sat = np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)
+            is_cool = (b >= r - 6) & (sat < 44)
+            thick_px = int(((lum > 142) & is_cool).sum())
+            mid_px   = int(((lum > 112) & is_cool).sum())
+            if mid_px < 48:
+                continue
+            # Foreground plumes sit near ceiling vents (ty=5..15) or floor grates (ty=28..40)
+            is_fg_band = (5 <= ty <= 15) or (28 <= ty <= 40)
+            density = min(1.0, (thick_px * 1.4 + (mid_px - thick_px) * 0.5) / 180.0)
+            if thick_px >= 64 and is_fg_band:
+                tier = "fg"      # Thick foreground plume -> 12-frame loop12, fast cadence!
+                score = 300.0 + thick_px + density * 100.0
+            elif mid_px >= 110 or (thick_px >= 32 and is_fg_band):
+                tier = "mid"     # Medium billowing smoke -> 8-frame pingpong14, medium cadence
+                score = 150.0 + mid_px * 0.5 + thick_px
+            else:
+                tier = "bg"      # Thin deep background mist -> 8-frame slow shimmer, every other tile
+                if ((tx + ty) % 2) != 0:
+                    continue
+                score = mid_px * 0.4 + thick_px
+            smoke_candidates.append((score, slot_off, tx, ty, t, density, tier))
+
+    # Pick highest-priority smoke tiles within the A6000 time budget
+    smoke_candidates.sort(key=lambda x: -x[0])
+    for score, slot_off, tx, ty, t, density, tier in smoke_candidates[:MAX_SMOKE_ANIMS]:
+        dir_sign = 1.0 if ty < 22 else -1.0  # ceiling vents DOWN, floor grates rise UP!
+        if tier == "fg":
+            # Thick foreground smoke: 12 frames (loop12, mode=1), fastest smooth cadence!
+            frs = make_smoke_frames(t, max(0.75, density), dir_sign, n_frames=12, strength=0.68)
+            fids = [register_tile(fr) for fr in frs]
+            anim_entries.append((slot_off, (tx + ty) % 3, 1, 3, (tx * 3 + ty) % 12, fids))
+            n_smoke_fg += 1
+        elif tier == "mid":
+            # Medium smoke: 8 unique frames (pingpong14, mode=0), medium cadence
+            frs = make_smoke_frames(t, max(0.45, density), dir_sign, n_frames=8, strength=0.45)
+            fids = [register_tile(fr) for fr in frs]
+            anim_entries.append((slot_off, (tx + ty) % 3, 0, 5, (tx * 5 + ty) % 14, fids))
+            n_smoke_mid += 1
+        else:
+            # Thin background haze: 8 unique frames (pingpong14, mode=0), slow calm cadence
+            frs = make_smoke_frames(t, max(0.25, density), dir_sign, n_frames=8, strength=0.28)
+            fids = [register_tile(fr) for fr in frs]
+            anim_entries.append((slot_off, (tx + ty) % 3, 0, 9, (tx * 2 + ty * 3) % 14, fids))
+            n_smoke_bg += 1
 
     num_op = len(op_list)
     total_tiles = 1 + num_op
@@ -201,9 +275,13 @@ def main():
         f.write(tiles_buf)
 
     sz = os.path.getsize(OUT_PRX)
+    per_frame = (len(anim_entries) + 2) // 3
     print(f"Wrote {OUT_PRX}: {sz/1048576:.2f} MiB ({sz:,} bytes)")
     print(f"  TotalTiles: {total_tiles} (100% opaque fast path!)")
-    print(f"  Anims:      {len(anim_entries)} (cyan_led={n_cyan}, amber_egg={n_amber}, steam={n_steam})")
+    print(f"  Anims:      {len(anim_entries)} total (~{per_frame} checks/frame @ 3-phase stagger!)")
+    print(f"              cyan_led={n_cyan}, amber_egg={n_amber}")
+    print(f"              smoke_fg(12f,cad=3)={n_smoke_fg}, smoke_mid(8f,cad=5)={n_smoke_mid}, smoke_bg(8f,cad=9)={n_smoke_bg}")
+    print(f"              candidates_found={len(smoke_candidates)}, budget_cap={MAX_SMOKE_ANIMS}")
 
 
 if __name__ == "__main__":
