@@ -211,11 +211,11 @@
 <body>
 
 <header>
-  <h1>V4_TileShooter · PRX2 Hintergrund- & Animations-Inspektor</h1>
-  <select id="selStage" title="Stage wechseln">
-    <option value="1">Stage 1 (parallax1.bin)</option>
-    <option value="2">Stage 2 – Biomech Bunker (parallax2.bin)</option>
-  </select>
+  <h1>V4_TileShooter · PRX2 Inspektor</h1>
+  <div style="display:flex;gap:4px">
+    <button id="btnStage1" class="stageBtn active">Level 1</button>
+    <button id="btnStage2" class="stageBtn">Level 2 (Biomech)</button>
+  </div>
   <span id="statusBadge" class="badge">Keine Datei geladen</span>
   <span id="statsBadge" class="badge hidden"></span>
   <div class="spacer"></div>
@@ -890,7 +890,8 @@
     if ($('chkBossPrev').checked) $('chkScroll').checked = false;
     renderNow();
   };
-  $('selStage').onchange = () => loadStage($('selStage').value);
+  $('btnStage1').onclick = () => loadStage('1');
+  $('btnStage2').onclick = () => loadStage('2');
   $('chkHighlight').onchange = renderNow;
   $('chkGrid').onchange = renderNow;
   $('chkKey').onchange = () => {
@@ -972,6 +973,8 @@
   const RAW_BASE = 'https://raw.githubusercontent.com/Rudi7503/my_crossdev/main/Projects/V4_TileShooter/assets/';
   async function loadStage(stage) {
     currentStage = String(stage);
+    $('btnStage1').classList.toggle('active', currentStage === '1');
+    $('btnStage2').classList.toggle('active', currentStage === '2');
     const fname = stage === '2' ? 'parallax2.bin' : 'parallax1.bin';
     $('lblBossPrev').classList.toggle('hidden', currentStage !== '2');
     if (currentStage === '2' && !boss2Img) {
@@ -994,7 +997,8 @@
     }
     $('statusBadge').textContent = `${fname} nicht gefunden`;
   }
-  loadStage('1');
+  const urlStage = new URLSearchParams(location.search).get('stage');
+  loadStage(urlStage === '2' ? '2' : '1');
 })();
 </script>
 </body>
