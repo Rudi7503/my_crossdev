@@ -637,13 +637,46 @@
     drawStrip('ceil', 0, 224);
     drawStrip('floor', FLOOR_Y, 680);
 
+    // Stage 2 live drifting steam/smoke plumes helper
+    const drawSmokePlumes = () => {
+      if (currentStage !== '2') return;
+      compCtx.save();
+      const puffs = [
+        { x: 240, y: 500, r: 95, spd: 0.45, a: 0.14, up: true },
+        { x: 340, y: 205, r: 80, spd: 0.35, a: 0.13, up: false },
+        { x: 640, y: 515, r: 120, spd: 0.30, a: 0.11, up: true },
+        { x: 760, y: 215, r: 75, spd: 0.40, a: 0.12, up: false },
+        { x: 960, y: 525, r: 105, spd: 0.38, a: 0.12, up: true },
+      ];
+      for (const p of puffs) {
+        for (let k = 0; k < 3; k++) {
+          const phase = ((frameCount * p.spd * 0.02) + k * 0.33) % 1.0;
+          const dy = p.up ? -phase * 150 : phase * 130;
+          const dx = Math.sin(phase * 6.28 + p.x) * 18;
+          const rad = p.r * (0.65 + phase * 0.7);
+          const alpha = p.a * Math.sin(phase * Math.PI);
+          const gx = p.x + dx, gy = p.y + dy;
+          const grad = compCtx.createRadialGradient(gx, gy, rad * 0.1, gx, gy, rad);
+          grad.addColorStop(0, `rgba(200,220,232,${alpha.toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(200,220,232,0)');
+          compCtx.fillStyle = grad;
+          compCtx.beginPath();
+          compCtx.arc(gx, gy, rad, 0, Math.PI * 2);
+          compCtx.fill();
+        }
+      }
+      compCtx.restore();
+    };
+
     // Stage 2 fixed Boss-Arena: full integrated background (no scrolling, boss fused into right wall!)
     if (currentStage === '2' && $('chkBossPrev').checked && boss2Img && boss2Img.complete) {
       compCtx.drawImage(boss2Img, 0, 0, SCR_W, SCR_H);
+      drawSmokePlumes();
       return;
     }
 
     // HUD safe zone shade
+    drawSmokePlumes();
     compCtx.fillStyle = 'rgba(0,0,0,0.65)';
     compCtx.fillRect(0, 680, SCR_W, 40);
     compCtx.fillStyle = '#8b949e';

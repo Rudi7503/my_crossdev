@@ -155,29 +155,76 @@ def build_pillars():
 
 
 def export_boss_arena(l0_arr, ce_arr, fl_arr):
-    # Composite cohesive 1280x720 Boss Arena: misty Giger chasm + glowing egg-sac ceil/floor + fixed Xenomorph wall-boss!
-    canvas = np.zeros((720, 1280, 3), dtype=np.uint8)
-    # Deep reactor backdrop spanning full corridor (y=112..575)
-    canvas[112:576, :, :] = l0_arr[:, :1280, :]
-    # Subtle fill top/bottom edges behind ceil/floor
-    canvas[:112, :, :] = l0_arr[:112, :1280, :]
-    canvas[576:, :, :] = l0_arr[464-144:, :1280, :]
-    # Fixed Xenomorph wall-boss fused cleanly into the right side (y=112..575, x=816..1279 -> full right edge!)
+    # Composite cohesive 1280x720 Boss Arena with natural atmospheric blending & steam plumes
+    canvas = np.zeros((720, 1280, 3), dtype=np.float32)
+    # Deep reactor backdrop spanning full corridor
+    canvas[112:576, :, :] = l0_arr[:, :1280, :].astype(np.float32)
+    canvas[:112, :, :] = l0_arr[:112, :1280, :].astype(np.float32)
+    canvas[576:, :, :] = l0_arr[464-144:, :1280, :].astype(np.float32)
+
+    # Natural vignette + warm amber bounce on the right side near the bio-wall
+    yy, xx = np.mgrid[0:720, 0:1280].astype(np.float32)
+    right_glow = np.clip((xx - 680.0) / 600.0, 0.0, 1.0) ** 1.6
+    canvas[:, :, 0] += right_glow * 24.0
+    canvas[:, :, 1] += right_glow * 10.0
+    canvas[:, :, 2] -= right_glow * 8.0
+
+    # Soft ambient occlusion shadow behind the wall-boss for natural depth
+    boss_occ = np.exp(-(((xx - 980.0) / 220.0) ** 2 + ((yy - 360.0) / 220.0) ** 2))
+    canvas *= (1.0 - 0.32 * boss_occ[:, :, None])
+
+    # Fixed Xenomorph wall-boss fused cleanly into the right side
     im_b = Image.open(SRC_BOSS).convert("RGB").resize((540, 540), Image.LANCZOS)
     b_arr = clean_magenta(np.array(im_b, dtype=np.uint8))
     b_key = is_key_mask(b_arr)
     bx0, by0 = 1280 - 540, 96
     roi = canvas[by0:by0+540, bx0:bx0+540]
-    roi[~b_key] = b_arr[~b_key]
-    # Overlay glowing Giger ceiling & floor strips (y=0..223 and y=476..683)
+    b_f = b_arr.astype(np.float32)
+    # Blend boss shadow tones slightly toward cool teal/warm amber lighting
+    b_f[:, :, 0] *= 1.06
+    b_f[:, :, 1] *= 0.99
+    b_f[:, :, 2] *= 0.93
+    roi[~b_key] = b_f[~b_key]
+
+    # Overlay glowing Giger ceiling & floor strips with soft drop shadow onto backdrop
     ck = is_key_mask(ce_arr[:, :1280])
-    canvas[:224, :, :][~ck] = ce_arr[:, :1280][~ck]
+    c_shadow = (~ck).astype(np.float32)
+    for dy in range(1, 20):
+        sh = np.zeros_like(canvas[:224, :, 0])
+        sh[dy:, :] = c_shadow[:-dy, :]
+        canvas[:224, :, :] *= (1.0 - 0.022 * sh[:, :, None])
+    canvas[:224, :, :][~ck] = ce_arr[:, :1280][~ck].astype(np.float32)
+
     fk = is_key_mask(fl_arr[:, :1280])
-    canvas[476:684, :, :][~fk] = fl_arr[:, :1280][~fk]
+    f_shadow = (~fk).astype(np.float32)
+    for dy in range(1, 18):
+        sh = np.zeros_like(canvas[476:684, :, 0])
+        sh[:-dy, :] = f_shadow[dy:, :]
+        canvas[476:684, :, :] *= (1.0 - 0.022 * sh[:, :, None])
+    canvas[476:684, :, :][~fk] = fl_arr[:, :1280][~fk].astype(np.float32)
+
+    # Subtle layered atmospheric steam/smoke plumes (vents at ceiling & floor)
+    rng = np.random.default_rng(42)
+    smoke = np.zeros((720, 1280), dtype=np.float32)
+    plumes = [
+        (330, 210, 48, 120, 0.24), (365, 290, 62, 110, 0.16),
+        (735, 195, 52, 115, 0.22), (245, 505, 85, 78, 0.26),
+        (610, 520, 130, 65, 0.18), (890, 525, 110, 72, 0.20),
+    ]
+    for px, py, rx, ry, amp in plumes:
+        g = np.exp(-(((xx - px) / rx) ** 2 + ((yy - py) / ry) ** 2))
+        smoke += g * amp
+    # Light soft grain modulation so steam looks wispy rather than flat ovals
+    grain = np.array(Image.fromarray((rng.random((90, 160)) * 255).astype(np.uint8)).resize((1280, 720), Image.BICUBIC), dtype=np.float32) / 255.0
+    smoke = np.clip(smoke * (0.55 + 0.9 * grain), 0.0, 0.42)
+    steam_rgb = np.array([185.0, 210.0, 222.0], dtype=np.float32)
+    canvas = canvas * (1.0 - smoke[:, :, None]) + steam_rgb[None, None, :] * smoke[:, :, None]
+
     # Subtle dark HUD band at y=684..719
-    canvas[684:, :, :] = (canvas[684:, :, :].astype(np.float32) * 0.35).astype(np.uint8)
-    Image.fromarray(canvas, mode="RGB").save(OUT_ARENA, format="JPEG", quality=92, optimize=True)
-    print(f"Wrote {OUT_ARENA} (1280x720 composited Giger Boss Arena, {os.path.getsize(OUT_ARENA)//1024} KB)")
+    canvas[684:, :, :] *= 0.35
+    out_u8 = np.clip(np.rint(canvas), 0, 255).astype(np.uint8)
+    Image.fromarray(out_u8, mode="RGB").save(OUT_ARENA, format="JPEG", quality=92, optimize=True)
+    print(f"Wrote {OUT_ARENA} (1280x720 natural Giger Boss Arena w/ smoke, {os.path.getsize(OUT_ARENA)//1024} KB)")
 
 
 def export_boss_preview():
