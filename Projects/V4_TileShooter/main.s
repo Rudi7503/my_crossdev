@@ -799,16 +799,13 @@ start:
         move.l  CamY(pc),d1
         bsr     _EnemiesUpdate
 
-        ; --- Smooth Horizontal Scroll (2 px/frame = 100 px/s; STOP during Boss Arena!) ---
-        tst.l   BossActive
-        bne.s   .cx_done
+        ; --- Smooth Horizontal Scroll (2 px/frame = 100 px/s; Stage 1 keeps scrolling!) ---
         move.l  CamX(pc),d0
         addq.l  #2,d0
         cmp.l   #19840,d0
         blt.s   .cx_ok
         moveq   #0,d0
 .cx_ok: move.l  d0,CamX
-.cx_done:
 
         ; Soft vertical camera follow (960px tall world -> cam_y 0..240; 0 in parallax mode)
         tst.l   HasParallax

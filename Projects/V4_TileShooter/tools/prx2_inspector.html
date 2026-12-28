@@ -637,9 +637,10 @@
     drawStrip('ceil', 0, 224);
     drawStrip('floor', FLOOR_Y, 680);
 
-    // Optional Stage 2 fixed Boss-Arena preview (Xenomorph Wall-Boss on right edge!)
+    // Stage 2 fixed Boss-Arena: full integrated background (no scrolling, boss fused into right wall!)
     if (currentStage === '2' && $('chkBossPrev').checked && boss2Img && boss2Img.complete) {
-      compCtx.drawImage(boss2Img, SCR_W - 464, VIS_Y0, 464, 464);
+      compCtx.drawImage(boss2Img, 0, 0, SCR_W, SCR_H);
+      return;
     }
 
     // HUD safe zone shade
@@ -981,7 +982,7 @@
       boss2Img = new Image();
       boss2Img.crossOrigin = 'anonymous';
       boss2Img.onload = renderNow;
-      boss2Img.src = location.protocol.startsWith('http') ? '../assets/boss2_preview.png' : `${RAW_BASE}boss2_preview.png`;
+      boss2Img.src = location.protocol.startsWith('http') ? '../assets/stage2_boss_arena.jpg' : `${RAW_BASE}stage2_boss_arena.jpg`;
     }
     const candidates = location.protocol.startsWith('http')
       ? [`../assets/${fname}`, `${RAW_BASE}${fname}`]

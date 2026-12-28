@@ -10,14 +10,16 @@ from PIL import Image
 PROJ = r"\\wsl.localhost\Ubuntu\home\papa\Vampire_V4\ApolloCrossDev\Projects\V4_TileShooter"
 ART = r"C:\Users\Papa\.gemini\antigravity\brain\341025c7-003c-4728-a9e8-f3e519e92689"
 
-SRC_L0   = os.path.join(ART, "raw_layer0_s2_1798462151222.jpg")
-SRC_CEIL = os.path.join(ART, "raw_ceil_s2_45pct_1798462224554.jpg")
-SRC_FLR  = os.path.join(ART, "raw_floor_s2_1798462153607.jpg")
-SRC_PIL  = os.path.join(ART, "raw_pillar_s2_1798462152474.jpg")
-SRC_BOSS = os.path.join(ART, "raw_boss2_wall_1798462156116.jpg")
+SRC_L0    = os.path.join(ART, "biomechanical_bunker_bg_v2_1798463913482.jpg")
+SRC_ARENA = os.path.join(ART, "rtype_boss_arena_bg_1798463899795.jpg")
+SRC_CEIL  = os.path.join(ART, "raw_ceil_s2_45pct_1798462224554.jpg")
+SRC_FLR   = os.path.join(ART, "raw_floor_s2_1798462153607.jpg")
+SRC_PIL   = os.path.join(ART, "raw_pillar_s2_1798462152474.jpg")
+SRC_BOSS  = os.path.join(ART, "raw_boss2_wall_1798462156116.jpg")
 
-OUT_PRX  = os.path.join(PROJ, "assets", "parallax2.bin")
-OUT_BOSS = os.path.join(PROJ, "assets", "boss2_preview.png")
+OUT_PRX   = os.path.join(PROJ, "assets", "parallax2.bin")
+OUT_BOSS  = os.path.join(PROJ, "assets", "boss2_preview.png")
+OUT_ARENA = os.path.join(PROJ, "assets", "stage2_boss_arena.jpg")
 
 TILE = 16
 KEY = np.array([255, 0, 255], dtype=np.uint8)
@@ -140,6 +142,12 @@ def build_pillars():
     return make_var(0), make_var(1), make_var(2)
 
 
+def export_boss_arena():
+    im = Image.open(SRC_ARENA).convert("RGB").resize((1280, 720), Image.LANCZOS)
+    im.save(OUT_ARENA, format="JPEG", quality=92, optimize=True)
+    print(f"Wrote {OUT_ARENA} (1280x720 JPEG, {os.path.getsize(OUT_ARENA)//1024} KB)")
+
+
 def export_boss_preview():
     im = Image.open(SRC_BOSS).convert("RGB")
     # Scale to height 464px (matching VIS_Y0=112..575 arena corridor!)
@@ -177,6 +185,7 @@ def main():
     ce = build_ceil()
     fl = build_floor()
     p0, p1, p2 = build_pillars()
+    export_boss_arena()
     export_boss_preview()
 
     layers = [
@@ -230,13 +239,13 @@ def main():
             for tx in range(cols):
                 t = img[ty*TILE:(ty+1)*TILE, tx*TILE:(tx+1)*TILE]
                 refs.append(register_tile(t))
-                # Detect glowing cyan/blue LED tiles in ceil/floor -> smooth pulse animation!
-                if lname in ("ceil", "floor"):
+                # Detect glowing cyan/blue LED tiles in layer0/ceil/floor -> smooth pulse animation!
+                if lname in ("layer0", "ceil", "floor"):
                     km = is_key_mask(t)
                     if (~km).any():
                         r, g, b = t[:,:,0].astype(int), t[:,:,1].astype(int), t[:,:,2].astype(int)
-                        cyan_px = ((b > 140) & (g > 110) & (b > r + 45) & (~km)).sum()
-                        if cyan_px >= 6:
+                        cyan_px = ((b > 135) & (g > 105) & (b > r + 42) & (~km)).sum()
+                        if cyan_px >= 5:
                             f_u8 = build_pulse_frames(t, 8, (10, 65, 95))
                             f_refs = [register_tile(fr) for fr in f_u8]
                             slot_off = cur_off + (ty * cols + tx) * 2
