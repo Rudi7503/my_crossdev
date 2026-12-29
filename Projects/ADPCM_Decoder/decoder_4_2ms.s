@@ -50,7 +50,8 @@ _decode_4_2bit_ms_asm:
 .ms_block_loop:
             moveq   #4,d6                   ; 5 Chunks à 3 Bytes (24 Bit) = 15 Bytes
 .ms_chunk_loop:
-            movex.l (a0),e0                 ; 32 Bit Little-Endian laden
+            movex.l (a0),d0
+            move.l d0,e0                 ; 32 Bit Little-Endian laden
             addq.l  #3,a0                   ; Lesezeiger um 3 Bytes (24 Bit) weiterrücken
             moveq   #3,d7                   ; 4 M/S-Paare à 6 Bit (4 * 6 = 24 Bit)
 .ms_pair_loop:

@@ -1,5 +1,10 @@
 /* Generic bit-exact golden test for all ADPCM decoders (2/3/5/6 and mixed MS). */
 #include <stdio.h>
+#ifdef ORIGINAL_53_PAIRS
+#define COUNT_53 15u
+#else
+#define COUNT_53 1u
+#endif
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
@@ -48,7 +53,7 @@ static uint32_t readbits(const uint8_t*b,int*pos,int n){uint32_t r=0; for(int i=
 
 struct Mode { const char*name; int bpsL,bpsR,mono,ms,pairs; void*fn; };
 #define BLOCKS 512
-static uint8_t in[15*BLOCKS];
+static uint8_t in[15*BLOCKS+1];
 static int16_t out_asm[2*120*BLOCKS+8], out_ref[2*120*BLOCKS+8];
 
 static uint32_t rng_state=0x12345678u;
@@ -61,7 +66,7 @@ static int run(struct Mode*m){
     int pos=0, oi=0;
     for(int blk=0;blk<BLOCKS;blk++){
         const uint8_t *bp=in+15*blk;
-        uint32_t cnt = (!strcmp(m->name,"5_3ms")) ? (uint32_t)m->pairs : 1u;
+        uint32_t cnt = (!strcmp(m->name,"5_3ms")) ? COUNT_53 : 1u;
         if(m->mono) cyc+=((uint32_t(*)(const uint8_t*,int16_t*,void*,uint32_t))m->fn)(bp,out_asm+oi,&a,cnt);
         else cyc+=((uint32_t(*)(const uint8_t*,int16_t*,void*,void*,uint32_t))m->fn)(bp,out_asm+oi,&a,&b,cnt);
         int pairs=m->pairs;

@@ -147,7 +147,8 @@ _decode_5_3bit_ms_asm:
 .ms_block_loop:
             ; --- 3 * 4 Bytes Little-Endian laden (je 4 M/S-Paare = 12 Paare) ---
             REPT    3
-            movex.l (a0)+,e0
+            movex.l (a0)+,d0
+            move.l d0,e0
             REPT    4
             DEC_PAIR_5_3
             ENDR

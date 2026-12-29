@@ -129,7 +129,8 @@ _decode_6bit_stereo_asm:
             moveq   #4,d6                   ; 5 Durchläufe (4 bis 0)
 .st_chunk_loop:
             ; --- DER 32-BIT LOAD / 24-BIT PROCESS TRICK (LITTLE-ENDIAN FIX) ---
-            movex.l (a0),e0
+            movex.l (a0),d0
+            move.l d0,e0
             ror.w   #8,e0                   ; Unteres Word anpassen
             swap    e0                      
             ror.w   #8,e0                   ; Oberes Word anpassen
@@ -209,7 +210,8 @@ _decode_6bit_ms_asm:
 .ms_block_loop:
             moveq   #4,d6                   ; 5 Chunks à 3 Bytes
 .ms_chunk_loop:
-            movex.l (a0),e0
+            movex.l (a0),d0
+            move.l d0,e0
             ror.w   #8,e0
             swap    e0
             ror.w   #8,e0
@@ -307,7 +309,8 @@ _decode_6bit_mono_asm:
 .mo_block_loop:
             moveq   #4,d6                   ; 5 Chunks à 3 Bytes
 .mo_chunk_loop:
-            movex.l (a0),e0
+            movex.l (a0),d0
+            move.l d0,e0
             ror.w   #8,e0
             swap    e0
             ror.w   #8,e0

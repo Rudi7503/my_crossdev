@@ -1,0 +1,97 @@
+[ad51golden_all]
+RUN 2bit-stereo bps=2/2 mono=0 ms=0
+2bit-stereo PASS blocks=512 samples=30720 cycles=740086
+RUN 2bit-ms bps=2/2 mono=0 ms=1
+2bit-ms PASS blocks=512 samples=30720 cycles=945166
+RUN 2bit-mono bps=2/0 mono=1 ms=0
+2bit-mono PASS blocks=512 samples=30720 cycles=742558
+RUN 3bit-stereo bps=3/3 mono=0 ms=0
+3bit-stereo PASS blocks=512 samples=20480 cycles=612981
+RUN 3bit-ms bps=3/3 mono=0 ms=1
+3bit-ms PASS blocks=512 samples=20480 cycles=745977
+RUN 3bit-mono bps=3/0 mono=1 ms=0
+3bit-mono PASS blocks=512 samples=20480 cycles=626106
+RUN 5bit-stereo bps=5/5 mono=0 ms=0
+5bit-stereo PASS blocks=512 samples=12288 cycles=339382
+RUN 5bit-ms bps=5/5 mono=0 ms=1
+5bit-ms PASS blocks=512 samples=12288 cycles=431206
+RUN 5bit-mono bps=5/0 mono=1 ms=0
+5bit-mono PASS blocks=512 samples=12288 cycles=313794
+RUN 6bit-stereo bps=6/6 mono=0 ms=0
+6bit-stereo PASS blocks=512 samples=10240 cycles=324206
+RUN 6bit-ms bps=6/6 mono=0 ms=1
+6bit-ms PASS blocks=512 samples=10240 cycles=390802
+RUN 6bit-mono bps=6/0 mono=1 ms=0
+6bit-mono PASS blocks=512 samples=10240 cycles=313895
+RUN 3_2ms bps=3/2 mono=0 ms=1
+3_2ms PASS blocks=512 samples=24576 cycles=756148
+RUN 4_2ms bps=4/2 mono=0 ms=1
+4_2ms PASS blocks=512 samples=20480 cycles=693513
+RUN 5_3ms bps=5/3 mono=0 ms=1
+5_3ms PASS blocks=512 samples=15360 cycles=547703
+RESULT;PASS
+[ad51golden_test]
+ADPCM 4-BIT GOLDEN TEST
+GOLDEN;STEREO;PASS;blocks=1;cycles=4332;OK
+GOLDEN;STEREO;PASS;blocks=512;cycles=461917;OK
+GOLDEN;MS;PASS;blocks=1;cycles=5398;OK
+GOLDEN;MS;PASS;blocks=512;cycles=542894;OK
+GOLDEN;MONO;PASS;blocks=1;cycles=4282;OK
+GOLDEN;MONO;PASS;blocks=512;cycles=388358;OK
+RESULT;PASS
+[ad51repeat_test]
+REPEAT;STEREO;min=776;median=782;avg=999.2;PASS
+REPEAT;MS;min=888;median=900;avg=1056.9;PASS
+REPEAT;MONO;min=734;median=740;avg=775.6;PASS
+[ad51repeat_hybrid]
+REPEATHYB;3_2MS;min=1289;median=1293;p95=1303
+REPEATHYB;4_2MS;min=1236;median=1236;p95=1236
+REPEATHYB;5_3MS;min=907;median=911;p95=913
+[ad51repeat2]
+REPEAT2;STEREO;min=1377;median=1389;p95=1389
+REPEAT2;MS;min=1695;median=1695;p95=1695
+REPEAT2;MONO;min=1303;median=1303;p95=1303
+[ad51repeat3]
+REPEAT3;STEREO;min=1198;median=1198;p95=1238
+REPEAT3;MS;min=1334;median=1334;p95=1374
+REPEAT3;MONO;min=1051;median=1051;p95=1051
+[ad51repeat5]
+REPEAT5;STEREO;min=595;median=599;p95=603
+REPEAT5;MS;min=717;median=719;p95=719
+REPEAT5;MONO;min=565;median=567;p95=567
+[ad51repeat6]
+REPEAT6;STEREO;min=620;median=620;p95=620
+REPEAT6;MS;min=700;median=700;p95=700
+REPEAT6;MONO;min=601;median=601;p95=601
+[ad51bench7680]
+FIR;mono+stereo;bypass+0..9;PASS
+BENCH;7680;0;670388;696149;69427612;64898970;13236924;0;0;0;0;0
+BENCH;7680;1;407459;414775;41619451;39482532;5807100;0;0;0;0;0
+BENCH;7680;2;651785;662346;66197422;59325039;12898933;0;0;0;0;0
+STREAM;7680;18 modes;errors=0;PASS
+[ad51bench3840]
+FIR;mono+stereo;bypass+0..9;PASS
+BENCH;3840;0;683133;698250;69553868;64883964;13229992;0;0;0;0;0
+BENCH;3840;1;407958;415876;41762749;39479710;5805435;0;0;0;0;0
+BENCH;3840;2;652735;665252;66356324;59364713;12895844;0;0;0;0;0
+STREAM;3840;18 modes;errors=0;PASS
+[ad51bench2048]
+FIR;mono+stereo;bypass+0..9;PASS
+BENCH;2048;0;676784;696995;69439904;64805477;13236864;0;0;0;0;0
+BENCH;2048;1;415173;419914;42088944;39473139;5812519;0;0;0;0;0
+BENCH;2048;2;647688;658786;65934542;59674734;12905256;0;0;0;0;0
+STREAM;2048;18 modes;errors=0;PASS
+[play]
+>>> ADPCM Decoder (Disk-Streaming, 7680 Byte Buffer) <<<
+Modus: Assembler
+Sample Rate: 22050 Hz
+Channels: 2
+Left:4 Bit Right:4 Bit
+Samples: 49001 length in seconds: 2.22
+Compressed File Size: 49022 bytes compression ratio: 25.01 % of uncompressed (176.40 kbps)
+Post-Filter: [0] FIR: 1/8,5/8,1/8
+Active Audio Channel: 0
+>>> Pre-Fill: Fuelle erste Hälfte...
+>>> START: Wiedergabe via OS-Interrupts (0% CPU Last im Wait) <<<
+>>> ENDE: Lied komplett, warte auf Ausklingen...
+Wiedergabe beendet.

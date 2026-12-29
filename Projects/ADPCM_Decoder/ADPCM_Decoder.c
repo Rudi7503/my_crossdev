@@ -14,7 +14,12 @@
 #include <signal.h>
 
 #define BUFFER_SECONDS 1
-#define STREAM_BUF_SIZE 2048 // 2 KB Lese-Puffer für die Festplatte
+#ifndef STREAM_BUF_SIZE
+#define STREAM_BUF_SIZE 7680
+#endif
+#if STREAM_BUF_SIZE < 15
+#error "ADPCM requires one full block"
+#endif
 
 extern uint32_t get_ccc(void);
 // todo ori.w #$0800,sr zur sicherung der e register ergänzen
@@ -49,6 +54,7 @@ extern uint32_t decode_5_3bit_ms_asm(const uint8_t *in, int16_t *out, void *chL,
 // ==============================================================================
 // ISR (INTERRUPT SERVICE ROUTINE) VARIABLEN
 // ==============================================================================
+#ifndef ADPCM_TEST
 struct Task *main_task = NULL;
 uint32_t audio_sig_mask = 0;
 uint16_t aud_int_bit = 0;
@@ -71,6 +77,7 @@ void audio_isr(void)
     Signal(main_task, audio_sig_mask);
 }
 
+#endif
 static inline int32_t clamp(int32_t val, int32_t min, int32_t max) {
     if (val > max) return max; if (val < min) return min; return val;
 }
@@ -108,47 +115,61 @@ static const float iir_coeffs_f[10][5] = {
     {32767.0f/32768.0f, -32767.0f/32768.0f, 0.0f, -32767.0f/32768.0f, 0.0f}          
 };
 
+/* Coefficients are exact multiples of 1/16. Signed division truncates
+ * towards zero, just like the floating-point cast in the original FIR.
+ * A file uses a fixed filter, so short FIRs need only two history samples. */
+static void apply_fir(int16_t *pcm, uint32_t count, uint8_t channels,
+                      int filter, PostFilterState *state) {
+    static const int16_t taps[10][4] = {
+        {2,10}, {2,12}, {2,14}, {4,8}, {4,10},
+        {1,2,3,4}, {2,2,2,4}, {3,2,1,4}, {4,2,0,4}, {5,10,0,4}
+    };
+    const int16_t *t = taps[filter];
+    for (unsigned c=0; c<channels; ++c) {
+        PostFilterState *s = state+c;
+        int32_t p1 = s->actual, p2 = s->prev1;
+        if (filter == 0) {
+            /* Gain 7/8: no saturation possible. */
+            for (uint32_t i=0; i<count; ++i) {
+                int32_t x = pcm[i*channels+c];
+                pcm[i*channels+c] = (x+p2+5*p1)/8;
+                p2 = p1;
+                p1 = x;
+            }
+        } else if (filter < 5) {
+            for (uint32_t i=0; i<count; ++i) {
+                int32_t x = pcm[i*channels+c];
+                int32_t sum = (x+p2)*t[0] + p1*t[1];
+                pcm[i*channels+c] = clamp(sum/16, -32768, 32767);
+                p2 = p1;
+                p1 = x;
+            }
+        } else {
+            int32_t p3=s->prev2, p4=s->prev3, p5=s->prev4, p6=s->prev5;
+            for (uint32_t i=0; i<count; ++i) {
+                int32_t x = pcm[i*channels+c];
+                int32_t sum = (x+p6)*t[0] + (p1+p5)*t[1] + (p2+p4)*t[2] + p3*t[3];
+                pcm[i*channels+c] = clamp(sum/16, -32768, 32767);
+                p6=p5; p5=p4; p4=p3; p3=p2; p2=p1; p1=x;
+            }
+            s->prev2=p3; s->prev3=p4; s->prev4=p5; s->prev5=p6;
+        }
+        s->actual=p1; s->prev1=p2;
+    }
+}
+
 static inline void apply_postfilter(int16_t *pcm, uint32_t count, uint8_t channels, int filter_index, PostFilterState *state) {
+    if (filter_index < 0 || filter_index > 19) return;
+    if (filter_index < 10) {
+        apply_fir(pcm,count,channels,filter_index,state);
+        return;
+    }
     if (channels == 2) {
         for (uint32_t i = 0; i < count; i++) {
-            state[0].prev6 = state[0].prev5; state[0].prev5 = state[0].prev4; state[0].prev4 = state[0].prev3; state[0].prev3 = state[0].prev2; state[0].prev2 = state[0].prev1; state[0].prev1 = state[0].actual; state[0].actual = pcm[i*2];
-            state[1].prev6 = state[1].prev5; state[1].prev5 = state[1].prev4; state[1].prev4 = state[1].prev3; state[1].prev3 = state[1].prev2; state[1].prev2 = state[1].prev1; state[1].prev1 = state[1].actual; state[1].actual = pcm[i*2 + 1];    
+            state[0].prev2 = state[0].prev1; state[0].prev1 = state[0].actual; state[0].actual = pcm[i*2];
+            state[1].prev2 = state[1].prev1; state[1].prev1 = state[1].actual; state[1].actual = pcm[i*2 + 1];
             
-            if (filter_index < 0 || filter_index > 19) {
-                pcm[i*2] = state[0].actual; pcm[i*2 + 1] = state[1].actual;
-            } else if (filter_index <= 9) {
-                if (filter_index == 0) {
-                    pcm[i*2]     = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev2)*0.125+state[0].prev1*0.625), -32768, 32767);
-                    pcm[i*2 + 1] = (int16_t)clamp((int32_t)((state[1].actual+state[1].prev2)*0.125+state[1].prev1*0.625), -32768, 32767);
-                } else if (filter_index == 1) {
-                    pcm[i*2]     = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev2)*0.125+state[0].prev1*0.75), -32768, 32767);
-                    pcm[i*2 + 1] = (int16_t)clamp((int32_t)((state[1].actual+state[1].prev2)*0.125+state[1].prev1*0.75), -32768, 32767);
-                } else if (filter_index == 2) {
-                    pcm[i*2]     = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev2)*0.125+state[0].prev1*0.875), -32768, 32767);
-                    pcm[i*2 + 1] = (int16_t)clamp((int32_t)((state[1].actual+state[1].prev2)*0.125+state[1].prev1*0.875), -32768, 32767);
-                } else if (filter_index == 3) {
-                    pcm[i*2]     = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev2)*0.25+state[0].prev1*0.5), -32768, 32767);
-                    pcm[i*2 + 1] = (int16_t)clamp((int32_t)((state[1].actual+state[1].prev2)*0.25+state[1].prev1*0.5), -32768, 32767);
-                } else if (filter_index == 4) {
-                    pcm[i*2]     = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev2)*0.25+state[0].prev1*0.625), -32768, 32767);
-                    pcm[i*2 + 1] = (int16_t)clamp((int32_t)((state[1].actual+state[1].prev2)*0.25+state[1].prev1*0.625), -32768, 32767);
-                } else if (filter_index == 5) {
-                    pcm[i*2]     = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev6)*0.0625+(state[0].prev1+state[0].prev5)*0.125+(state[0].prev2+state[0].prev4)*0.1875+state[0].prev3*0.250), -32768, 32767);
-                    pcm[i*2 + 1] = (int16_t)clamp((int32_t)((state[1].actual+state[1].prev6)*0.0625+(state[1].prev1+state[1].prev5)*0.125+(state[1].prev2+state[1].prev4)*0.1875+state[1].prev3*0.250), -32768, 32767);
-                } else if (filter_index == 6) {
-                    pcm[i*2]     = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev6)*0.125+(state[0].prev1+state[0].prev5)*0.125+(state[0].prev2+state[0].prev4)*0.125+state[0].prev3*0.250), -32768, 32767);
-                    pcm[i*2 + 1] = (int16_t)clamp((int32_t)((state[1].actual+state[1].prev6)*0.125+(state[1].prev1+state[1].prev5)*0.125+(state[1].prev2+state[1].prev4)*0.125+state[1].prev3*0.250), -32768, 32767);
-                } else if (filter_index == 7) {
-                    pcm[i*2]     = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev6)*0.1875+(state[0].prev1+state[0].prev5)*0.125+(state[0].prev2+state[0].prev4)*0.0625+state[0].prev3*0.25), -32768, 32767);
-                    pcm[i*2 + 1] = (int16_t)clamp((int32_t)((state[1].actual+state[1].prev6)*0.1875+(state[1].prev1+state[1].prev5)*0.125+(state[1].prev2+state[1].prev4)*0.0625+state[1].prev3*0.25), -32768, 32767);
-                } else if (filter_index == 8) {
-                    pcm[i*2]     = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev6)*0.2500+(state[0].prev1+state[0].prev5)*0.125+(state[0].prev2+state[0].prev4)*0.0+(state[0].prev3*0.25)), -32768, 32767);
-                    pcm[i*2 + 1] = (int16_t)clamp((int32_t)((state[1].actual+state[1].prev6)*0.2500+(state[1].prev1+state[1].prev5)*0.125+(state[1].prev2+state[1].prev4)*0.0+(state[1].prev3*0.25)), -32768, 32767);
-                } else if (filter_index == 9) {
-                    pcm[i*2]     = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev6)*0.3125+(state[0].prev1+state[0].prev5)*0.625+(state[0].prev2+state[0].prev4)*0.0+(state[0].prev3*0.25)), -32768, 32767);
-                    pcm[i*2 + 1] = (int16_t)clamp((int32_t)((state[1].actual+state[1].prev6)*0.3125+(state[1].prev1+state[1].prev5)*0.625+(state[1].prev2+state[1].prev4)*0.0+(state[1].prev3*0.25)), -32768, 32767);
-                }
-            } else {
+            {
                 int idx = filter_index - 10;
                 float b0 = iir_coeffs_f[idx][0], b1 = iir_coeffs_f[idx][1], b2 = iir_coeffs_f[idx][2], a1 = iir_coeffs_f[idx][3], a2 = iir_coeffs_f[idx][4];
                 float xL = (float)state[0].actual, xL1 = (float)state[0].prev1, xL2 = (float)state[0].prev2, yL = b0 * xL + b1 * xL1 + b2 * xL2 - a1 * state[0].y_prev1 - a2 * state[0].y_prev2;
@@ -159,21 +180,9 @@ static inline void apply_postfilter(int16_t *pcm, uint32_t count, uint8_t channe
         }
     } else if (channels == 1) {
         for (uint32_t i = 0; i < count; i++) {
-            state[0].prev6 = state[0].prev5; state[0].prev5 = state[0].prev4; state[0].prev4 = state[0].prev3; state[0].prev3 = state[0].prev2; state[0].prev2 = state[0].prev1; state[0].prev1 = state[0].actual; state[0].actual = pcm[i]; 
+            state[0].prev2 = state[0].prev1; state[0].prev1 = state[0].actual; state[0].actual = pcm[i];
             
-            if (filter_index < 0 || filter_index > 19) pcm[i] = state[0].actual;
-            else if (filter_index <= 9) {
-                if (filter_index == 0) pcm[i] = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev2)*0.125+state[0].prev1*0.625), -32768, 32767);
-                else if (filter_index == 1) pcm[i] = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev2)*0.125+state[0].prev1*0.75), -32768, 32767);
-                else if (filter_index == 2) pcm[i] = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev2)*0.125+state[0].prev1*0.875), -32768, 32767);
-                else if (filter_index == 3) pcm[i] = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev2)*0.25+state[0].prev1*0.5), -32768, 32767);
-                else if (filter_index == 4) pcm[i] = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev2)*0.25+state[0].prev1*0.625), -32768, 32767);
-                else if (filter_index == 5) pcm[i] = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev6)*0.0625+(state[0].prev1+state[0].prev5)*0.125+(state[0].prev2+state[0].prev4)*0.1875+state[0].prev3*0.250), -32768, 32767);
-                else if (filter_index == 6) pcm[i] = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev6)*0.125+(state[0].prev1+state[0].prev5)*0.125+(state[0].prev2+state[0].prev4)*0.125+state[0].prev3*0.250), -32768, 32767);
-                else if (filter_index == 7) pcm[i] = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev6)*0.1875+(state[0].prev1+state[0].prev5)*0.125+(state[0].prev2+state[0].prev4)*0.0625+state[0].prev3*0.25), -32768, 32767);
-                else if (filter_index == 8) pcm[i] = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev6)*0.2500+(state[0].prev1+state[0].prev5)*0.125+(state[0].prev2+state[0].prev4)*0.0+(state[0].prev3*0.25)), -32768, 32767);
-                else if (filter_index == 9) pcm[i] = (int16_t)clamp((int32_t)((state[0].actual+state[0].prev6)*0.3125+(state[0].prev1+state[0].prev5)*0.625+(state[0].prev2+state[0].prev4)*0.0+(state[0].prev3*0.25)), -32768, 32767);
-            } else {
+            {
                 int idx = filter_index - 10;
                 float b0 = iir_coeffs_f[idx][0], b1 = iir_coeffs_f[idx][1], b2 = iir_coeffs_f[idx][2], a1 = iir_coeffs_f[idx][3], a2 = iir_coeffs_f[idx][4];
                 float xM = (float)state[0].actual, xM1 = (float)state[0].prev1, xM2 = (float)state[0].prev2, yM = b0 * xM + b1 * xM1 + b2 * xM2 - a1 * state[0].y_prev1 - a2 * state[0].y_prev2;
@@ -185,10 +194,10 @@ static inline void apply_postfilter(int16_t *pcm, uint32_t count, uint8_t channe
 
 const char* get_filter_name(int idx) {
     if (idx == -1) return "Bypass";
-    if (idx == 0) return "FIR: 1/8,3/4,1/8"; if (idx == 1) return "FIR: 1/8,6/8,1/8"; if (idx == 2) return "FIR: 1/8,7/8,1/8";
-    if (idx == 3) return "FIR: 2/8,4/8,2/8"; if (idx == 4) return "FIR: 2/8,5/8,1/8"; if (idx == 5) return "FIR: 1/16,3/16,3/16,1/4,3/16,3/16,1/16";
+    if (idx == 0) return "FIR: 1/8,5/8,1/8"; if (idx == 1) return "FIR: 1/8,6/8,1/8"; if (idx == 2) return "FIR: 1/8,7/8,1/8";
+    if (idx == 3) return "FIR: 2/8,4/8,2/8"; if (idx == 4) return "FIR: 2/8,5/8,2/8"; if (idx == 5) return "FIR: 1/16,2/16,3/16,1/4,3/16,2/16,1/16";
     if (idx == 6) return "FIR: 1/8,1/8,1/8,1/4,1/8,1/8,1/8"; if (idx == 7) return "FIR: 3/16,2/16,1/16,1/4,1/16,2/16,3/16";
-    if (idx == 8) return "FIR: 1/4,1/8,0,1/4,0,1/8,1/4"; if (idx == 9) return "FIR: 5/16,5/16,0,1/4,0,5/16,5/16";
+    if (idx == 8) return "FIR: 1/4,1/8,0,1/4,0,1/8,1/4"; if (idx == 9) return "FIR: 5/16,10/16,0,1/4,0,10/16,5/16";
     if (idx == 10) return "IIR: Sprache Bandpass mild"; if (idx == 11) return "IIR: Sprache Bandpass stark";
     if (idx == 12) return "IIR: Sprache Tiefpass mild"; if (idx == 13) return "IIR: Sprache Tiefpass stark";
     if (idx == 14) return "IIR: Musik Tiefpass sanft"; if (idx == 15) return "IIR: Musik Tiefpass moderat";
@@ -202,8 +211,8 @@ const char* get_filter_name(int idx) {
 // ==============================================================================
 typedef struct {
     FILE *f;
-    uint8_t buffer[STREAM_BUF_SIZE];
-    uint32_t pos;           // Byte-Position innerhalb unseres 2KB-Puffers
+    uint8_t buffer[STREAM_BUF_SIZE + 1]; // 24-bit kernels load a fourth byte
+    uint32_t pos;           // Byte-Position innerhalb unseres Puffers
     uint32_t valid_bytes;   // Wie viele Bytes aktuell im Puffer gültig sind
     uint32_t bit_pos;       // 0-7
     bool eof;               // Festplatten-Ende erreicht
@@ -301,430 +310,69 @@ static inline int16_t decode_nibble(ADPCM_Channel *chan, uint8_t nibble, uint8_t
     return (int16_t)chan->pcm;
 }
 
-// Hier empfängt die decode_chunk das neue "use_asm" Flag
-uint32_t decode_chunk(FileBitStream *bs, int16_t *audio_buf, uint32_t chunk_smpl, uint8_t channels, uint8_t bpsL, uint8_t bpsR, bool use_ms, ADPCM_Channel *chL, ADPCM_Channel *chR, bool use_asm) {
-    
+typedef uint32_t (*Mono)(const uint8_t *, int16_t *, void *, uint32_t);
+typedef uint32_t (*Pair)(const uint8_t *, int16_t *, void *, void *, uint32_t);
+static const struct { Mono mono; Pair stereo, ms; } kernels[] = {
+#define MODE(n) {decode_##n##bit_mono_asm, decode_##n##bit_stereo_asm, decode_##n##bit_ms_asm}
+    MODE(2), MODE(3), MODE(4), MODE(5), MODE(6)
+#undef MODE
+};
+
+/* A short read can still contain frames. Only the bit reader declares EOF. */
+static void refill_blocks(FileBitStream *bs) {
+    uint32_t left = bs->valid_bytes - bs->pos;
+    if (left) memmove(bs->buffer, bs->buffer + bs->pos, left);
+    bs->pos = 0;
+    bs->valid_bytes = left + fread(bs->buffer + left, 1, STREAM_BUF_SIZE - left, bs->f);
+    bs->buffer[bs->valid_bytes] = 0;
+}
+
+uint32_t decode_chunk(FileBitStream *bs, int16_t *out, uint32_t frames,
+                      uint8_t channels, uint8_t l, uint8_t r, bool ms,
+                      ADPCM_Channel *a, ADPCM_Channel *b, bool use_asm) {
+    Mono mono = NULL;
+    Pair pair = NULL;
     uint32_t cycles = 0;
-    // ==========================================================================
-    // ASSEMBLER-BRANCH FÜR 2-BIT 
-    // ==========================================================================
-    
-    if (use_asm && bpsL == 2 && bpsR == 2 && channels == 2 && !use_ms) {
-        // Ein 15-Byte Block liefert exakt 30 Stereo-Samples (60 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 30; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 60] springt im Zielpuffer jeweils 30 Samples * 2 Kanäle = 60 int16_t weiter.
-            cycles += decode_2bit_stereo_asm(block15, &audio_buf[b * 60], chL, chR, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
+    if (use_asm && l >= 2 && l <= 6) {
+        if (channels == 1) mono = kernels[l-2].mono;
+        else if (l == r) pair = ms ? kernels[l-2].ms : kernels[l-2].stereo;
+        else if (ms && l == 3 && r == 2) pair = decode_3_2bit_ms_asm;
+        else if (ms && l == 4 && r == 2) pair = decode_4_2bit_ms_asm;
+        else if (ms && l == 5 && r == 3) pair = decode_5_3bit_ms_asm;
     }
-    if (use_asm && bpsL == 2 && bpsR == 2 && channels == 2 && use_ms) {
-        // Ein 15-Byte Block liefert exakt 30 Stereo-Samples (60 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 30; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
+    uint32_t per = (mono || pair) ? 120u / (mono ? l : l+r) : 0;
+    while (frames && !bs->eof) {
+        if (per && !bs->bit_pos && frames >= per) {
+            if (bs->valid_bytes - bs->pos < 15) refill_blocks(bs);
+            uint32_t blocks = (bs->valid_bytes - bs->pos) / 15;
+            if (blocks > frames / per) blocks = frames / per;
+            if (blocks) {
+                const uint8_t *src = bs->buffer + bs->pos;
+                cycles += mono ? mono(src, out, a, blocks) : pair(src, out, a, b, blocks);
+                bs->pos += blocks * 15;
+                frames -= blocks * per;
+                out += blocks * per * channels;
+                continue;
             }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 60] springt im Zielpuffer jeweils 30 Samples * 2 Kanäle = 60 int16_t weiter.
-            cycles += decode_2bit_ms_asm(block15, &audio_buf[b * 60], chL, chR, 1);
         }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }
-    if (use_asm && bpsL == 2 && bpsR == 2 && channels == 1 ) {
-        // Ein 15-Byte Block liefert exakt 60 Stereo-Samples (60 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 60; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 60] springt im Zielpuffer jeweils 60 Samples * 1 Kanäle = 60 int16_t weiter.
-            cycles += decode_2bit_mono_asm(block15, &audio_buf[b * 60], chL, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }
-    // ==========================================================================
-    // ASSEMBLER-BRANCH FÜR 3-BIT 
-    // ==========================================================================
-    
-    if (use_asm && bpsL == 3 && bpsR == 3 && channels == 2 && !use_ms) {
-        // Ein 15-Byte Block liefert exakt 20 Stereo-Samples (60 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 20; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 60] springt im Zielpuffer jeweils 20 Samples * 2 Kanäle = 60 int16_t weiter.
-            cycles += decode_3bit_stereo_asm(block15, &audio_buf[b * 40], chL, chR, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }
-    if (use_asm && bpsL == 3 && bpsR == 3 && channels == 2 && use_ms) {
-        // Ein 15-Byte Block liefert exakt 20 Stereo-Samples (60 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 20; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 60] springt im Zielpuffer jeweils 20 Samples * 2 Kanäle = 60 int16_t weiter.
-            cycles += decode_3bit_ms_asm(block15, &audio_buf[b * 40], chL, chR, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }
-    if (use_asm && bpsL == 3 && bpsR == 3 && channels == 1 ) {
-        // Ein 15-Byte Block liefert exakt 40 Mono-Samples (60 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 40; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 60] springt im Zielpuffer jeweils 40 Samples * 1 Kanal = 60 int16_t weiter.
-            cycles += decode_3bit_mono_asm(block15, &audio_buf[b * 40], chL, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }
-    // ==========================================================================
-    // ASSEMBLER-BRANCH FÜR 4-BIT 
-    // ==========================================================================
-    
-    if (use_asm && bpsL == 4 && bpsR == 4 && channels == 2 && !use_ms) {
-        // Ein 15-Byte Block liefert exakt 15 Stereo-Samples (30 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 15; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 60] springt im Zielpuffer jeweils 15 Samples * 2 Kanäle = 30 int16_t weiter.
-            cycles += decode_4bit_stereo_asm(block15, &audio_buf[b * 30], chL, chR, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }
-    if (use_asm && bpsL == 4 && bpsR == 4 && channels == 2 && use_ms) {
-        // Ein 15-Byte Block liefert exakt 15 Stereo-Samples (30 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 15; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 60] springt im Zielpuffer jeweils 15 Samples * 2 Kanäle = 30 int16_t weiter.
-            cycles += decode_4bit_ms_asm(block15, &audio_buf[b * 30], chL, chR, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }
-    if (use_asm && bpsL == 4 && bpsR == 4 && channels == 1 ) {
-        // Ein 15-Byte Block liefert exakt 30 Mono-Samples (60 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 30; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 60] springt im Zielpuffer jeweils 30 Samples * 1 Kanal = 60 int16_t weiter.
-            cycles += decode_4bit_mono_asm(block15, &audio_buf[b * 30], chL, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }
-    // ==========================================================================
-    // ASSEMBLER-BRANCH FÜR 5-BIT 
-    // ==========================================================================
-    
-    if (use_asm && bpsL == 5 && bpsR == 5 && channels == 2 && !use_ms) {
-        // Ein 15-Byte Block liefert exakt 12 Stereo-Samples (24 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 12; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 60] springt im Zielpuffer jeweils 12 Samples * 2 Kanäle = 24 int16_t weiter.
-            cycles += decode_5bit_stereo_asm(block15, &audio_buf[b * 24], chL, chR, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }
-    if (use_asm && bpsL == 5 && bpsR == 5 && channels == 2 && use_ms) {
-        // Ein 15-Byte Block liefert exakt 12 Stereo-Samples (24 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 12; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 60] springt im Zielpuffer jeweils 12 Samples * 2 Kanäle = 24 int16_t weiter.
-            cycles += decode_5bit_ms_asm(block15, &audio_buf[b * 24], chL, chR, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }
-    if (use_asm && bpsL == 5 && bpsR == 5 && channels == 1 ) {
-        // Ein 15-Byte Block liefert exakt 24 Mono-Samples (60 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 24; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 60] springt im Zielpuffer jeweils 24 Samples * 1 Kanal = 60 int16_t weiter.
-            cycles += decode_5bit_mono_asm(block15, &audio_buf[b * 24], chL, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }
-    // ==========================================================================
-    // ASSEMBLER-BRANCH FÜR 6-BIT 
-    // ==========================================================================
-    
-    if (use_asm && bpsL == 6 && bpsR == 6 && channels == 2 && !use_ms) {
-        // Ein 15-Byte Block liefert exakt 10 Stereo-Samples (20 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 10; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 20] springt im Zielpuffer jeweils 10 Samples * 2 Kanäle = 20 int16_t weiter.
-            cycles += decode_6bit_stereo_asm(block15, &audio_buf[b * 20], chL, chR, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }
-    if (use_asm && bpsL == 6 && bpsR == 6 && channels == 2 && use_ms) {
-        // Ein 15-Byte Block liefert exakt 10 Stereo-Samples (20 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 10; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 20] springt im Zielpuffer jeweils 10 Samples * 2 Kanäle = 20 int16_t weiter.
-            cycles += decode_6bit_ms_asm(block15, &audio_buf[b * 20], chL, chR, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }
-    if (use_asm && bpsL == 6 && bpsR == 6 && channels == 1 ) {
-        // Ein 15-Byte Block liefert exakt 20 Mono-Samples (40 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 20; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 40] springt im Zielpuffer jeweils 0 Samples * 1 Kanal = 40 int16_t weiter.
-            cycles += decode_6bit_mono_asm(block15, &audio_buf[b * 20], chL, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }   
-    // ==========================================================================
-    // ASSEMBLER-BRANCH FÜR 3-2 BIT MS (Mid 3-BIT, Side 2-BIT) 
-    // ==========================================================================
-   
-     if (use_asm && bpsL == 3 && bpsR == 2 && channels == 2 && use_ms) {
-        // Ein 15-Byte Block liefert exakt 24 MS Samples (48 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 24; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 48] springt im Zielpuffer jeweils 24 Samples * 2 Kanäle = 48 int16_t weiter.
-            cycles += decode_3_2bit_ms_asm(block15, &audio_buf[b * 48], chL, chR, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }    
-    // ==========================================================================
-    // ASSEMBLER-BRANCH FÜR 4-2 BIT MS (Mid 4-BIT, Side 2-BIT) 
-    // ==========================================================================
-   
-     if (use_asm && bpsL == 4 && bpsR == 2 && channels == 2 && use_ms) {
-        // Ein 15-Byte Block liefert exakt 20 MS Samples (48 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 20; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 40] springt im Zielpuffer jeweils 20 Samples * 2 Kanäle = 40 int16_t weiter.
-            cycles += decode_4_2bit_ms_asm(block15, &audio_buf[b * 40], chL, chR, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }    
-    // ==========================================================================
-    // ASSEMBLER-BRANCH FÜR 5-3 BIT MS (Mid 5-BIT, Side 3-BIT) 
-    // ==========================================================================
-   
-     if (use_asm && bpsL == 5 && bpsR == 3 && channels == 2 && use_ms) {
-        // Ein 15-Byte Block liefert exakt 15 MS Samples (30 int16_t Werte für den Puffer)
-        uint32_t blocks = chunk_smpl / 15; 
-        
-        for (uint32_t b = 0; b < blocks; b++) {
-            if (bs->eof) break;
-            
-            // Lese exakt 15 Bytes in den lokalen Puffer. 
-            // Durch read_bits_file mit "8" bleibt der C-Bit-State intakt und byte-aligned!
-            uint8_t block15[15];
-            for (int k = 0; k < 15; k++) {
-                block15[k] = (uint8_t)read_bits_file(bs, 8);
-            }
-            
-            // Aufruf der Assembler-Routine:
-            // &audio_buf[b * 30] springt im Zielpuffer jeweils 15 Samples * 2 Kanäle = 30 int16_t weiter.
-            cycles += decode_5_3bit_ms_asm(block15, &audio_buf[b * 30], chL, chR, 1);
-        }
-        return cycles; // Nach dem ASM-Pfad Funktion verlassen, damit der C-Loop unten nicht ausführt!
-    }    
-    
-    // ==========================================================================
-
-    // Fallback: Klassischer C-Code
-    for (uint32_t i = 0; i < chunk_smpl; i++) {
+        /* Scalar prefix until byte alignment, final tail or C-only mode.
+         * Commit state only after reading an entire frame. */
+        uint8_t x = read_bits_file(bs, l);
+        uint8_t y = channels == 2 ? read_bits_file(bs, r) : 0;
         if (bs->eof) break;
-
-        uint8_t nibL = (uint8_t)read_bits_file(bs, bpsL); 
-        int16_t valL = decode_nibble(chL, nibL, bpsL);
-        
+        int32_t left = decode_nibble(a, x, l);
         if (channels == 2) {
-            uint8_t nibR = (uint8_t)read_bits_file(bs, bpsR);
-            int16_t valR = decode_nibble(chR, nibR, bpsR);
-            
-            if (use_ms) {
-                audio_buf[i*2]     = clamp(valL + valR, -32768, 32767);
-                audio_buf[i*2 + 1] = clamp(valL - valR, -32768, 32767);
-            } else {
-                audio_buf[i*2]     = valL;
-                audio_buf[i*2 + 1] = valR;
-            }
-        } else {
-            audio_buf[i] = valL;
-        }
+            int32_t right = decode_nibble(b, y, r);
+            *out++ = ms ? clamp(left + right, -32768, 32767) : left;
+            *out++ = ms ? clamp(left - right, -32768, 32767) : right;
+        } else *out++ = left;
+        --frames;
     }
+    if (frames) memset(out, 0, frames * channels * sizeof(*out));
     return cycles;
 }
 
+#ifndef ADPCM_TEST
 void stop_saga_sound(uint8_t channel) {
     *((volatile uint16_t*)0xDFF096) = (1 << channel); // DMA STOP
 }
@@ -773,11 +421,11 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     
-    uint32_t sample_rate = header[4] | (header[5]<<8) | (header[6]<<16) | (header[7]<<24);
+    uint32_t sample_rate = header[4] | (header[5]<<8) | (header[6]<<16) | ((uint32_t)header[7]<<24);
     uint8_t channels     = header[8];
     uint8_t bps          = header[9];
     uint8_t use_ms       = header[10];
-    uint32_t total_smpl  = header[11] | (header[12]<<8) | (header[13]<<16) | (header[14]<<24);
+    uint32_t total_smpl  = header[11] | (header[12]<<8) | (header[13]<<16) | ((uint32_t)header[14]<<24);
     
     ADPCM_Channel chL = { (int16_t)(header[15] | (header[16]<<8)), header[17] };
     ADPCM_Channel chR = { (int16_t)(header[18] | (header[19]<<8)), header[20] };
@@ -787,6 +435,12 @@ int main(int argc, char *argv[]) {
         if (bps == 53) { bpsL = 5; bpsR = 3; use_ms = 1; }
         else if (bps == 42) { bpsL = 4; bpsR = 2; use_ms = 1; }
         else if (bps == 32) { bpsL = 3; bpsR = 2; use_ms = 1; }
+    }
+
+    if (!sample_rate || sample_rate > 3546895 || channels < 1 || channels > 2 ||
+        bpsL < 2 || bpsL > 6 || chL.index > 88 || (channels == 2 && chR.index > 88)) {
+        fclose(f);
+        return 1;
     }
 
     uint8_t active_ch = 0xFF;
@@ -813,19 +467,14 @@ int main(int argc, char *argv[]) {
     // FESTPLATTEN-STREAM INITIALISIEREN
     // (f steht durch das Lesen des Headers bereits automatisch an Byte 21!)
     // ==============================================================================
-    FileBitStream bs = { 
-        .f = f, 
-        .pos = 0, 
-        .valid_bytes = 0, // 0 erzwingt sofort das Nachladen des ersten 2KB-Blocks!
-        .bit_pos = 0,
-        .eof = false 
-    };
+    static FileBitStream bs;
+    bs.f = f;
 
     float duration = (float)total_smpl / (float)sample_rate;
     float kbps = ((float)sample_rate * (float)(bpsL + (channels == 2 ? bpsR : 0))) / 1000.0f;
     float comp_ratio = (float)(file_size * 100) / (float)(total_smpl * channels * sizeof(int16_t));
 
-    printf(">>> ADPCM Decoder (Disk-Streaming, %d KB Buffer) <<<\n", STREAM_BUF_SIZE / 1024);
+    printf(">>> ADPCM Decoder (Disk-Streaming, %d Byte Buffer) <<<\n", STREAM_BUF_SIZE);
     printf("Modus: %s\n", use_asm ? "Assembler" : "C-Referenz"); // Info über ASM-Einsatz
     printf("Sample Rate: %u Hz\n", sample_rate);
     printf("Channels: %u\n", channels);
@@ -838,7 +487,6 @@ int main(int argc, char *argv[]) {
     fflush(stdout);
     
     uint32_t smpl_0 = (total_smpl < half_smpl) ? total_smpl : half_smpl;
-    // use_asm Flag an decode_chunk übergeben
     decode_chunk(&bs, buf_half[0], smpl_0, channels, bpsL, bpsR, use_ms, &chL, &chR, use_asm);
     apply_postfilter(buf_half[0], smpl_0, channels, FIR_filter, filter_state);
     total_smpl -= smpl_0;
@@ -847,7 +495,8 @@ int main(int argc, char *argv[]) {
 
     main_task = FindTask(NULL);
     int8_t sig_bit = AllocSignal(-1);
-    audio_sig_mask = 1 << sig_bit;
+    if (sig_bit < 0) { FreeVec(ring_buffer); fclose(f); return 1; }
+    audio_sig_mask = 1UL << sig_bit;
     aud_int_bit = 1 << (7 + active_ch); 
 
     struct Interrupt audio_int_node;
@@ -882,7 +531,7 @@ int main(int argc, char *argv[]) {
     bool aborted = false;
     printf(">>> START: Wiedergabe via OS-Interrupts (0%% CPU Last im Wait) <<<\n");
     fflush(stdout);
-    int decode_time = 0;
+
     
     while (total_smpl > 0) {
         if (SetSignal(0, 0) & SIGBREAKF_CTRL_C) {
@@ -902,17 +551,13 @@ int main(int argc, char *argv[]) {
         }
 
         uint32_t smpl_chunk = (total_smpl < half_smpl) ? total_smpl : half_smpl;
-        decode_time = get_ccc();
-        // use_asm Flag an decode_chunk übergeben
-        int cycles_aus_rueckgabewert=decode_chunk(&bs, buf_half[free_half], smpl_chunk, channels, bpsL, bpsR, use_ms, &chL, &chR, use_asm);
-        decode_time = get_ccc() - decode_time;
-        printf(">>> decode time: %d cycles    decode time per sample: %.d cycles,  Cycles aus Rückgabewert: %d , cycles / sample: %d\n", decode_time, decode_time / smpl_chunk, cycles_aus_rueckgabewert, cycles_aus_rueckgabewert / smpl_chunk);
+        decode_chunk(&bs, buf_half[free_half], smpl_chunk, channels, bpsL, bpsR, use_ms, &chL, &chR, use_asm);
         apply_postfilter(buf_half[free_half], smpl_chunk, channels, FIR_filter, filter_state);
         
         if (smpl_chunk < half_smpl) {
             uint32_t bytes_to_clear = (half_smpl - smpl_chunk) * channels * sizeof(int16_t);
             uint8_t *clear_ptr = (uint8_t*)(buf_half[free_half]) + (smpl_chunk * channels * sizeof(int16_t));
-            for (uint32_t c = 0; c < bytes_to_clear; c++) clear_ptr[c] = 0;
+            memset(clear_ptr, 0, bytes_to_clear);
         }
         
         total_smpl -= smpl_chunk;
@@ -945,3 +590,4 @@ int main(int argc, char *argv[]) {
     
     return 0;
 }
+#endif

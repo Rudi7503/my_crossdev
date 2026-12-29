@@ -1,5 +1,7 @@
 # Index aller Einträge
 
+[A6000 ADPCM auf Core 12900 – MEM-978 und MEM-979](47-a6000-adpcm.md)
+
 Die [77 Audio-Sequenzen MEM-901 bis MEM-977](46-a6000-audio.md) gehören zum A6000 mit Core 12900. Pro ID liegen fünf Harness-v5-Logs vor.
 
 ## Referenztabelle für Core 11350

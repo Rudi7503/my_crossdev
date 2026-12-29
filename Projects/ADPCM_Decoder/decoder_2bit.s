@@ -159,7 +159,8 @@ _decode_2bit_stereo_asm:
 .st_block_loop:
             moveq   #2,d6           
 .st_chunk_loop:
-            movex.l (a0)+,e0                ; 12 Bytes (3x Long) = 24 Samples
+            movex.l (a0)+,d0
+            move.l d0,e0                ; 12 Bytes (3x Long) = 24 Samples
             moveq   #7,d7           
 .st_pair_loop_long:
             move.l  e0,d0                   ; Links dekodieren
@@ -253,7 +254,8 @@ _decode_2bit_ms_asm:
 .ms_block_loop:
             moveq   #2,d6           
 .ms_chunk_loop:
-            movex.l (a0)+,e0        
+            movex.l (a0)+,d0
+            move.l d0,e0
             moveq   #7,d7           
 .ms_pair_loop_long:
             move.l  e0,d0                   ; Mid dekodieren
@@ -393,7 +395,8 @@ _decode_2bit_mono_asm:
 .mo_block_loop:
             moveq   #2,d6           
 .mo_chunk_loop:
-            movex.l (a0)+,e0        
+            movex.l (a0)+,d0
+            move.l d0,e0
             moveq   #15,d7                  ; 16 Mono-Samples pro Longword!
 .mo_sample_loop_long:
             move.l  e0,d0           

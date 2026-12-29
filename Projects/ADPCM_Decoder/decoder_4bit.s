@@ -1,6 +1,6 @@
 
 ; ==============================================================================
-; EXTREME OPTIMIZED 68080 ADPCM 4-BIT DECODER SUITE – "Fresh15" (Core 11350)
+; EXTREME OPTIMIZED 68080 ADPCM 4-BIT DECODER SUITE – Core 12900 (MEM-979)
 ; Enthält: Stereo (L/R), Mid-Side (M/S) und Mono (15-Byte-Block = 30 Nibbles)
 ;
 ; Optimierungen (Fresh9 + Fresh14 + Fresh15):
@@ -17,8 +17,8 @@
 ;      - d0/d1: aktuelles 4-Bit-Nibble (0..15) für Links/Mid (d0) bzw. Rechts/Side (d1)
 ;      - d2/d3: PCM-Prädiktor (32-Bit signed) & Step-Index (0..88) Links/Mid/Mono
 ;      - d4/d5: PCM-Prädiktor (32-Bit signed) & Step-Index (0..88) Rechts/Side
-;      - d6/d7: Scratch-Register für Tabellen-Offset und Delta
-;      - e0: 32-Bit-Bitstream-Schieberegister (geladen via Endian-Swap movex.l)
+;      - d7: Tabellen-Offset
+;      - d6: 32-Bit-Bitstream-Schieberegister (geladen via Endian-Swap movex.l)
 ;      - e1: Startwert des Hardware-Taktzählers (CCC) für Zyklusmessung
 ;      - a0/a1: Eingabe-Bitstream / Ausgabe-PCM-Puffer
 ;      - a4: Zeiger auf delta_table (89 * 16 signed 32-Bit Deltas)
@@ -30,27 +30,23 @@
             xdef    _decode_4bit_mono_asm
 
 ; ------------------------------------------------------------------------------
-; MACRO: F_PAIR – Dekodiert 1 Stereo-Paar (2 Nibbles = 8 Bit) aus e0
+; MACRO: F_PAIR – Dekodiert 1 Stereo-Paar (2 Nibbles = 8 Bit) aus d6
 ; Schreibt gepacktes 32-Bit-Sample [Links_16 | Rechts_16] nach (a1)+.
 ; ------------------------------------------------------------------------------
 F_PAIR MACRO
-            ; --- Nibbles für Links (d0) und Rechts (d1) aus Bitstream (e0) holen ---
-            move.l  e0,d0
+            ; --- Nibbles für Links (d0) und Rechts (d1) aus Bitstream (d6) holen ---
+            move.l  d6,d0
             andi.l  #15,d0                  ; d0 = Nibble Links (0..15, Bit 3 = Sign)
-            lsr.l   #4,e0                   ; Bitstream 4 Bit weiterschieben
-            move.l  e0,d1
+            lsr.l   #4,d6                   ; Bitstream 4 Bit weiterschieben
+            move.l  d6,d1
             andi.l  #15,d1                  ; d1 = Nibble Rechts (0..15, Bit 3 = Sign)
-            lsr.l   #4,e0                   ; Bitstream 4 Bit weiterschieben
+            lsr.l   #4,d6                   ; Bitstream 4 Bit weiterschieben
 
             ; --- Kanal Links: Signed-32-Bit-Delta laden & auf PCM_L (d2) addieren ---
-            moveq   #0,d6
-            move.w  d3,d6                   ; d6 = Step-Index Links (0..88)
-            lsl.w   #4,d6                   ; d6 = index * 16 (16 Einträge pro Step-Index)
-            move.l  d0,d7
-            add.w   d6,d7                   ; d7 = index * 16 + nibble (0..15)
-            move.l  (a4,d7.w*4),d6          ; d6 = vorberechnetes signed 32-Bit-Delta
-
-            add.l   d6,d2                   ; PCM_L += delta
+            move.w  d3,d7
+            lsl.w   #4,d7
+            add.w   d0,d7
+            add.l   (a4,d7.w*4),d2                   ; PCM_L += delta
             cmp.l   #32767,d2               ; 16-Bit Sättigung Links (+32767)
             ble     .lmin\@
             move.l  #32767,d2
@@ -74,14 +70,10 @@ F_PAIR MACRO
 .ldone\@:
 
             ; --- Kanal Rechts: Signed-32-Bit-Delta laden & auf PCM_R (d4) addieren ---
-            moveq   #0,d6
-            move.w  d5,d6                   ; d6 = Step-Index Rechts (0..88)
-            lsl.w   #4,d6                   ; d6 = index * 16
-            move.l  d1,d7
-            add.w   d6,d7                   ; d7 = index * 16 + nibble (0..15)
-            move.l  (a4,d7.w*4),d6          ; d6 = signed 32-Bit-Delta
-
-            add.l   d6,d4                   ; PCM_R += delta
+            move.w  d5,d7
+            lsl.w   #4,d7
+            add.w   d1,d7
+            add.l   (a4,d7.w*4),d4                   ; PCM_R += delta
             cmp.l   #32767,d4               ; 16-Bit Sättigung Rechts (+32767)
             ble     .rmin\@
             move.l  #32767,d4
@@ -112,27 +104,24 @@ F_PAIR MACRO
         ENDM
 
 ; ------------------------------------------------------------------------------
-; MACRO: F_MS_PAIR – Dekodiert 1 Mid/Side-Paar (2 Nibbles = 8 Bit) aus e0
+; MACRO: F_MS_PAIR – Dekodiert 1 Mid/Side-Paar (2 Nibbles = 8 Bit) aus d6
 ; Berechnet anschließend L = Mid + Side und R = Mid - Side über die schnelle
 ; 16-Bit-Overflow-Matrix (add.w/sub.w + bvc.s) und schreibt [L_16 | R_16].
 ; ------------------------------------------------------------------------------
 F_MS_PAIR MACRO
-            ; --- Nibbles für Mid (d0) und Side (d1) aus Bitstream (e0) holen ---
-            move.l  e0,d0
+            ; --- Nibbles für Mid (d0) und Side (d1) aus Bitstream (d6) holen ---
+            move.l  d6,d0
             andi.l  #15,d0                  ; d0 = Nibble Mid (0..15)
-            lsr.l   #4,e0
-            move.l  e0,d1
+            lsr.l   #4,d6
+            move.l  d6,d1
             andi.l  #15,d1                  ; d1 = Nibble Side (0..15)
-            lsr.l   #4,e0
+            lsr.l   #4,d6
 
             ; --- Kanal Mid (d2/d3) dekodieren ---
-            moveq   #0,d6
-            move.w  d3,d6                   ; d6 = Step-Index Mid (0..88)
-            lsl.w   #4,d6                   ; d6 = index * 16
-            move.l  d0,d7
-            add.w   d6,d7                   ; d7 = index * 16 + nibble
-            move.l  (a4,d7.w*4),d6          ; d6 = signed 32-Bit-Delta Mid
-            add.l   d6,d2                   ; PCM_Mid += delta
+            move.w  d3,d7
+            lsl.w   #4,d7
+            add.w   d0,d7
+            add.l   (a4,d7.w*4),d2                   ; PCM_Mid += delta
             cmp.l   #32767,d2               ; Clamping Mid (-32768..32767)
             ble     .lmin\@
             move.l  #32767,d2
@@ -156,13 +145,10 @@ F_MS_PAIR MACRO
 .ldone\@:
 
             ; --- Kanal Side (d4/d5) dekodieren ---
-            moveq   #0,d6
-            move.w  d5,d6                   ; d6 = Step-Index Side (0..88)
-            lsl.w   #4,d6                   ; d6 = index * 16
-            move.l  d1,d7
-            add.w   d6,d7                   ; d7 = index * 16 + nibble
-            move.l  (a4,d7.w*4),d6          ; d6 = signed 32-Bit-Delta Side
-            add.l   d6,d4                   ; PCM_Side += delta
+            move.w  d5,d7
+            lsl.w   #4,d7
+            add.w   d1,d7
+            add.l   (a4,d7.w*4),d4                   ; PCM_Side += delta
             cmp.l   #32767,d4               ; Clamping Side (-32768..32767)
             ble     .rmin\@
             move.l  #32767,d4
@@ -212,21 +198,18 @@ F_MS_PAIR MACRO
         ENDM
 
 ; ------------------------------------------------------------------------------
-; MACRO: F_MONO_NIB – Dekodiert 1 Mono-Nibble (4 Bit) aus e0
+; MACRO: F_MONO_NIB – Dekodiert 1 Mono-Nibble (4 Bit) aus d6
 ; Schreibt 16-Bit-Sample nach (a1)+.
 ; ------------------------------------------------------------------------------
 F_MONO_NIB MACRO
-            move.l  e0,d0
+            move.l  d6,d0
             andi.l  #15,d0                  ; d0 = Mono-Nibble (0..15)
-            lsr.l   #4,e0                   ; Bitstream 4 Bit weiterschieben
+            lsr.l   #4,d6                   ; Bitstream 4 Bit weiterschieben
 
-            moveq   #0,d6
-            move.w  d3,d6                   ; d6 = Step-Index Mono (0..88)
-            lsl.w   #4,d6                   ; d6 = index * 16
-            move.l  d0,d7
-            add.w   d6,d7                   ; d7 = index * 16 + nibble
-            move.l  (a4,d7.w*4),d6          ; d6 = signed 32-Bit-Delta
-            add.l   d6,d2                   ; PCM_Mono += delta
+            move.w  d3,d7
+            lsl.w   #4,d7
+            add.w   d0,d7
+            add.l   (a4,d7.w*4),d2                   ; PCM_Mono += delta
             cmp.l   #32767,d2               ; Clamping Mono (-32768..32767)
             ble     .mmin\@
             move.l  #32767,d2
@@ -274,32 +257,32 @@ _decode_4bit_stereo_asm:
             beq     .st_done
 .st_block:
             ; --- Chunk 1: 4 Bytes (32 Bit Little-Endian via movex.l) = 4 Paare ---
-            movex.l (a0)+,e0
+            movex.l (a0)+,d6
             F_PAIR
             F_PAIR
             F_PAIR
             F_PAIR
             ; --- Chunk 2: 4 Bytes = 4 Paare ---
-            movex.l (a0)+,e0
+            movex.l (a0)+,d6
             F_PAIR
             F_PAIR
             F_PAIR
             F_PAIR
             ; --- Chunk 3: 4 Bytes = 4 Paare ---
-            movex.l (a0)+,e0
+            movex.l (a0)+,d6
             F_PAIR
             F_PAIR
             F_PAIR
             F_PAIR
             ; --- Restbytes 13..15: je 1 Byte = 1 Paar (zusammen 3 Paare) ---
-            move.l  #0,e0
-            move.b  (a0)+,e0
+            move.l  #0,d6
+            move.b  (a0)+,d6
             F_PAIR
-            move.l  #0,e0
-            move.b  (a0)+,e0
+            move.l  #0,d6
+            move.b  (a0)+,d6
             F_PAIR
-            move.l  #0,e0
-            move.b  (a0)+,e0
+            move.l  #0,d6
+            move.b  (a0)+,d6
             F_PAIR
             subq.l  #1,64(a7)               ; block_cnt--
             bne     .st_block
@@ -339,29 +322,29 @@ _decode_4bit_ms_asm:
             beq     .ms_done
 .ms_block:
             ; --- 3 * 4 Bytes (je 4 M/S-Paare) + 3 * 1 Byte (je 1 M/S-Paar) ---
-            movex.l (a0)+,e0
+            movex.l (a0)+,d6
             F_MS_PAIR
             F_MS_PAIR
             F_MS_PAIR
             F_MS_PAIR
-            movex.l (a0)+,e0
+            movex.l (a0)+,d6
             F_MS_PAIR
             F_MS_PAIR
             F_MS_PAIR
             F_MS_PAIR
-            movex.l (a0)+,e0
+            movex.l (a0)+,d6
             F_MS_PAIR
             F_MS_PAIR
             F_MS_PAIR
             F_MS_PAIR
-            move.l  #0,e0
-            move.b  (a0)+,e0
+            move.l  #0,d6
+            move.b  (a0)+,d6
             F_MS_PAIR
-            move.l  #0,e0
-            move.b  (a0)+,e0
+            move.l  #0,d6
+            move.b  (a0)+,d6
             F_MS_PAIR
-            move.l  #0,e0
-            move.b  (a0)+,e0
+            move.l  #0,d6
+            move.b  (a0)+,d6
             F_MS_PAIR
             subq.l  #1,64(a7)               ; block_cnt--
             bne     .ms_block
@@ -398,7 +381,7 @@ _decode_4bit_mono_asm:
             beq     .mo_done
 .mo_block:
             ; --- 3 * 4 Bytes (je 8 Mono-Nibbles) + 3 * 1 Byte (je 2 Mono-Nibbles) ---
-            movex.l (a0)+,e0
+            movex.l (a0)+,d6
             F_MONO_NIB
             F_MONO_NIB
             F_MONO_NIB
@@ -407,7 +390,7 @@ _decode_4bit_mono_asm:
             F_MONO_NIB
             F_MONO_NIB
             F_MONO_NIB
-            movex.l (a0)+,e0
+            movex.l (a0)+,d6
             F_MONO_NIB
             F_MONO_NIB
             F_MONO_NIB
@@ -416,7 +399,7 @@ _decode_4bit_mono_asm:
             F_MONO_NIB
             F_MONO_NIB
             F_MONO_NIB
-            movex.l (a0)+,e0
+            movex.l (a0)+,d6
             F_MONO_NIB
             F_MONO_NIB
             F_MONO_NIB
@@ -425,16 +408,16 @@ _decode_4bit_mono_asm:
             F_MONO_NIB
             F_MONO_NIB
             F_MONO_NIB
-            move.l  #0,e0
-            move.b  (a0)+,e0
+            move.l  #0,d6
+            move.b  (a0)+,d6
             F_MONO_NIB
             F_MONO_NIB
-            move.l  #0,e0
-            move.b  (a0)+,e0
+            move.l  #0,d6
+            move.b  (a0)+,d6
             F_MONO_NIB
             F_MONO_NIB
-            move.l  #0,e0
-            move.b  (a0)+,e0
+            move.l  #0,d6
+            move.b  (a0)+,d6
             F_MONO_NIB
             F_MONO_NIB
             subq.l  #1,60(a7)               ; block_cnt--

@@ -1,6 +1,8 @@
 # ADPCM Decoder – Agent Guide
 
-Produktivstand (Core **11350**, PCR 1088/1, VCoreRev 0):
+A6000 Core 12900: [Test und Messungen](../../68080-db/47-a6000-adpcm.md). Aktuelle Quellen mit bash tests/build_stream.sh bauen. Auf diesem Core movex.l in ein D-Register laden.
+
+Historischer Stand (Core **11350**, PCR 1088/1, VCoreRev 0):
 - **4-Bit (`decoder_4bit.s`):** **Fresh15** (Signed-32-Bit-Delta-Tabelle, Stereo voll unrolled, 64-Byte-Mono-Alignment, MS/Mono unrolled) → **784 / 920 / 729** (Stereo/MS/Mono, 100× MIN).
 - **2-/3-/5-/6-Bit & Hybrid-M/S (`decoder_2bit.s`, `decoder_3bit.s`, `decoder_5bit.s`, `decoder_6bit.s`, `decoder_3_2ms.s`, `decoder_4_2ms.s`, `decoder_5_3ms.s`):** **Signed-32-Bit-Delta-Tabelle + Inline-Makros (`d1`-Scratch)** → **38–61 % schneller** als Baseline, alle 15 Modi Golden (512 Blöcke) + 100× Repeat **PASS**.
 
@@ -22,7 +24,7 @@ Das baut, lädt per ACP hoch, führt per ASH auf der V4 aus und prüft Golden + 
   - Mit `-m68080 -O2` emittiert GCC fehlerhafte Kurz-Immediates (`moviw.l #-32768` → Opcode `0x303d 0x8000` schreibt `-65536` statt `-32768`) sowie ungerade `dbf`-Sprungziele (`51ca ffe7` → sofortiger Address-Error-Crash auf der V4).
   - **Pflicht für C-Test-Harnesse:** Immer `-m68020 -O2` (oder `-O0`) für C-Dateien nutzen und gegen die mit `vasmm68k_mot -m68080` assemblierten `.o`-Dateien linken.
 - **Amiga-GCC `int` ist 16 Bit** (ohne explizite Breite); für PCM-Akkumulatoren und Zähler > 32767 immer `int32_t` / `uint32_t` verwenden.
-- **`decoder_5_3ms.s` ABI-Besonderheit:** Erwartet als 5. Parameter (`block_cnt`) die **Anzahl der M/S-Paare (Bytes)** (`15` pro 15-Byte-Block), während alle anderen Decoder die Anzahl der 15-Byte-Blöcke (`1`) erwarten.
+- **5+3-Bit:** Produktion zählt 15-Byte-Blöcke. Nur das historische Original zählt Paare (Tests mit -DORIGINAL_53_PAIRS).
 - 100×-MIN/Median ist die Referenz; AVG/Max sind durch Interrupts verrauscht.
 - Kandidaten unter `experiments/` ablegen, nie direkt experimentieren.
 - Ergebnisse unter `tests/auto-results/` sind generiert (gitignored).

@@ -162,7 +162,8 @@ _decode_3bit_stereo_asm:
             moveq   #4,d6                   ; 5 Durchläufe (4 bis 0)
 .st_chunk_loop:
             ; --- DER 32-BIT LOAD / 24-BIT PROCESS TRICK ---
-            movex.l (a0),e0                 ; 32-Bit lesen (inkl. Endian Swap)
+            movex.l (a0),d0
+            move.l d0,e0                 ; 32-Bit lesen (inkl. Endian Swap)
             addq.l  #3,a0                   ; Lesezeiger exakt 3 Bytes (24 Bits) weiterrücken!
 
             ; 24 Bits = 4 Stereo-Paare (4 x 6 Bits)
@@ -238,7 +239,8 @@ _decode_3bit_ms_asm:
 .ms_block_loop:
             moveq   #4,d6                   ; 5 Chunks à 24-Bit (3 Bytes)
 .ms_chunk_loop:
-            movex.l (a0),e0                 ; 32-Bit lesen
+            movex.l (a0),d0
+            move.l d0,e0                 ; 32-Bit lesen
             addq.l  #3,a0                   ; Pointer um 24-Bit anpassen
 
             moveq   #3,d7                   ; 4 M/S-Paare (24 Bits)
@@ -335,7 +337,8 @@ _decode_3bit_mono_asm:
 .mo_block_loop:
             moveq   #4,d6                   ; 5 Chunks à 24-Bit (3 Bytes)
 .mo_chunk_loop:
-            movex.l (a0),e0                 ; 32-Bit lesen
+            movex.l (a0),d0
+            move.l d0,e0                 ; 32-Bit lesen
             addq.l  #3,a0                   ; Pointer um 24-Bit anpassen
 
             moveq   #7,d7                   ; 8 Mono-Samples (8 * 3 = 24 Bits)

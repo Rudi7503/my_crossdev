@@ -1,5 +1,7 @@
 # 68080 Best-Practice-Datenbank & Performance-Archiv
 
+[A6000 ADPCM auf Core 12900 – MEM-978 und MEM-979](47-a6000-adpcm.md)
+
 Kuratierte, quellenbelegte und auf echter Hardware gemessene Optimierungsmuster für den Apollo-Core **68080** (Vampire V4) – mit dem kanonischen **Harness v5**, das jeden Eintrag mit vasm baut, unter `Forbid()` 100-mal misst (nach 100 Warmup-Läufen) und die Rohdaten über stdout, SAGA und die direkte UART (`SERDAT`/`SERPER`, 115200 8N1) ausgibt.
 
 > **Serielle Verbindung ist optional.** Kanonisch sind die Dateilogs unter

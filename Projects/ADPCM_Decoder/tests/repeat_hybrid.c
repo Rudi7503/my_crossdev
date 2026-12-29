@@ -1,4 +1,9 @@
 #include <stdio.h>
+#ifdef ORIGINAL_53_PAIRS
+#define COUNT_53 15u
+#else
+#define COUNT_53 1u
+#endif
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
@@ -8,7 +13,7 @@ extern uint32_t decode_3_2bit_ms_asm(const uint8_t*,int16_t*,void*,void*,uint32_
 extern uint32_t decode_4_2bit_ms_asm(const uint8_t*,int16_t*,void*,void*,uint32_t);
 extern uint32_t decode_5_3bit_ms_asm(const uint8_t*,int16_t*,void*,void*,uint32_t);
 
-static uint8_t in[15];
+static uint8_t in[16];
 static int16_t out[120];
 static uint32_t rs=0x12345678u;
 static uint32_t rng(void){rs^=rs<<13;rs^=rs>>17;rs^=rs<<5;return rs;}
@@ -24,13 +29,13 @@ static void run(const char*name,int mode){
         Chan l=bl,r=br;
         if(mode==0) decode_3_2bit_ms_asm(in,out,&l,&r,1);
         else if(mode==1) decode_4_2bit_ms_asm(in,out,&l,&r,1);
-        else decode_5_3bit_ms_asm(in,out,&l,&r,15);
+        else decode_5_3bit_ms_asm(in,out,&l,&r,COUNT_53);
     }
     for(int i=0;i<100;i++){
         Chan l=bl,r=br;
         if(mode==0) cyc[i]=decode_3_2bit_ms_asm(in,out,&l,&r,1);
         else if(mode==1) cyc[i]=decode_4_2bit_ms_asm(in,out,&l,&r,1);
-        else cyc[i]=decode_5_3bit_ms_asm(in,out,&l,&r,15);
+        else cyc[i]=decode_5_3bit_ms_asm(in,out,&l,&r,COUNT_53);
     }
     qsort(cyc,100,4,cmp_u32);
     printf("REPEATHYB;%s;min=%lu;median=%lu;p95=%lu\n",name,(unsigned long)cyc[0],(unsigned long)cyc[50],(unsigned long)cyc[95]);
