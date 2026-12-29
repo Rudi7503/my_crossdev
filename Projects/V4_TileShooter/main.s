@@ -332,6 +332,7 @@ start:
         move.l  #STATE_CLEAR,GameState
         bra     .frame_tail
 .fin_not_on:
+        move.l  CurInput(pc),d0         ; restore input mask clobbered by _Finale2UpdateAndDraw!
         ; Check Game Over (Lives == 0 & death explosion finished!)
         tst.l   Lives
         bne.s   .chk_clear
@@ -827,9 +828,16 @@ start:
         move.l  CamY(pc),d1
         bsr     _EnemiesUpdate
 
-        ; --- Smooth Horizontal Scroll (2 px/frame = 100 px/s; Stage 1 keeps scrolling!) ---
+        ; --- Smooth Horizontal Scroll (2 px/frame = 100 px/s; Stage 2 clamps at Boss Arena 3264!) ---
         move.l  CamX(pc),d0
         addq.l  #2,d0
+        tst.l   PrxIsPano
+        beq.s   .cx_s1
+        cmp.l   #3264,d0
+        blt.s   .cx_ok
+        move.l  #3264,d0
+        bra.s   .cx_ok
+.cx_s1:
         cmp.l   #19840,d0
         blt.s   .cx_ok
         moveq   #0,d0

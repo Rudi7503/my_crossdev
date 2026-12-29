@@ -186,6 +186,12 @@ _EnemiesUpdate:
         cmp.l   #BOSS_TIME,d0
         blt     .move_en
 .wave_esc:
+        ; In Stage 2 Boss Arena, keep arena clean (no random escort spawns!)
+        tst.l   PrxIsPano
+        beq.s   .we_go
+        tst.l   BossActive(pc)
+        bne     .move_en
+.we_go:
         move.l  SpawnTimer(pc),d1
         beq.s   .do_spawn
         subq.l  #1,d1
@@ -802,9 +808,11 @@ _EnemiesUpdate:
         bsr     _Finale2Trigger
         bra     .skip_boss_upd
 .s2_fire_3:
-        ; Phase 1: alternate firing slow heavy aimed orbs from the 3 cannons!
+        ; Phase 1: alternate firing slow heavy aimed orbs from the 3 cannons every 24 frames!
         move.l  BossTimer(pc),d0
-        and.l   #31,d0
+        moveq   #0,d1
+        divu.l  #24,d1:d0
+        tst.l   d1
         bne     .skip_boss_upd
         lea     BossOrbs(pc),a2
         moveq   #7,d7
@@ -1214,10 +1222,10 @@ _EnemiesDraw:
         move.l  #24*3,d4
         bsr     _BlitAdd24
 .no_muz:
-        ; Draw 8-slot Boss purple plasma orbs (24x24, BlitAdd24)
+        ; Draw 8-slot Boss purple plasma orbs (type 2 = huge glowing Stage-2 cannon orb!)
         lea     BossOrbs(pc),a2
         moveq   #7,d7
-.do:    tst.l   (a2)
+.do:    move.l  (a2),d5
         beq.s   .don
         lea     PorbSpr,a0
         move.l  ScrBack,a1
@@ -1226,6 +1234,19 @@ _EnemiesDraw:
         moveq   #24,d2
         moveq   #24,d3
         move.l  #24*3,d4
+        bsr     _BlitAdd24
+        cmp.l   #2,d5
+        bne.s   .don
+        ; Extra bright additive orange core around heavy Stage-2 cannon shot!
+        lea     ExplSpr,a0
+        move.l  ScrBack,a1
+        move.l  4(a2),d0
+        sub.l   #12,d0
+        move.l  8(a2),d1
+        sub.l   #12,d1
+        moveq   #48,d2
+        moveq   #48,d3
+        move.l  #48*3,d4
         bsr     _BlitAdd24
 .don:   add.l   #16,a2
         dbra    d7,.do
@@ -1949,8 +1970,19 @@ update_m3_enemies:
 .ch_nx: add.l   #16,a3
         dbra    d6,.ch_lp
 
-        ; --- B) Floor & Ceiling Turrets ---
+        ; --- B) Floor & Ceiling Turrets (clear & disable during Stage 2 Boss Arena!) ---
 .tur_sp:
+        tst.l   PrxIsPano
+        beq.s   .tur_sp_go
+        tst.l   BossActive(pc)
+        beq.s   .tur_sp_go
+        ; Clear all active turrets during Stage 2 Boss Arena!
+        lea     Turrets(pc),a2
+        moveq   #MAX_TURRETS*6-1,d7
+.ts_clr:clr.l   (a2)+
+        dbra    d7,.ts_clr
+        bra     .tur_loop
+.tur_sp_go:
         subq.l  #1,TurretCD
         bgt.s   .tur_loop
         move.l  #150,TurretCD
@@ -2052,18 +2084,29 @@ update_m3_enemies:
 .tl_nx: add.l   #24,a2
         dbra    d7,.tl_lp
 
-        ; --- C) Biomech War-Core Mid-Boss (BossTimer == MIDBOSS_TIME -> 1:15!) ---
+        ; --- C) Biomech War-Core Mid-Boss (Stage 1: 3750 / 1:15; Stage 2: 700 / 14s!) ---
         tst.l   MidBossDefeated(pc)
         bne     .m3_done
         tst.l   MidBossActive(pc)
         bne.s   .mb_upd
         move.l  BossTimer(pc),d0
+        tst.l   PrxIsPano
+        beq.s   .mb_s1_t
+        cmp.l   #640,d0
+        beq.s   .mb_warn
+        cmp.l   #670,d0
+        beq.s   .mb_warn
+        cmp.l   #700,d0
+        bne     .m3_done
+        bra.s   .mb_spawn
+.mb_s1_t:
         cmp.l   #MIDBOSS_WARN1,d0
         beq.s   .mb_warn
         cmp.l   #MIDBOSS_WARN2,d0
         beq.s   .mb_warn
         cmp.l   #MIDBOSS_TIME,d0
         bne     .m3_done
+.mb_spawn:
         move.l  #1,MidBossActive
         move.l  #MIDBOSS_MAX_HP,MidBossHP
         move.l  #1280,MidBossX
