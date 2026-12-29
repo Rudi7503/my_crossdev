@@ -1110,7 +1110,7 @@
   }
   // --- Stage 2 Boss Finale Preview (4 swallow beats + sfx_burp.wav + 25 throat-dive frames @ 12.5 FPS) ---
   let finaleLoaded = false, finaleTimer = null;
-  const swImgs = [], thImgs = [];
+  const openImgs = [], swImgs = [], thImgs = [];
   const burpAudio = new Audio();
   const finaleCanvas = $('finaleCanvas'), fctx = finaleCanvas ? finaleCanvas.getContext('2d') : null;
   const FIN_BASE = location.protocol.startsWith('http')
@@ -1122,10 +1122,15 @@
     finaleLoaded = true;
     burpAudio.src = `${FIN_BASE}sfx_burp.wav`;
     const strip = $('finaleStrip');
+    for (let i = 0; i < 8; i++) {
+      const im = new Image(); im.crossOrigin = 'anonymous';
+      im.src = `${FIN_BASE}finale/open_f0${i}.jpg`;
+      im.onload = () => { if (i === 0 && fctx) fctx.drawImage(im, 0, 0, 1280, 720); };
+      openImgs.push(im);
+    }
     for (let i = 0; i < 4; i++) {
       const im = new Image(); im.crossOrigin = 'anonymous';
       im.src = `${FIN_BASE}finale/swallow_f0${i}.jpg`;
-      im.onload = () => { if (i === 0 && fctx) fctx.drawImage(im, 0, 0, 1280, 720); };
       swImgs.push(im);
     }
     for (let i = 0; i < 25; i++) {
@@ -1149,15 +1154,16 @@
   function playFinale() {
     initFinale();
     if (finaleTimer) { clearTimeout(finaleTimer); finaleTimer = null; }
-    const steps = [
-      { ms: 900,  label: 'Phase 2: Maul öffnet sich — Tentakel kommen heraus!', img: () => swImgs[1] },
-      { ms: 1300, label: 'Schiff wird im Tentakel-Griff unter vollem Schub hineingezogen!', img: () => swImgs[2] },
-      { ms: 650,  label: 'SCHNAPP! *RÜLPS!*', img: () => swImgs[3], sfx: true },
-    ];
+    const steps = [];
+    for (let i = 0; i < 8; i++) {
+      steps.push({ ms: 120, label: `Maul öffnet sich & Tentakel kommen heraus (${i + 1}/8)`, img: () => openImgs[i] });
+    }
+    steps.push({ ms: 1300, label: 'Schiff fliegt ins Maul & wird im Tentakel-Griff verschlungen!', img: () => swImgs[2] });
+    steps.push({ ms: 650,  label: 'SCHNAPP! *RÜLPS!*', img: () => swImgs[3], sfx: true });
     for (let i = 0; i < 25; i++) {
       steps.push({ ms: 80, label: `Kamerafahrt in den Schlund: Frame ${i + 1}/25 (12,5 FPS)`, img: () => thImgs[i] });
     }
-    steps.push({ ms: 2000, label: 'STAGE 2 CLEAR — TO BE CONTINUED…', end: true });
+    steps.push({ ms: 2000, label: 'BAD DAY', end: true });
 
     let si = 0;
     const run = () => {
@@ -1167,11 +1173,9 @@
       if (st.sfx) { try { burpAudio.currentTime = 0; burpAudio.play().catch(() => {}); } catch {} }
       if (st.end) {
         fctx.fillStyle = '#000'; fctx.fillRect(0, 0, 1280, 720);
-        fctx.fillStyle = '#ffb84d'; fctx.font = 'bold 52px ui-monospace, monospace';
+        fctx.fillStyle = '#ff4820'; fctx.font = 'bold 88px Impact, ui-sans-serif, sans-serif';
         fctx.textAlign = 'center';
-        fctx.fillText('STAGE 2 CLEAR', 640, 340);
-        fctx.fillStyle = '#e6edf3'; fctx.font = '24px ui-monospace, monospace';
-        fctx.fillText('TO BE CONTINUED…', 640, 395);
+        fctx.fillText('BAD DAY', 640, 380);
         fctx.textAlign = 'left';
         finaleTimer = null;
         return;

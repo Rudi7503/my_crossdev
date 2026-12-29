@@ -66,6 +66,8 @@
         xref    WeaponType
         xdef    PlayerX
         xdef    PlayerY
+        xdef    ShipMidSpr
+        xdef    ThrusterSpr
 
 _LVOOpenLibrary     equ -552
 _LVOCloseLibrary    equ -414
@@ -444,6 +446,10 @@ start:
         bsr     _DispCopyBG24
 .cl_ov:
         lea     OvClearSpr,a0
+        tst.l   PrxIsPano
+        beq.s   .cl_spr_ok
+        lea     OvBadDaySpr,a0          ; Stage 2 ending shows "BAD DAY"!
+.cl_spr_ok:
         move.l  ScrBack,a1
         move.l  #400,d0
         move.l  #305,d1
@@ -2057,3 +2063,5 @@ OvPauseSpr: incbin "assets/ov_pause.bin"
 OvGameOverSpr: incbin "assets/ov_gameover.bin"
         cnop    0,64
 OvClearSpr: incbin "assets/ov_clear.bin"
+        cnop    0,64
+OvBadDaySpr:incbin "assets/ov_badday.bin"

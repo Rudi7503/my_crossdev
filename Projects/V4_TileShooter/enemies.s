@@ -19,6 +19,7 @@
         xdef    BossActive
         xdef    BossDefeated
         xdef    TrainerMode
+        xdef    ExplSpr
 
         xref    ScrBack
         xref    PrxIsPano
@@ -794,9 +795,12 @@ _EnemiesUpdate:
         move.l  #810,BossX
         move.l  #110,BossY
 .s2_boss_on:
-        ; Phase 2 (HP <= 50%): stop firing, wait until all enemy orbs clear -> _Finale2Trigger!
+        ; Phase 2 (HP <= 50% OR 3:00 / 9000 frames elapsed): stop firing, wait until 0 orbs -> _Finale2Trigger!
+        cmp.l   #9000,BossTimer(pc)
+        bge.s   .s2_go_p2
         cmp.l   #(BOSS_MAX_HP/2),BossHP
         bgt.s   .s2_fire_3
+.s2_go_p2:
         move.l  #1,Boss2MouthPhase
         lea     BossOrbs(pc),a2
         moveq   #7,d7
