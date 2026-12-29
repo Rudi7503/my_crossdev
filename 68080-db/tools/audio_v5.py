@@ -4,16 +4,25 @@ from pathlib import Path
 from check_log import parse
 
 ROOT = Path(__file__).resolve().parents[1]
-CHAPTER = "46-a6000-audio.md"
-IDS = {f"MEM-{i}" for i in range(901, 978)}
+CHAPTERS = {
+    "46-a6000-audio.md": range(901, 978),
+    "47-a6000-adpcm.md": range(978, 980),
+}
+IDS = {f"MEM-{i}" for numbers in CHAPTERS.values() for i in numbers}
 
 
 def check_audio(errors: list[str]) -> None:
-    chapter = (ROOT / CHAPTER).read_text(encoding="utf-8")
+    for filename, numbers in CHAPTERS.items():
+        check_chapter(filename, numbers, errors)
+
+
+def check_chapter(filename: str, numbers: range, errors: list[str]) -> None:
+    chapter = (ROOT / filename).read_text(encoding="utf-8")
     for name in ("index.md", "README.md"):
-        if f"]({CHAPTER})" not in (ROOT / name).read_text(encoding="utf-8"):
-            errors.append(f"{name}: missing audio chapter link")
-    for ident in sorted(IDS):
+        if f"]({filename})" not in (ROOT / name).read_text(encoding="utf-8"):
+            errors.append(f"{name}: missing link to {filename}")
+    for number in numbers:
+        ident = f"MEM-{number}"
         source = f"seq/{ident}.i"
         if not (ROOT / source).is_file() or f"[{ident}]({source})" not in chapter:
             errors.append(f"{ident}: missing source or chapter entry")

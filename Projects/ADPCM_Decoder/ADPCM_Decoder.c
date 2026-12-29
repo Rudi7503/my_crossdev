@@ -22,7 +22,7 @@
 #endif
 
 extern uint32_t get_ccc(void);
-// todo ori.w #$0800,sr zur sicherung der e register ergänzen
+#include "apollo_context.h"
 // ==============================================================================
 // ASSEMBLER KERNEL DEKLARATIONEN
 // ==============================================================================
@@ -487,6 +487,7 @@ int main(int argc, char *argv[]) {
     fflush(stdout);
     
     uint32_t smpl_0 = (total_smpl < half_smpl) ? total_smpl : half_smpl;
+    if (use_asm) adpcm_enable_e_context();
     decode_chunk(&bs, buf_half[0], smpl_0, channels, bpsL, bpsR, use_ms, &chL, &chR, use_asm);
     apply_postfilter(buf_half[0], smpl_0, channels, FIR_filter, filter_state);
     total_smpl -= smpl_0;

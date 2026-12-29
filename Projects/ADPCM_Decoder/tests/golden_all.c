@@ -1,5 +1,6 @@
 /* Generic bit-exact golden test for all ADPCM decoders (2/3/5/6 and mixed MS). */
 #include <stdio.h>
+#include "../apollo_context.h"
 #ifdef ORIGINAL_53_PAIRS
 #define COUNT_53 15u
 #else
@@ -94,6 +95,7 @@ static int run(struct Mode*m){
 }
 
 int main(int argc, char **argv){
+    adpcm_enable_e_context();
     setbuf(stdout,NULL);
     for(int i=0;i<15*BLOCKS;i++) in[i]=(uint8_t)rng();
     struct Mode ms[]={

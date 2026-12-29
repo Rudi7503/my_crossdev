@@ -95,3 +95,82 @@ Active Audio Channel: 0
 >>> START: Wiedergabe via OS-Interrupts (0% CPU Last im Wait) <<<
 >>> ENDE: Lied komplett, warte auf Ausklingen...
 Wiedergabe beendet.
+
+[E-Register-Sicherung aktiv, Core 12900]
+[ad51golden_all]
+RUN 2bit-stereo bps=2/2 mono=0 ms=0
+2bit-stereo PASS blocks=512 samples=30720 cycles=776806
+RUN 2bit-ms bps=2/2 mono=0 ms=1
+2bit-ms PASS blocks=512 samples=30720 cycles=925962
+RUN 2bit-mono bps=2/0 mono=1 ms=0
+2bit-mono PASS blocks=512 samples=30720 cycles=718400
+RUN 3bit-stereo bps=3/3 mono=0 ms=0
+3bit-stereo PASS blocks=512 samples=20480 cycles=574338
+RUN 3bit-ms bps=3/3 mono=0 ms=1
+3bit-ms PASS blocks=512 samples=20480 cycles=738831
+RUN 3bit-mono bps=3/0 mono=1 ms=0
+3bit-mono PASS blocks=512 samples=20480 cycles=563801
+RUN 5bit-stereo bps=5/5 mono=0 ms=0
+5bit-stereo PASS blocks=512 samples=12288 cycles=342467
+RUN 5bit-ms bps=5/5 mono=0 ms=1
+5bit-ms PASS blocks=512 samples=12288 cycles=425212
+RUN 5bit-mono bps=5/0 mono=1 ms=0
+5bit-mono PASS blocks=512 samples=12288 cycles=328136
+RUN 6bit-stereo bps=6/6 mono=0 ms=0
+6bit-stereo PASS blocks=512 samples=10240 cycles=347682
+RUN 6bit-ms bps=6/6 mono=0 ms=1
+6bit-ms PASS blocks=512 samples=10240 cycles=416630
+RUN 6bit-mono bps=6/0 mono=1 ms=0
+6bit-mono PASS blocks=512 samples=10240 cycles=326240
+RUN 3_2ms bps=3/2 mono=0 ms=1
+3_2ms PASS blocks=512 samples=24576 cycles=764817
+RUN 4_2ms bps=4/2 mono=0 ms=1
+4_2ms PASS blocks=512 samples=20480 cycles=683606
+RUN 5_3ms bps=5/3 mono=0 ms=1
+5_3ms PASS blocks=512 samples=15360 cycles=528280
+RESULT;PASS
+[ad51golden_test]
+ADPCM 4-BIT GOLDEN TEST
+GOLDEN;STEREO;PASS;blocks=1;cycles=4535;OK
+GOLDEN;STEREO;PASS;blocks=512;cycles=415603;OK
+GOLDEN;MS;PASS;blocks=1;cycles=5417;OK
+GOLDEN;MS;PASS;blocks=512;cycles=537343;OK
+GOLDEN;MONO;PASS;blocks=1;cycles=4219;OK
+GOLDEN;MONO;PASS;blocks=512;cycles=400665;OK
+RESULT;PASS
+[ad51repeat_test]
+REPEAT;STEREO;min=784;median=790;avg=1056.0;PASS
+REPEAT;MS;min=898;median=904;avg=1157.4;PASS
+REPEAT;MONO;min=730;median=734;avg=772.5;PASS
+[ad51bench2048]
+FIR;mono+stereo;bypass+0..9;PASS
+BENCH;2048;0;655678;666589;66472782;64830586;13235185;0;0;0;0;0
+BENCH;2048;1;409165;412889;41677024;39481788;5814812;0;0;0;0;0
+BENCH;2048;2;653261;664571;66257795;59349173;12907673;0;0;0;0;0
+STREAM;2048;18 modes;errors=0;PASS
+[ad51bench3840]
+FIR;mono+stereo;bypass+0..9;PASS
+BENCH;3840;0;651148;663027;66218868;64876788;13234341;0;0;0;0;0
+BENCH;3840;1;404475;412817;41339204;39483039;5808058;0;0;0;0;0
+BENCH;3840;2;647781;659561;65984701;59332353;12901367;0;0;0;0;0
+STREAM;3840;18 modes;errors=0;PASS
+[ad51bench7680]
+FIR;mono+stereo;bypass+0..9;PASS
+BENCH;7680;0;868829;881240;88039560;64437659;12790373;0;0;0;0;0
+BENCH;7680;1;406891;412649;41454687;39487168;5803461;0;0;0;0;0
+BENCH;7680;2;650155;660763;66024541;59360351;12897818;0;0;0;0;0
+STREAM;7680;18 modes;errors=0;PASS
+[play]
+>>> ADPCM Decoder (Disk-Streaming, 7680 Byte Buffer) <<<
+Modus: Assembler
+Sample Rate: 22050 Hz
+Channels: 2
+Left:4 Bit Right:4 Bit
+Samples: 49001 length in seconds: 2.22
+Compressed File Size: 49022 bytes compression ratio: 25.01 % of uncompressed (176.40 kbps)
+Post-Filter: [0] FIR: 1/8,5/8,1/8
+Active Audio Channel: 0
+>>> Pre-Fill: Fuelle erste Hälfte...
+>>> START: Wiedergabe via OS-Interrupts (0% CPU Last im Wait) <<<
+>>> ENDE: Lied komplett, warte auf Ausklingen...
+Wiedergabe beendet.

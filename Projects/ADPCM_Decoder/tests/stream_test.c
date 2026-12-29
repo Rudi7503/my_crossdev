@@ -149,6 +149,7 @@ static int check_filters(void) {
 }
 
 int main(void) {
+    adpcm_enable_e_context();
     uint32_t v = 1234567;
     for (unsigned i=0;i<sizeof(data);i++) {
         v ^= v<<13; v ^= v>>17; v ^= v<<5;
