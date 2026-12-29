@@ -479,12 +479,12 @@ _EnemiesUpdate:
         ; Drop POW-Armor Crystal every 3rd kill!
         addq.l  #1,PowKillCnt
         cmp.l   #3,PowKillCnt
-        blt.s   .bn
+        blt     .bn
         clr.l   PowKillCnt
         move.l  #1,PowActive
         move.l  4(a2),PowX
         move.l  8(a2),PowY
-        bra.s   .bn
+        bra     .bn
 .en_hit_sfx:
         movem.l d0-d1,-(sp)
         moveq   #3,d0                   ; SFX_HIT
@@ -504,17 +504,17 @@ _EnemiesUpdate:
         move.l  BossX(pc),d0
         add.l   #40,d0
         cmp.l   d0,d2
-        blt.s   .bn
+        blt     .bn
         add.l   #240,d0
         cmp.l   d0,d2
-        bgt.s   .bn
+        bgt     .bn
         move.l  BossY(pc),d1
         add.l   #20,d1
         cmp.l   d1,d3
-        blt.s   .bn
+        blt     .bn
         add.l   #270,d1
         cmp.l   d1,d3
-        bgt.s   .bn
+        bgt     .bn
         ; Boss HIT! Normal shot = 1 dmg, Beam = 18 dmg, Diffusion = 30 dmg!
         move.l  (a3),d4                 ; bullet damage stored in active field
         clr.l   (a3)                    ; deactivate bullet
@@ -533,7 +533,28 @@ _EnemiesUpdate:
         bsr     _AudioPlaySFX
         movem.l (sp)+,d0-d1
         sub.l   d4,BossHP
+        bgt.s   .chk_s2_hp
+        tst.l   PrxIsPano
+        beq.s   .s1_boss_die
+        ; Stage 2: NEVER kill/explode boss -> clamp HP and trigger swallow finale!
+        move.l  #1,BossHP
+        bra.s   .do_s2_trig
+.chk_s2_hp:
+        tst.l   PrxIsPano
+        beq.s   .bn
+        cmp.l   #(BOSS_MAX_HP/2),BossHP
         bgt.s   .bn
+.do_s2_trig:
+        ; Clear all active enemy shots & immediately launch swallow finale!
+        lea     BossOrbs(pc),a0
+        moveq   #8*4-1,d0
+.s2_oclr:
+        clr.l   (a0)+
+        dbra    d0,.s2_oclr
+        move.l  #1,Boss2MouthPhase
+        bsr     _Finale2Trigger
+        bra.s   .bn
+.s1_boss_die:
         ; Boss defeated! Start 80-frame (~1.6s) shaking chain-explosion!
         addq.l  #1,KillsCount
         add.l   #5000,Score
@@ -795,7 +816,7 @@ _EnemiesUpdate:
         move.l  #810,BossX
         move.l  #110,BossY
 .s2_boss_on:
-        ; Phase 2 (HP <= 50% OR 3:00 / 9000 frames elapsed): stop firing, wait until 0 orbs -> _Finale2Trigger!
+        ; Phase 2 (HP <= 50% OR 3:00 / 9000 frames elapsed): clear orbs & trigger finale immediately!
         cmp.l   #9000,BossTimer(pc)
         bge.s   .s2_go_p2
         cmp.l   #(BOSS_MAX_HP/2),BossHP
@@ -803,12 +824,10 @@ _EnemiesUpdate:
 .s2_go_p2:
         move.l  #1,Boss2MouthPhase
         lea     BossOrbs(pc),a2
-        moveq   #7,d7
-.s2_chk_orbs:
-        tst.l   (a2)
-        bne     .skip_boss_upd          ; wait until 0 enemy shots remain!
-        add.l   #16,a2
-        dbra    d7,.s2_chk_orbs
+        moveq   #8*4-1,d7
+.s2_clr_orbs:
+        clr.l   (a2)+
+        dbra    d7,.s2_clr_orbs
         bsr     _Finale2Trigger
         bra     .skip_boss_upd
 .s2_fire_3:

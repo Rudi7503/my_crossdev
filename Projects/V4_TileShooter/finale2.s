@@ -36,7 +36,7 @@ NUM_FRAMES      equ 35                      ; 8 open + 2 swallow + 25 throat-div
 TOTAL_BYTES     equ FRAME_BYTES*NUM_FRAMES  ; 96,768,000 bytes (~92.3 MiB)
 SFX_BURP        equ 11
 
-MOUTH_TX        equ 770                     ; target X in front of open boss jaws
+MOUTH_TX        equ 850                     ; fly real ship straight INTO open boss jaws!
 MOUTH_TY        equ 305                     ; target Y in front of open boss jaws
 
         section code,code
@@ -169,19 +169,18 @@ _Finale2UpdateAndDraw:
         rts
 
 .st_open:
-        ; State 1 (48 frames = 0.96s): Mouth smoothly opens & tentacles shoot out (open_f00..f07)!
+        ; State 1 (24 frames = 0.48s @ 3 VBLs/frame): Smooth mouth opening & warm throat glow!
         move.l  FinTick(pc),d0
         subq.l  #1,d0
         moveq   #0,d1
-        divu.l  #6,d1:d0                    ; 0..7
+        divu.l  #3,d1:d0                    ; 0..7
         cmp.l   #7,d0
         ble.s   .so_ok
         moveq   #7,d0
 .so_ok:
         bsr     blit_fin_frame
-        ; Keep drawing the real player ship hovering while jaws open!
         bsr     draw_pull_ship
-        cmp.l   #48,FinTick(pc)
+        cmp.l   #24,FinTick(pc)
         blt     .fu_active
         move.l  #2,FinState
         clr.l   FinTick
@@ -238,23 +237,23 @@ _Finale2UpdateAndDraw:
         bra     .fu_active
 
 .st_grab:
-        ; State 3 (55 frames = 1.1s): High-detail grabbed close-up (swallow_f02 = frame 8)!
+        ; State 3 (8 frames = 0.16s): Smooth push-in into mouth (snap_f00 = frame 8)!
         moveq   #8,d0
         bsr     blit_fin_frame
-        cmp.l   #55,FinTick(pc)
+        cmp.l   #8,FinTick(pc)
         blt     .fu_active
         move.l  #4,FinState
         clr.l   FinTick
-        moveq   #SFX_BURP,d0                ; Monster BURP right as jaws snap shut!
+        moveq   #SFX_BURP,d0                ; Monster BURP right as jaws swallow the ship!
         move.l  #255,d1
         bsr     _AudioPlaySFX
         bra.s   .fu_active
 
 .st_snap:
-        ; State 4 (32 frames = 0.64s): Jaws snap shut (swallow_f03 = frame 9)!
+        ; State 4 (12 frames = 0.24s): Blend straight into mouth POV (snap_f01 = frame 9)!
         moveq   #9,d0
         bsr     blit_fin_frame
-        cmp.l   #32,FinTick(pc)
+        cmp.l   #12,FinTick(pc)
         blt.s   .fu_active
         move.l  #5,FinState
         clr.l   FinTick
@@ -262,12 +261,12 @@ _Finale2UpdateAndDraw:
         bra.s   .fu_active
 
 .st_dive:
-        ; State 5 (100 frames = 2.0s @ 12.5 FPS): 25 throat-dive frames (frames 10..34)!
+        ; State 5 (50 frames @ 25 FPS = 2 VBLs/frame): Silky smooth 25-frame throat dive!
         move.l  FinThroatIdx(pc),d0
         add.l   #10,d0
         bsr     blit_fin_frame
         move.l  FinTick(pc),d0
-        and.l   #3,d0
+        btst    #0,d0                       ; advance every 2 VBLs = silky 25 FPS!
         bne.s   .fu_active
         addq.l  #1,FinThroatIdx
         cmp.l   #25,FinThroatIdx(pc)
