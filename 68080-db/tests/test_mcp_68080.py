@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 import json
+import os
 from pathlib import Path
 import secrets
 import subprocess
@@ -30,10 +31,11 @@ class MCPTests(unittest.TestCase):
                     request("tools/call", name="kb_create_draft", arguments={})]
         result = subprocess.run([sys.executable, "-B", str(ROOT / "mcp/server.py")],
                                 input=b"".join(json.dumps(msg).encode() + b"\n" for msg in messages),
-                                capture_output=True, check=True, timeout=30)
+                                capture_output=True, check=True, timeout=30,
+                                env=dict(os.environ, KB68080_NO_SYNC="1"))
         init, tools, stats, disabled = map(json.loads, result.stdout.splitlines())
         self.assertIn("tools", init["result"]["capabilities"])
-        self.assertEqual(len(tools["result"]["tools"]), 8)
+        self.assertEqual(len(tools["result"]["tools"]), 16)
         self.assertGreater(stats["result"]["structuredContent"]["active"], 0)
         self.assertIn("error", disabled)
 
@@ -116,7 +118,7 @@ class MCPTests(unittest.TestCase):
                 self.assertEqual(post(request("initialize", protocolVersion="2025-11-25"), **auth)[0], 200)
                 self.assertEqual(post(dict(jsonrpc="2.0", method="notifications/initialized"), **auth)[0], 202)
                 data = json.loads(post(request("tools/list"), **auth)[1])
-                self.assertEqual(len(data["result"]["tools"]), 9)
+                self.assertEqual(len(data["result"]["tools"]), 17)
                 data = json.loads(post(request("tools/call", name="kb_stats"), **auth)[1])
                 self.assertGreater(data["result"]["structuredContent"]["ids"], 0)
             finally:

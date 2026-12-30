@@ -52,5 +52,6 @@ Ein Indexaufbau ändert weder die Quellen noch das [Markdown-Backup](KNOWLEDGE-B
 python -B -X utf8 68080-db/tests/test_kb.py -v
 ```
 
-Die Suche umfasst die lokalen Einzelartikel. Der Apollo-Bestand kommt mit der
-späteren Submodul-Integration hinzu.
+Die Suche zeigt lokale und externe Ergebnisse in getrennten Gruppen. Mit
+`--source local` oder `--source apollo` die Quelle wählen. Apollo-Entwürfe sind
+über `--all` zugänglich. Siehe [Apollo-Austausch](EXCHANGE.md).

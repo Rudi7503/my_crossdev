@@ -1,5 +1,5 @@
-format: 1
-digest: 911192c84d588c861b2b9c59342a5fc973a5ca77b4e237e145915eabffcdc876
+format: 2
+digest: 01b1af02c2ca6211f83b3c84fb61d2a91001fbee6dbc889404b43bf64c595484
 articles:
 - id: BP-AMMX-120
   version: 1
@@ -22,6 +22,10 @@ articles:
   - 29-wavelet-dwt.md
   - cores/core-11350/suites/dwt_opt_logs/DWT-011.run01.log
   - cores/core-11350/suites/dwt_opt_logs/DWT-012.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -50,6 +54,10 @@ articles:
   - 40-ammx-128.md
   - log-v6/V128-DUAL.run01.log
   - KNOWLEDGE-MAP.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -77,6 +85,10 @@ articles:
   - 40-ammx-128.md
   - 41-move-family.md
   - KNOWLEDGE-MAP.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -106,6 +118,10 @@ articles:
   - 03-ammx.md
   - seq/AMX-001.i
   - cores/core-11350/logs/AMX-001.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -135,6 +151,10 @@ articles:
   - 03-ammx.md
   - seq/AMX-002.i
   - cores/core-11350/logs/AMX-002.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -163,6 +183,10 @@ articles:
   - 03-ammx.md
   - seq/AMX-003.i
   - cores/core-11350/logs/AMX-003.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -191,6 +215,10 @@ articles:
   - 03-ammx.md
   - seq/AMX-004.i
   - cores/core-11350/logs/AMX-004.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -219,6 +247,10 @@ articles:
   - 03-ammx.md
   - seq/AMX-005.i
   - cores/core-11350/logs/AMX-005.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -247,6 +279,10 @@ articles:
   - 03-ammx.md
   - seq/AMX-006.i
   - cores/core-11350/logs/AMX-006.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -275,6 +311,10 @@ articles:
   - 03-ammx.md
   - seq/AMX-007.i
   - cores/core-11350/logs/AMX-007.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -303,6 +343,10 @@ articles:
   - 03-ammx.md
   - seq/AMX-008.i
   - cores/core-11350/logs/AMX-008.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -331,6 +375,10 @@ articles:
   sources:
   - 03-ammx.md
   - seq/AMX-009.i
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: false
   disputed: true
   safety: warning
@@ -359,6 +407,10 @@ articles:
   - 03-ammx.md
   - seq/AMX-010.i
   - cores/core-11350/logs/AMX-010.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -393,6 +445,10 @@ articles:
   - 34-complete-harness-v6-reference.md
   - ../AGENTS.md
   - seq/AMX-011.i
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: false
   disputed: true
   safety: prohibited
@@ -418,6 +474,10 @@ articles:
   - stereo
   sources:
   - 10-adpcm.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -443,6 +503,10 @@ articles:
   - endian
   sources:
   - 11-adpcm-candidates.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -473,6 +537,10 @@ articles:
   - seq/DCT-009.i
   - cores/core-11350/logs/DCT-009.run01.log
   - cores/core-11350/suites/dsp_opt_logs/DCT-109.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -504,6 +572,10 @@ articles:
   - measurements/v5-files/MEM-946.run01.log
   - seq/MEM-947.i
   - measurements/v5-files/MEM-947.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -535,6 +607,10 @@ articles:
   - measurements/v5-files/MEM-958.run01.log
   - seq/MEM-959.i
   - measurements/v5-files/MEM-959.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -566,6 +642,10 @@ articles:
   - measurements/v5-files/MEM-976.run01.log
   - seq/MEM-977.i
   - measurements/v5-files/MEM-977.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -592,6 +672,10 @@ articles:
   sources:
   - 47-a6000-adpcm.md
   - ../Projects/ADPCM_Decoder/tests/A6000-results.txt
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -624,6 +708,10 @@ articles:
   - measurements/v5-files/MEM-978.run01.log
   - seq/MEM-979.i
   - measurements/v5-files/MEM-979.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -650,6 +738,10 @@ articles:
   - inlining
   sources:
   - 46-a6000-audio.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: false
   disputed: false
   safety: normal
@@ -677,6 +769,10 @@ articles:
   sources:
   - 46-a6000-audio.md
   - KNOWLEDGE-MAP.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: false
   disputed: false
   safety: normal
@@ -708,6 +804,10 @@ articles:
   - measurements/v5-files/MEM-907.run01.log
   - seq/MEM-908.i
   - measurements/v5-files/MEM-908.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -739,6 +839,10 @@ articles:
   - measurements/v5-files/MEM-916.run01.log
   - seq/MEM-917.i
   - measurements/v5-files/MEM-917.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -770,6 +874,10 @@ articles:
   - measurements/v5-files/MEM-942.run01.log
   - seq/MEM-943.i
   - measurements/v5-files/MEM-943.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -801,6 +909,10 @@ articles:
   - measurements/v5-files/MEM-974.run01.log
   - seq/MEM-975.i
   - measurements/v5-files/MEM-975.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -835,6 +947,10 @@ articles:
   - measurements/v5-files/MEM-930.run01.log
   - seq/MEM-935.i
   - measurements/v5-files/MEM-935.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -869,6 +985,10 @@ articles:
   - measurements/v5-files/MEM-926.run01.log
   - seq/MEM-931.i
   - measurements/v5-files/MEM-931.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -894,6 +1014,10 @@ articles:
   - macl
   sources:
   - 46-a6000-audio.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: false
   disputed: false
   safety: normal
@@ -919,6 +1043,10 @@ articles:
   - scheduling
   sources:
   - 46-a6000-audio.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: false
   disputed: false
   safety: normal
@@ -945,6 +1073,10 @@ articles:
   sources:
   - 46-a6000-audio.md
   - KNOWLEDGE-MAP.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: false
   disputed: false
   safety: warning
@@ -973,6 +1105,10 @@ articles:
   - 12-matrix.md
   - seq/MAT-003.i
   - cores/core-11350/logs/MAT-003.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1000,6 +1136,10 @@ articles:
   - 13-fft.md
   - 03-ammx.md
   - ../AGENTS.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: warning
@@ -1028,6 +1168,10 @@ articles:
   - 14-dct.md
   - seq/DCT-001.i
   - cores/core-11350/logs/DCT-001.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1056,6 +1200,10 @@ articles:
   - 44-matrix-a6000-benchmark.md
   - log-v6/MAT-004_a6000.log
   - seq-v6/MAT-004.i
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1084,6 +1232,10 @@ articles:
   - 16-jpeg.md
   - seq/DCT-010.i
   - cores/core-11350/logs/DCT-010.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1112,6 +1264,10 @@ articles:
   - 17-mpeg.md
   - seq/DCT-011.i
   - cores/core-11350/logs/DCT-011.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: warning
@@ -1140,6 +1296,10 @@ articles:
   - 18-h264.md
   - seq/DCT-012.i
   - cores/core-11350/logs/DCT-012.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1168,6 +1328,10 @@ articles:
   - 19-sprite-blit.md
   - seq/BLT-001.i
   - cores/core-11350/logs/BLT-001.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1197,6 +1361,10 @@ articles:
   - 27-hurrican-blitting.md
   - seq/BLT-002.i
   - cores/core-11350/logs/BLT-002.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1227,6 +1395,10 @@ articles:
   - cores/core-11350/golden/pmula_golden.log
   - seq/BLT-003.i
   - cores/core-11350/logs/BLT-003.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1253,6 +1425,10 @@ articles:
   sources:
   - 23-rgb565-alpha.md
   - cores/core-11350/golden/rgb565_alpha.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1285,6 +1461,10 @@ articles:
   - cores/core-11350/logs/BLT-004.run01.log
   - seq/BLT-005.i
   - cores/core-11350/logs/BLT-005.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1312,6 +1492,10 @@ articles:
   - 27-hurrican-blitting.md
   - log-v6/HUR-057.log
   - log-v6/HUR-060.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1339,6 +1523,10 @@ articles:
   sources:
   - 27-hurrican-blitting.md
   - measurements/v5-files/Hurrican-Schockwelle-Vorberechnet-AB.csv
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1366,6 +1554,10 @@ articles:
   sources:
   - 35-saga-display-and-bandwidth.md
   - log-v6/SAGA-BW-001.log
+  components:
+  - saga-video-isabelle
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1391,6 +1583,10 @@ articles:
   - triple-buffering
   sources:
   - 36-vbl-frequencies-and-triple-buffering.md
+  components:
+  - saga-video-isabelle
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1418,6 +1614,10 @@ articles:
   - 37-water-ammx.md
   - log-v6/W2-G16.run01.log
   - log-v6/W2-P16.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1444,6 +1644,10 @@ articles:
   sources:
   - 39-water-reuse.md
   - log-v6/W4-REUSE.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1470,6 +1674,10 @@ articles:
   sources:
   - 42-water-premix.md
   - log-v6/W5-MIX.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1496,6 +1704,10 @@ articles:
   sources:
   - 43-water-strips.md
   - log-v6/W6-SPLIT.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1524,6 +1736,10 @@ articles:
   - 45-soft-lamp-pmula.md
   - 23-rgb565-alpha.md
   - log-v6/LAMP-PMULA.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1552,6 +1768,10 @@ articles:
   - measurements/v5-files/Hurrican-Cave-Postincrement.csv
   - measurements/v5-files/LINE0-PRE.post1.log
   - measurements/v5-files/LINE0-POST.post1.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1580,6 +1800,10 @@ articles:
   - 43-water-strips.md
   - 45-soft-lamp-pmula.md
   - KNOWLEDGE-MAP.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1608,6 +1832,10 @@ articles:
   - 06-memory.md
   - seq/MEM-001.i
   - cores/core-11350/logs/MEM-001.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1636,6 +1864,10 @@ articles:
   - 06-memory.md
   - seq/MEM-002.i
   - cores/core-11350/logs/MEM-002.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1664,6 +1896,10 @@ articles:
   - 06-memory.md
   - seq/MEM-003.i
   - cores/core-11350/logs/MEM-003.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1692,6 +1928,10 @@ articles:
   - 06-memory.md
   - seq/MEM-004.i
   - cores/core-11350/logs/MEM-004.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1720,6 +1960,10 @@ articles:
   - 06-memory.md
   - seq/MEM-005.i
   - cores/core-11350/logs/MEM-005.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1745,6 +1989,10 @@ articles:
   - cache
   sources:
   - 26-coding-guidelines.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1771,6 +2019,10 @@ articles:
   sources:
   - 30-memory-string-sorting.md
   - cores/core-11350/suites/str_logs/STR-001.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: false
   disputed: true
   safety: warning
@@ -1796,6 +2048,10 @@ articles:
   - prefetch
   sources:
   - 38-water-touch.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1823,6 +2079,10 @@ articles:
   - 41-move-family.md
   - log-v6/MF-M32.run01.log
   - log-v6/MF-R32.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: warning
@@ -1854,6 +2114,10 @@ articles:
   - measurements/v5-files/MEM-901.run01.log
   - seq/MEM-902.i
   - measurements/v5-files/MEM-902.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1888,6 +2152,10 @@ articles:
   - measurements/v5-files/MEM-937.run01.log
   - seq/MEM-938.i
   - measurements/v5-files/MEM-938.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1919,6 +2187,10 @@ articles:
   - measurements/v5-files/MEM-954.run01.log
   - seq/MEM-955.i
   - measurements/v5-files/MEM-955.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1947,6 +2219,10 @@ articles:
   - 07-patterns.md
   - seq/PAT-001.i
   - cores/core-11350/logs/PAT-001.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -1975,6 +2251,10 @@ articles:
   - 07-patterns.md
   - seq/PAT-002.i
   - cores/core-11350/logs/PAT-002.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2003,6 +2283,10 @@ articles:
   - 07-patterns.md
   - seq/PAT-003.i
   - cores/core-11350/logs/PAT-003.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2031,6 +2315,10 @@ articles:
   - 07-patterns.md
   - seq/PAT-004.i
   - cores/core-11350/logs/PAT-004.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2059,6 +2347,10 @@ articles:
   - 07-patterns.md
   - seq/PAT-005.i
   - cores/core-11350/logs/PAT-005.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2087,6 +2379,10 @@ articles:
   - 08-antipatterns.md
   - seq/ANTI-001.i
   - cores/core-11350/logs/ANTI-001.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2115,6 +2411,10 @@ articles:
   - 08-antipatterns.md
   - seq/ANTI-002.i
   - cores/core-11350/logs/ANTI-002.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2143,6 +2443,10 @@ articles:
   - 08-antipatterns.md
   - seq/ANTI-003.i
   - cores/core-11350/logs/ANTI-003.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2171,6 +2475,10 @@ articles:
   - 08-antipatterns.md
   - seq/ANTI-004.i
   - cores/core-11350/logs/ANTI-004.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2199,6 +2507,10 @@ articles:
   - 08-antipatterns.md
   - seq/ANTI-005.i
   - cores/core-11350/logs/ANTI-005.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2227,6 +2539,10 @@ articles:
   - 08-antipatterns.md
   - seq/ANTI-006.i
   - cores/core-11350/logs/ANTI-006.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2255,6 +2571,10 @@ articles:
   - 08-antipatterns.md
   - seq/ANTI-007.i
   - cores/core-11350/logs/ANTI-007.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2283,6 +2603,10 @@ articles:
   - 02-bonding.md
   - seq/BND-001.i
   - cores/core-11350/logs/BND-001.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2311,6 +2635,10 @@ articles:
   - 02-bonding.md
   - seq/BND-002.i
   - cores/core-11350/logs/BND-002.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2339,6 +2667,10 @@ articles:
   - 02-bonding.md
   - seq/BND-003.i
   - cores/core-11350/logs/BND-003.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2367,6 +2699,10 @@ articles:
   - 02-bonding.md
   - seq/BND-004.i
   - cores/core-11350/logs/BND-004.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2395,6 +2731,10 @@ articles:
   - 02-bonding.md
   - seq/BND-005.i
   - cores/core-11350/logs/BND-005.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2423,6 +2763,10 @@ articles:
   - 01-fusing.md
   - seq/FUS-001.i
   - cores/core-11350/logs/FUS-001.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2451,6 +2795,10 @@ articles:
   - 01-fusing.md
   - seq/FUS-002.i
   - cores/core-11350/logs/FUS-002.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2479,6 +2827,10 @@ articles:
   - 01-fusing.md
   - seq/FUS-003.i
   - cores/core-11350/logs/FUS-003.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2507,6 +2859,10 @@ articles:
   - 01-fusing.md
   - seq/FUS-004.i
   - cores/core-11350/logs/FUS-004.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2535,6 +2891,10 @@ articles:
   - 01-fusing.md
   - seq/FUS-005.i
   - cores/core-11350/logs/FUS-005.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2561,6 +2921,10 @@ articles:
   sources:
   - 28-corpus-optimizations.md
   - cores/core-11350/suites/fix_opt_logs/FIX-101.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2589,6 +2953,10 @@ articles:
   - 31-branchless-bst.md
   - cores/core-11350/suites_v6/bst_v6_logs/BST-002.run01.log
   - cores/core-11350/suites_v6/bst_v6_logs/BST-006.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2615,6 +2983,10 @@ articles:
   sources:
   - 32-harness-v6-and-bfly.md
   - 34-complete-harness-v6-reference.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2643,6 +3015,10 @@ articles:
   - 34-complete-harness-v6-reference.md
   - cores/core-11350/suites_v6/nop_v6_logs/NOP-001.run01.log
   - cores/core-11350/suites_v6/nop_v6_logs/NOP-009.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2668,6 +3044,10 @@ articles:
   - fusion
   sources:
   - 46-a6000-audio.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: false
   disputed: false
   safety: normal
@@ -2696,6 +3076,10 @@ articles:
   - 04-register.md
   - seq/REG-001.i
   - cores/core-11350/logs/REG-001.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2724,6 +3108,10 @@ articles:
   - 04-register.md
   - seq/REG-002.i
   - cores/core-11350/logs/REG-002.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2752,6 +3140,10 @@ articles:
   - 04-register.md
   - seq/REG-003.i
   - cores/core-11350/logs/REG-003.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2780,6 +3172,10 @@ articles:
   - 04-register.md
   - seq/REG-004.i
   - cores/core-11350/logs/REG-004.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2808,6 +3204,10 @@ articles:
   - 04-register.md
   - seq/REG-005.i
   - cores/core-11350/logs/REG-005.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2836,6 +3236,10 @@ articles:
   - 05-timing.md
   - seq/TIM-001.i
   - cores/core-11350/logs/TIM-001.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2864,6 +3268,10 @@ articles:
   - 05-timing.md
   - seq/TIM-002.i
   - cores/core-11350/logs/TIM-002.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2892,6 +3300,10 @@ articles:
   - 05-timing.md
   - seq/TIM-003.i
   - cores/core-11350/logs/TIM-003.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2920,6 +3332,10 @@ articles:
   - 05-timing.md
   - seq/TIM-004.i
   - cores/core-11350/logs/TIM-004.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2948,6 +3364,10 @@ articles:
   - 05-timing.md
   - seq/TIM-005.i
   - cores/core-11350/logs/TIM-005.run01.log
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: normal
@@ -2976,6 +3396,10 @@ articles:
   - 09-harness.md
   - ../AGENTS.md
   - harness-v5.asm
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: warning
@@ -3004,6 +3428,10 @@ articles:
   - 34-complete-harness-v6-reference.md
   - ../AGENTS.md
   - HANDOFF.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: false
   disputed: true
   safety: warning
@@ -3031,6 +3459,10 @@ articles:
   sources:
   - 38-water-touch.md
   - seq-v6/W3-T16.i
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: false
   disputed: true
   safety: warning
@@ -3056,6 +3488,10 @@ articles:
   - vasm
   sources:
   - 46-a6000-audio.md
+  components:
+  - toolchain
+  basis:
+  - other
   in_force: false
   disputed: false
   safety: warning
@@ -3085,6 +3521,10 @@ articles:
   - 47-a6000-adpcm.md
   - 46-a6000-audio.md
   - ../Projects/ADPCM_Decoder/tests/A6000-results.txt
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: warning
@@ -3113,6 +3553,10 @@ articles:
   - 09-harness.md
   - 46-a6000-audio.md
   - ../AGENTS.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: warning
@@ -3140,6 +3584,10 @@ articles:
   - 09-harness.md
   - ../AGENTS.md
   - KNOWLEDGE-MAP.md
+  components:
+  - toolchain
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: warning
@@ -3167,6 +3615,10 @@ articles:
   - 47-a6000-adpcm.md
   - ../Projects/ADPCM_Decoder/tests/A6000-results.txt
   - KNOWLEDGE-MAP.md
+  components:
+  - cpu-68080
+  basis:
+  - other
   in_force: true
   disputed: false
   safety: warning

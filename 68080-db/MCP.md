@@ -19,7 +19,9 @@ command = 'C:\Python314\python.exe'
 args = ['-B', '-X', 'utf8', 'D:\programmier_ordner\my_crossdev\68080-db\mcp\server.py', '--allow-drafts']
 ```
 
-Ohne `--allow-drafts` stehen ausschließlich die acht Abfragewerkzeuge bereit.
+Ohne `--allow-drafts` stehen die 16 Abfrage- und Vorschauwerkzeuge bereit.
+Siehe [Apollo-Austausch](EXCHANGE.md) für die acht zusätzlichen Werkzeuge,
+die Sitzungsautomatik und die Möglichkeit, sie abzuschalten.
 Der Suchindex und der YAML-Katalog können bei Bedarf neu erzeugt werden.
 
 ## Optionales HTTP
