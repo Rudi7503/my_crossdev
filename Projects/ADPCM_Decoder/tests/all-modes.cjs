@@ -1,9 +1,10 @@
 // All 18 ADPX modes on complete stereo MP3s. No audio written to disk.
-// From Projects/ADPCM_Decoder: node tests/all-modes.cjs 23 [file.mp3 ...]
+// From Projects/ADPCM_Decoder: node tests/all-modes.cjs 24 [file.mp3 ...]
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {verify}=require('./verify-adpx.cjs');
-const [version='23',...files]=process.argv.slice(2);
+const {weighted}=require('./weighted24.cjs');
+const [version='24',...files]=process.argv.slice(2);
 if(!files.length) files.push('Kakao_bei_Lotte.mp3','Satt_und_stolz.mp3');
 const worker=fs.readFileSync('Encoder_V'+version+'.html','utf8').split('type="javascript/worker">')[1].split('</script>')[0];
 let output;
@@ -45,11 +46,16 @@ async function decode(page,file){
         return new Int16Array(b.buffer,b.byteOffset,b.byteLength/2);
     });
 }
+function psychoFields(p){
+    return [p.nmr,p.tail,p.disturbed,p.at,p.ehs,p.onset.count,p.onset.preDbfs??'',p.onset.attackDb??'',
+        p.spatial?.icld??'',p.spatial?.icpd??'',p.spatial?.icc??'',p.masked,p.score??'',p.repaired??0];
+}
+const psyHeader=',nmr_db,worst1_db,disturbed_pct,worst_at_s,ehs_pct,attacks,pre_dbfs,attack_db,icld_db,icpd_deg,icc,mask32,psy_score,repaired';
 async function main(){
     const browser=await chromium.launch({channel:'chrome',headless:true});
     try{
         const page=await browser.newPage();
-        let rows=['source,mode,channels,frames,bytes,ms,realtime,snr_db,segment_db,lp_snr_db,band_distance_db,peak,ms_clips,verify'+(probe?',start,shape,actual_shape,pre_rms,masked,refined':'')];
+        let rows=['source,mode,channels,frames,bytes,ms,realtime,snr_db,segment_db,lp_snr_db,band_distance_db,peak,ms_clips,verify'+(probe?',start,shape,actual_shape,pre_rms,masked,refined':'')+(+version>=24?psyHeader+',weighted_dbfs':'')];
         for(const file of files){
             const [left,right]=await decode(page,file);
             for(const offset of (probe?[0,Math.round((file.includes('Satt')?7.63:8.1)*44100)]:[0])){
@@ -95,7 +101,7 @@ async function main(){
                         if(channels===2)pre+=(d.fpgaR_raw[i]*32768-o.arrR[i])**2;
                     }
                     const row=[path.basename(file,'.mp3'),bps+type,channels,count,d.adpxFile.length,ms,count/44.1/ms,
-                        m.snr,m.segment,m.lpSNR,m.bandDistance,m.maxErr,m.clipped,'PASS',...(probe?[offset,shape,d.shape??shape,offset?'':Math.sqrt(pre/(64*channels)),m.masked??'',m.refined??0]:[])]
+                        m.snr,m.segment,m.lpSNR,m.bandDistance,m.maxErr,m.clipped,'PASS',...(probe?[offset,shape,d.shape??shape,offset?'':Math.sqrt(pre/(64*channels)),m.masked??'',m.refined??0]:[]),...(+version>=24?[...psychoFields(m.psy),weighted(o,d)]:[])]
                         .map(v=>typeof v==='number'&&!Number.isInteger(v)?v.toFixed(3):v).join(',');
                     rows.push(row);
                     fs.writeFileSync(log,rows.join('\n')+'\n');
@@ -106,4 +112,5 @@ async function main(){
         assert.equal(rows.length-1,18*files.length*(probe?2:1));
     }finally{await browser.close()}
 }
-main().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={decode,modes,psychoFields,psyHeader};
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});

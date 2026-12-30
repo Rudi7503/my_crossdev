@@ -1,0 +1,5 @@
+6 Bit L/R 0 1 8192 639.90 ms 37.175 dB
+6 Bit L/R 2048 1 8192 349.80 ms 36.817 dB
+6 Bit L/R 0 4 8192 1326.90 ms 37.175 dB
+5/3 Bit M/S 0 12 8192 2637.40 ms 31.340 dB
+PASS browser controls, bitstreams, ABX logic and JSON

@@ -1,0 +1,2 @@
+PASS 18 formats, deterministic re-encoding, improved channel sections 19
+PASS automatic 32-band scoring, short buffers and 12 candidates per run
