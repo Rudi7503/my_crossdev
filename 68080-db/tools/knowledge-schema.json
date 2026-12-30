@@ -1,0 +1,13 @@
+{
+  "type": ["reference", "best-practice", "pitfall", "guide", "example", "convention", "lesson"],
+  "status": ["draft", "reviewed", "verified", "deprecated"],
+  "origin": ["human", "ai-assisted", "official"],
+  "components": ["cpu-68080", "saga-video-isabelle", "saga-audio-arne", "saga-dma-anni", "saga-3d-maggie", "libraries", "devs", "filesys", "commands", "datatypes", "toolchain", "hardware", "general"],
+  "basis": ["core-developer", "measured", "official", "source-code", "other"],
+  "os": ["any", "apolloos-r10", "amigaos-3.9", "amigaos-3.2"],
+  "mode": ["any", "os-friendly", "os-takeover"],
+  "board": ["any", "v4-standalone", "v4-unicorn", "v4-icedrake", "v4-manticore", "v4-firebird"],
+  "verification": ["unverified", "documented", "measured", "tolerance_pass", "bit_exact"],
+  "safety": ["normal", "warning", "prohibited"],
+  "harness": ["v5", "v6", "project"]
+}
