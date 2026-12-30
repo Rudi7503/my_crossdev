@@ -1,5 +1,7 @@
 # A6000 · UniCorn · Core 12900
 
+[68080 Best Practices](../../68080-best-practices.md) · [AMMX-Breiten](../../68080-best-practices.md#bp-ammx-131-v1) · [MOVE32](../../68080-best-practices.md#bp-memory-132-v1)
+
 [Wissensübersicht](../../KNOWLEDGE-MAP.md) · [MP2 und MP3](../../46-a6000-audio.md) · [ADPCM](../../47-a6000-adpcm.md)
 
 PCR 1088/1 und VCoreRev 12900 gehören zu den dokumentierten Audioläufen.
