@@ -4,28 +4,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {chromium}=require('playwright');
 const {verify}=require('./verify-adpx.cjs');
 const {weighted}=require('./weighted24.cjs');
-const [version='24',...files]=process.argv.slice(2);
-if(!files.length) files.push('Kakao_bei_Lotte.mp3','Satt_und_stolz.mp3');
-const worker=fs.readFileSync('Encoder_V'+version+'.html','utf8').split('type="javascript/worker">')[1].split('</script>')[0];
-let output;
-const self={postMessage:d=>{if(d.type==='done') output=d}};
-new Function('self',worker)(self);
 const modes=[];
 for(const b of [2,3,4,5,6]) for(const type of ['Mono','LR','MS']) modes.push([b,type]);
 for(const b of [32,42,53]) modes.push([b,'MS']);
-// Set ADPX_STAGE for one-second measurements (median of 3) in a separate CSV.
-// ADPX_PROBE=1 selects two 8192-frame excerpts from each default recording.
-const stage=process.env.ADPX_STAGE;
-const probe=process.env.ADPX_PROBE==='1', shape=Number(process.env.ADPX_SHAPE||0);
-const refine=Number(process.env.ADPX_REFINE??3);
-if(probe||shape||refine!==3) assert(stage,'Separate log required');
-assert([0,1,3,5].includes(refine));
-assert([0,1,2,512,1024,2048,4096].includes(shape));
-if(stage&&(!/^[a-z0-9_-]+$/i.test(stage)||/^v[0-9]+$/i.test(stage)))throw Error('Invalid stage');
-// Short comparisons can override the width without changing the full-run defaults.
-const beam=stage&&process.env.ADPX_BEAM?Number(process.env.ADPX_BEAM):(+version>=22?12:8);
-assert([4,8,12,16,32,64].includes(beam));
-const log='tests/all-modes-'+(stage||'v'+version)+'.csv';
 async function decode(page,file){
     const data=fs.readFileSync(file).toString('base64');
     const pcm=await page.evaluate(async data=>{
@@ -52,6 +33,25 @@ function psychoFields(p){
 }
 const psyHeader=',nmr_db,worst1_db,disturbed_pct,worst_at_s,ehs_pct,attacks,pre_dbfs,attack_db,icld_db,icpd_deg,icc,mask32,psy_score,repaired';
 async function main(){
+    const [version='24',...files]=process.argv.slice(2);
+    if(!files.length) files.push('Kakao_bei_Lotte.mp3','Satt_und_stolz.mp3');
+    const worker=fs.readFileSync('Encoder_V'+version+'.html','utf8').split('type="javascript/worker">')[1].split('</script>')[0];
+    let output;
+    const self={postMessage:d=>{if(d.type==='done') output=d}};
+    new Function('self',worker)(self);
+    // Set ADPX_STAGE for one-second measurements (median of 3) in a separate CSV.
+    // ADPX_PROBE=1 selects two 8192-frame excerpts from each default recording.
+    const stage=process.env.ADPX_STAGE;
+    const probe=process.env.ADPX_PROBE==='1', shape=Number(process.env.ADPX_SHAPE||0);
+    const refine=Number(process.env.ADPX_REFINE??3);
+    if(probe||shape||refine!==3) assert(stage,'Separate log required');
+    assert([0,1,3,5].includes(refine));
+    assert([0,1,2,512,1024,2048,4096].includes(shape));
+    if(stage&&(!/^[a-z0-9_-]+$/i.test(stage)||/^v[0-9]+$/i.test(stage)))throw Error('Invalid stage');
+    // Short comparisons can override the width without changing the full-run defaults.
+    const beam=stage&&process.env.ADPX_BEAM?Number(process.env.ADPX_BEAM):(+version>=22?12:8);
+    assert([4,8,12,16,32,64].includes(beam));
+    const log='tests/all-modes-'+(stage||'v'+version)+'.csv';
     const browser=await chromium.launch({channel:'chrome',headless:true});
     try{
         const page=await browser.newPage();
