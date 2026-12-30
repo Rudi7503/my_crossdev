@@ -1,0 +1,213 @@
+"""Local MCP tools. Inputs select IDs, never arbitrary filesystem paths."""
+from contextlib import closing
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import sys
+from uuid import uuid4
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import kb
+import check_log
+from check_knowledge import require
+
+STRING = {"type": "string", "minLength": 1, "maxLength": 256}
+NUMBER = {"type": "integer", "minimum": 1}
+ID = {"id": dict(STRING, description="Knowledge ID, e.g. BP-AMX-011")}
+SCOPE = {"core": NUMBER, "board": dict(STRING, enum=[*kb.BOARDS, *kb.VALUES["board"]])}
+TOOLS = {}
+
+
+def tool(name, description, fields=None, required=()):
+    def register(func):
+        schema = dict(type="object", properties=fields or {}, required=list(required),
+                      additionalProperties=False)
+        spec = dict(name=name, description=description, inputSchema=schema,
+                    annotations=dict(readOnlyHint=name != "kb_create_draft",
+                                     destructiveHint=False, openWorldHint=False))
+        TOOLS[name] = spec, func
+        return func
+    return register
+
+
+def call(name, args, *, drafts=False, root=ROOT):
+    require(isinstance(name, str) and name in TOOLS, "Unknown tool")
+    require(name != "kb_create_draft" or drafts, "Draft creation disabled")
+    spec, func = TOOLS[name]
+    schema = spec["inputSchema"]
+    fields = schema["properties"]
+    require(isinstance(args, dict) and set(schema["required"]) <= args.keys() <= fields.keys(),
+            "Invalid or missing arguments")
+    for key, value in args.items():
+        field = fields[key]
+        kind = {"string": str, "integer": int, "boolean": bool}[field["type"]]
+        require(type(value) is kind, f"Invalid type: {key}")
+        if kind is str:
+            require(value.strip() and len(value) <= field["maxLength"] and "\0" not in value, key)
+        if kind is int:
+            require(1 <= value <= field.get("maximum", 2147483647), key)
+        if "enum" in field:
+            require(value in field["enum"], key)
+    return func(root=root, **args)
+
+
+@tool("kb_search", "Search 68080 articles. Always inspect warnings as well as results.",
+      dict(SCOPE, query=STRING, limit=dict(NUMBER, maximum=50), in_force={"type": "boolean", "default": True},
+           verification=dict(STRING, enum=kb.VALUES["verification"])), ["query"])
+def search(root, query, **options):
+    return kb.search(query, root=root, **options)
+
+
+@tool("kb_get", "Read a complete article by ID and optional version.", dict(ID, version=NUMBER), ["id"])
+def get(root, id, version=None):
+    return kb.get(id, version, root)
+
+
+@tool("kb_stats", "Count articles, versions, conflicts and drafts.")
+def stats(root):
+    return kb.stats(root)
+
+
+@tool("kb_history", "Show all versions and replacement links for one knowledge ID.", ID, ["id"])
+def history(root, id):
+    with closing(kb.read_only(kb.build(root))) as conn:
+        versions = [json.loads(row[0]) for row in conn.execute(
+            "SELECT metadata FROM articles WHERE ident=?", (id.upper(),))]
+    require(versions, "Unknown knowledge ID")
+    return {"versions": sorted(versions, key=lambda row: row["version"])}
+
+
+@tool("kb_conflicts", "List unresolved findings in the selected scope.", dict(SCOPE, query=STRING))
+def conflicts(root, query="", **scope):
+    warnings = kb.search(query, root=root, **scope)["warnings"]
+    return {"conflicts": [w for w in warnings if w["disputed"]]}
+
+
+@tool("kb_preflight", "Review hardware scope, safety rules and all outstanding warnings before ASM work.",
+      SCOPE, ["core", "board"])
+def preflight(root, core, board):
+    board = kb.BOARDS.get(board, board)
+    require(board != "any", "Specify the actual board")
+    scoped = kb.search(root=root, core=core, board=board, in_force=False, limit=1_000_000)
+    known = any(x["applies_to"]["core"] == f"Core {core}" and
+                board in x["applies_to"]["board"] for x in scoped["results"])
+    return dict(core=core, board=board, exact_profile_found=known, execution_authorized=False,
+                rules=["AGENTS.md und Hardwareidentität vor Ausführung prüfen.",
+                       "C mit GCC 6.5: -O2 -m68020 -m68881 -ffast-math -fomit-frame-pointer -noixemul.",
+                       "ASM: vasm -m68080. Kein BFLYW. PADDW und PSUBW verwenden.",
+                       "Registerplan, Stack, Argumente, D2–D7/A2–A6/FP2–FP7 und Sprungziele prüfen.",
+                       "C-Vergleich diff = 0, Harness v5, 100 Warmups und 100 Messungen unter Forbid().",
+                       "CCC, IEP1/2/3, DCH/DCM, BPC/BPW, IPC und Pipe-Anteile dokumentieren."],
+                warnings=scoped["warnings"])
+
+
+def code_id(value):
+    value = value.upper()
+    require(re.fullmatch(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+", value), "Expected a sequence ID such as FUS-001")
+    return value
+
+
+def checked(root, path):
+    require(path.is_file() and path.resolve() == root.resolve() / path.relative_to(root),
+            "File missing or linked outside its original location")
+    return path
+
+
+def caution(ident):
+    return {"AMX-009": "Skalares Maximum, kein PAVGB-Nachweis.",
+            "AMX-011": "PACKSSWB, kein BFLYW-Nachweis. BFLYW bleibt gesperrt.",
+            "W3-T16": "Korrigierte Fassung wartet auf Nachmessung. Alte Messung ungültig."}.get(ident)
+
+
+@tool("kb_sequence", "Read assembly source by sequence ID (e.g. FUS-001), without executing it.",
+      {"id": STRING, "harness": dict(STRING, enum=["v5", "v6"])}, ["id"])
+def sequence(root, id, harness=None):
+    ident = code_id(id)
+    sources = []
+    locations = ["seq", "seq-v6"]
+    if harness == "v5":
+        locations = ["seq"]
+    if harness == "v6":
+        locations = ["seq-v6"]
+        if not (root / "seq-v6" / (ident + ".i")).exists() and any(
+                (root / "log-v6").glob(ident + "[._]*log")):
+            locations = ["seq"]
+    for location in locations:
+        path = root / location / (ident + ".i")
+        if path.is_file():
+            raw = checked(root, path).read_bytes()
+            sources.append(dict(path=path.relative_to(root).as_posix(), sha256=sha256(raw).hexdigest(),
+                                text=raw.decode("utf-8-sig", errors="replace")))
+    require(sources, "No matching sequence file")
+    return dict(id=ident, sources=sources, warning=caution(ident))
+
+
+def counters(path):
+    ident, baseline, _, summary, identity = check_log.parse(path)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    perf = [line.split(";") for line in lines if line.startswith("PERF;")]
+    require(len(perf) == 1, "Missing or ambiguous PERF")
+    values = dict(zip(perf[0][2::2], map(int, perf[0][3::2])))
+    pipes = [values["IEP" + str(i)] for i in range(1, 4)]
+    total = sum(pipes)
+    return dict(id=ident, baseline=baseline, raw_min_max_avg=summary, pcr_revision_vcore=identity,
+                counters=values, ipc=total / values["CCC"] if values["CCC"] else None,
+                pipe_percent=[100 * x / total if total else None for x in pipes])
+
+
+@tool("kb_measurements", "Read existing v5/v6 logs by sequence ID, including all PERF counters. No hardware runs.",
+      {"id": STRING, "core": NUMBER, "run": dict(NUMBER, maximum=99),
+       "harness": dict(STRING, enum=["v5", "v6"])}, ["id"])
+def measurements(root, id, core=None, run=None, harness=None):
+    ident = code_id(id)
+    rows, rejected = [], []
+    locations = [(p, "v5", int(p.parent.name[5:])) for p in (root / "cores").glob("core-*/logs")
+                 if p.parent.name[5:].isdigit()]
+    locations += [(root / "measurements/v5-files", "v5", None), (root / "log-v6", "v6", None)]
+    for folder, version in (("suites", "v5"), ("suites_v6", "v6")):
+        locations.extend((p, version, 11350) for p in sorted(
+            (root / "cores/core-11350" / folder).glob("*_logs")))
+    for directory, version, archive_core in locations:
+        if (harness and version != harness) or (core and archive_core and core != archive_core):
+            continue
+        for path in sorted(directory.glob(ident + "*.log")):
+            match = re.fullmatch(re.escape(ident) + r"(?:_a6000)?(?:\.run([0-9]{2}))?\.log", path.name)
+            if not match or (run and int(match[1] or 1) != run):
+                continue
+            relative = path.relative_to(root).as_posix()
+            try:
+                row = counters(checked(root, path))
+                require(row["id"] == ident, "Mismatched log ID")
+                # Only map known series. A VCoreRev alone is not an Apollo build ID.
+                target = archive_core
+                identity = row["pcr_revision_vcore"]
+                if target is None and identity == ("1088", "1", "12900"):
+                    if (re.fullmatch(r"MEM-9[0-7][0-9]", ident) or "_a6000" in path.name
+                            or (root / "seq-v6" / (ident + ".i")).is_file()):
+                        target = 12900
+                if target is None and identity == ("1088", "1", "11350") and ident.startswith(("HUR-", "SAGA-")):
+                    target = 11350
+                if core is None or core == target:
+                    rows.append(dict(row, path=relative, core=target, harness=version))
+            except (ValueError, OSError) as exc:
+                rejected.append(dict(path=relative, reason=str(exc)))
+    return dict(id=ident, measurements=rows, rejected=rejected, warning=caution(ident))
+
+
+@tool("kb_create_draft", "Save an unapproved proposal locally. Never activates or publishes knowledge.",
+      {"title": STRING, "body": dict(STRING, maxLength=16000), "source": STRING, **SCOPE},
+      ["title", "body", "source", "core", "board"])
+def create_draft(root, title, body, source, core, board):
+    folder = root / "exchange/drafts"
+    require(folder.resolve() == root.resolve() / "exchange/drafts" and folder.is_dir(), "Invalid inbox")
+    proposal = uuid4().hex
+    meta = dict(proposal=proposal, status="draft", in_force=False, origin="ai-assisted",
+                title=title, core=core, board=kb.BOARDS.get(board, board), source=source)
+    path = folder / (proposal + ".md")
+    with path.open("x", encoding="utf-8", newline="\n") as f:
+        f.write("---\n" + yaml.safe_dump(meta, allow_unicode=True) + "---\n\n" + body + "\n")
+    return dict(proposal=proposal, path=path.relative_to(root).as_posix(), in_force=False)
