@@ -1,12 +1,12 @@
 // All 18 formats, two local tracks. Use V24_JOBS=1 for serial timing.
-// Pass 25 to test its music preset and check unaffected modes against V24.
+// Pass 25 or 26 to check unaffected modes against the preceding version.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {isMainThread,Worker,workerData,parentPort}=require('node:worker_threads');
 const {weighted}=require('./weighted24.cjs');
 const {verify}=require('./verify-adpx.cjs');
 const {decode,modes,psychoFields,psyHeader}=require('./all-modes.cjs');
 const version=isMainThread?(process.argv[2]||'24'):workerData.version;
-assert(['24','25'].includes(version));
+assert(['24','25','26'].includes(version));
 const log='tests/all-modes-v'+version+'-final.csv';
 function batch({left,right,name,part,jobs}){
     const html=fs.readFileSync('Encoder_V'+version+'.html','utf8');
@@ -16,7 +16,7 @@ function batch({left,right,name,part,jobs}){
     const worker={postMessage(d){if(d.type==='done')out=d}};
     new Function("self",source)(worker);
     const mono=Int16Array.from(left,(v,i)=>Math.round((v+right[i])/2));
-    const previous=fs.readFileSync(version==='24'?'tests/all-modes-v23.csv':'tests/all-modes-v24-final.csv','utf8').trim().split(/\r?\n/).slice(1).map(l=>l.split(','));
+    const previous=fs.readFileSync(version==='24'?'tests/all-modes-v23.csv':'tests/all-modes-v'+(+version-1)+'-final.csv','utf8').trim().split(/\r?\n/).slice(1).map(l=>l.split(','));
     for(let index=part;index<modes.length;index+=jobs){
         const [bps,type]=modes[index], channels=type==='Mono'?1:2, count=left.length;
         const o={arrL:channels===1?mono:left,arrR:channels===1?new Int16Array(0):right,count,
@@ -36,7 +36,7 @@ function batch({left,right,name,part,jobs}){
         if(version==='24'){
             assert.equal(b.snr.toFixed(3),Number(old[7]).toFixed(3));
             assert.equal(b.clipped,+old[12]);
-        }else if(![2,32,42].includes(bps)){
+        }else if(!(version==='26'?[3,32,53]:[2,32,42]).includes(bps)){
             assert.equal(+m.snr.toFixed(6),+old[7]);
             assert.equal(m.clipped,+old[12]);
             assert.equal(+p.score.toFixed(6),+old[26]);

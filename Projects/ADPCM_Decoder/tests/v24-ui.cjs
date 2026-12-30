@@ -23,7 +23,7 @@ function diagnostic(){
 }
 async function main(){
     const version=Number(process.env.ADPX_VERSION||24);
-    assert([24,25].includes(version));
+    assert([24,25,26].includes(version));
     const browser=await chromium.launch({channel:'chrome',headless:true});
     try{
         const page=await browser.newPage(), errors=[];
@@ -39,7 +39,7 @@ async function main(){
                 const pcm=a=>Array.from(a,x=>Math.max(-32768,Math.min(32767,Math.round(x*32768))));
                 return {bps:h.bps,channels,arrL:pcm(originalL),arrR:pcm(originalR),sampleRate,count:h.frames,
                     adpxFile:Array.from(h.adpxFile),fpgaL_raw:Array.from(h.lRaw),fpgaR_raw:Array.from(h.rRaw),
-                    name:h.name,twoBit:h.twoBit,shape:h.actualShape,refine:h.refine,candidates:h.candidates,ms:h.ms,snr:h.metrics.snr};
+                    name:h.name,twoBit:h.twoBit,threeBit:h.threeBit,twoDepth:h.twoDepth,shape:h.actualShape,refine:h.refine,candidates:h.candidates,ms:h.ms,snr:h.metrics.snr};
             });
             row.adpxFile=Uint8Array.from(row.adpxFile);
             verify(row,row);
@@ -88,7 +88,7 @@ async function main(){
         await page.evaluate(()=>{listen(0);listen(1);listen(2)});
         await page.getByText('Kein Unterschied',{exact:true}).click();
         assert.match(await page.innerText('#verdict'),/A = #/);
-        if(version===25){
+        if(version>=25){
             assert(await page.isDisabled('#cfg-two'));
             await page.uncheck('#auto');
             await page.selectOption('#cfg-dns','0');
@@ -97,13 +97,35 @@ async function main(){
             const music=await read(5);
             assert.equal(music.twoBit,'music');
             assert.match(music.name,/Klang/);
+            if(version===26){
+                assert(await page.isDisabled('#cfg-three'));
+                assert.equal(music.twoDepth,2);
+                await page.selectOption('#cfg-depth','4');
+                const extended=await read(5);
+                assert.equal(extended.twoDepth,4);
+                assert.match(extended.name,/4 Schritte/);
+            }
             for(const profile of ['snr','classic']){
                 await page.selectOption('#cfg-two',profile);
                 const row=await read(5);
                 assert.equal(row.twoBit,profile);
                 assert.notDeepEqual(row.adpxFile,music.adpxFile);
             }
+            if(version===26)assert(await page.isDisabled('#cfg-depth'));
             await page.selectOption('#cfg-bps','3');
+            if(version===26){
+                assert(await page.isEnabled('#cfg-three'));
+                const music3=await read(5);
+                assert.equal(music3.threeBit,'music');
+                assert.equal(music3.twoDepth,null);
+                for(const profile of ['snr','classic']){
+                    await page.selectOption('#cfg-three',profile);
+                    const row=await read(5);
+                    assert.equal(row.threeBit,profile);
+                    assert.notDeepEqual(row.adpxFile,music3.adpxFile);
+                }
+                await page.selectOption('#cfg-three','music');
+            }
             assert(await page.isDisabled('#cfg-two'));
             await page.check('#auto');
             assert(await page.isEnabled('#cfg-two'));
@@ -115,6 +137,15 @@ async function main(){
             const side=await read(5);
             assert.match(side.name,/3\/2 Bit M\/S .*ohne Zusatzgewichtung/);
             assert.equal(side.twoBit,'music');
+            if(version===26){
+                assert.equal(side.threeBit,'music');
+                assert.equal(side.twoDepth,null);
+                assert(await page.isDisabled('#cfg-depth'));
+                await page.selectOption('#cfg-bps','53');
+                assert(await page.isDisabled('#cfg-two'));
+                assert(await page.isEnabled('#cfg-three'));
+                assert.equal((await read(5)).threeBit,'music');
+            }
         }
         const download=page.waitForEvent('download');
         await page.getByText('Messprotokoll als JSON').click();
@@ -123,7 +154,12 @@ async function main(){
         const log=JSON.parse(require('node:fs').readFileSync(await json.path(),'utf8'));
         const runs=log.filter(r=>r.version===version);
         if(version===24)assert.equal(runs.length,4);
-        else assert.deepEqual(runs.filter(r=>r.bps===2).map(r=>r.twoBit),['music','snr','classic']);
+        else if(version===25)assert.deepEqual(runs.filter(r=>r.bps===2).map(r=>r.twoBit),['music','snr','classic']);
+        else{
+            assert(runs.some(r=>r.twoDepth===4&&r.bps===2));
+            assert(runs.some(r=>r.bps===32&&r.threeBit==='music'&&r.twoBit==='music'));
+            for(const profile of ['music','snr','classic'])assert(runs.some(r=>r.bps===3&&r.threeBit===profile));
+        }
         assert.equal(log.filter(r=>r.test==='ABX').length,2);
         assert.equal(log.filter(r=>r.test==='AB').length,1);
         assert(log[0].metrics.psy.bands.length===32);
