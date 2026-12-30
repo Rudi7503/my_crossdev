@@ -1,0 +1,3175 @@
+format: 1
+digest: 911192c84d588c861b2b9c59342a5fc973a5ca77b4e237e145915eabffcdc876
+articles:
+- id: BP-AMMX-120
+  version: 1
+  path: knowledge/ammx/bp-ammx-120-v1.md
+  sha256: 2947c352776a929d7a6e104a6a1f39b82ae0d75c881ac8263fe256d53fd587a6
+  selected: true
+  title: Wavelet-Schleifen getrennt entrollen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - wavelet
+  - lifting
+  sources:
+  - 29-wavelet-dwt.md
+  - cores/core-11350/suites/dwt_opt_logs/DWT-011.run01.log
+  - cores/core-11350/suites/dwt_opt_logs/DWT-012.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMMX-131
+  version: 1
+  path: knowledge/ammx/bp-ammx-131-v1.md
+  sha256: 9ff3fafd7a856dd90a57d6ef277f229d4f0e0eceba353f9719e62662d1a811fd
+  selected: true
+  title: PAVGB und PADDUSB ändern acht Bytes
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - ammx128
+  - vector
+  - width
+  sources:
+  - 40-ammx-128.md
+  - log-v6/V128-DUAL.run01.log
+  - KNOWLEDGE-MAP.md
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMMX-155
+  version: 1
+  path: knowledge/ammx/bp-ammx-155-v1.md
+  sha256: f88bf01eae6fef4dc6d6cf44494eca1b585cdb946789aec3d23e1401378dcd8a
+  selected: true
+  title: Farben der Decoder-Tabelle einordnen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - decoder
+  - width
+  sources:
+  - 40-ammx-128.md
+  - 41-move-family.md
+  - KNOWLEDGE-MAP.md
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMX-001
+  version: 1
+  path: knowledge/ammx/bp-amx-001-v1.md
+  sha256: 25689270cac57ede63b49c1011aa9e1c72f8a4880f6fc2563093f37aa78630a4
+  selected: true
+  title: 64-Bit-LOAD/STORE statt zwei 32-Bit-Moves
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - vector
+  - load
+  - store
+  - AMX-001
+  sources:
+  - 03-ammx.md
+  - seq/AMX-001.i
+  - cores/core-11350/logs/AMX-001.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMX-002
+  version: 1
+  path: knowledge/ammx/bp-amx-002-v1.md
+  sha256: 722da97701cf69371e7a99a3802202a0391e7e1a5d28f205148296478039c12b
+  selected: true
+  title: Acht Byte-Additionen mit PADDB
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - byte
+  - addition
+  - wrap
+  - AMX-002
+  sources:
+  - 03-ammx.md
+  - seq/AMX-002.i
+  - cores/core-11350/logs/AMX-002.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMX-003
+  version: 1
+  path: knowledge/ammx/bp-amx-003-v1.md
+  sha256: 0f0fc42ae5395143c09c995a6f85df0c87ff21e13072846907776731e5f6db27
+  selected: true
+  title: Sättigende unsigned Byte-Adds mit PADDUSB
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - saturation
+  - unsigned
+  - AMX-003
+  sources:
+  - 03-ammx.md
+  - seq/AMX-003.i
+  - cores/core-11350/logs/AMX-003.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMX-004
+  version: 1
+  path: knowledge/ammx/bp-amx-004-v1.md
+  sha256: 91af03d3cb412448d4cf63ade5fc68cc82fb444b3c743f778a14b141dbb77017
+  selected: true
+  title: Branchless Byte-Auswahl mit PCMPGTB + BSEL
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - mask
+  - select
+  - AMX-004
+  sources:
+  - 03-ammx.md
+  - seq/AMX-004.i
+  - cores/core-11350/logs/AMX-004.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMX-005
+  version: 1
+  path: knowledge/ammx/bp-amx-005-v1.md
+  sha256: 1383bdaf852266fd163269f33a494a4655a199a136fbc7bc2a1b83c6a0a2a448
+  selected: true
+  title: Chunky-to-Planar mit C2P
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - planar
+  - conversion
+  - AMX-005
+  sources:
+  - 03-ammx.md
+  - seq/AMX-005.i
+  - cores/core-11350/logs/AMX-005.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMX-006
+  version: 1
+  path: knowledge/ammx/bp-amx-006-v1.md
+  sha256: bc9d837090eb8554616d649017d59f317826e85e2f9e5291fe100e01e0e2797d
+  selected: true
+  title: 32-Bit-ARGB zu RGB565 mit PACK3216
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - pixel
+  - packing
+  - AMX-006
+  sources:
+  - 03-ammx.md
+  - seq/AMX-006.i
+  - cores/core-11350/logs/AMX-006.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMX-007
+  version: 1
+  path: knowledge/ammx/bp-amx-007-v1.md
+  sha256: af98f8d59b218c8560a1a6c6450368b4ede98433bcb8d8fba26434b460f51f3d
+  selected: true
+  title: Vier 16-Bit-Lane-Additionen mit PADDW
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - word
+  - overflow
+  - AMX-007
+  sources:
+  - 03-ammx.md
+  - seq/AMX-007.i
+  - cores/core-11350/logs/AMX-007.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMX-008
+  version: 1
+  path: knowledge/ammx/bp-amx-008-v1.md
+  sha256: 834a3e48ab8468d1cd0272ac246b6db4d209630f1e7d24b661a2f9e856edc5a8
+  selected: true
+  title: 16-Bit-Lane-Max mit PCMPGTW + BSEL (gemessen)
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - maximum
+  - comparison
+  - AMX-008
+  sources:
+  - 03-ammx.md
+  - seq/AMX-008.i
+  - cores/core-11350/logs/AMX-008.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMX-009
+  version: 1
+  path: knowledge/ammx/bp-amx-009-v1.md
+  sha256: 8ad7b21f342c4f2098e39b3c11d8002826f00206688495a2aac70eed44255c17
+  selected: true
+  title: PAVGB und die abweichende Zuordnung von AMX-009
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - average
+  - rounding
+  - AMX-009
+  - pavgb
+  sources:
+  - 03-ammx.md
+  - seq/AMX-009.i
+  in_force: false
+  disputed: true
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMX-010
+  version: 1
+  path: knowledge/ammx/bp-amx-010-v1.md
+  sha256: bac5476a9437a404c7b1c3c8dd8c516fa1756d1aa0f487495c93c56335aed288
+  selected: true
+  title: Emulation von PACKSSWB (Signed Saturation Word-zu-Byte mit PACKUSWB + Bias-Trick)
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - signed
+  - packing
+  - AMX-010
+  sources:
+  - 03-ammx.md
+  - seq/AMX-010.i
+  - cores/core-11350/logs/AMX-010.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMX-011
+  version: 1
+  path: knowledge/ammx/bp-amx-011-v1.md
+  sha256: 29e50f1883459a49412fb9831e77b6bafd090f22572bacaac5545d0508b5d018
+  selected: true
+  title: BFLYW auf Core 11350 gesperrt
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - butterfly
+  - privilege
+  - AMX-011
+  - bflyw
+  - paddw
+  - psubw
+  sources:
+  - 03-ammx.md
+  - 13-fft.md
+  - 32-harness-v6-and-bfly.md
+  - 34-complete-harness-v6-reference.md
+  - ../AGENTS.md
+  - seq/AMX-011.i
+  in_force: false
+  disputed: true
+  safety: prohibited
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AUDIO-102
+  version: 1
+  path: knowledge/audio/bp-audio-102-v1.md
+  sha256: e1591f40acc95deba5c23bda9b82bebaef0bcfb2e02c5f106336b0747a1153c0
+  selected: true
+  title: ADPCM nach Kanalmodus auswerten
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - adpcm
+  - stereo
+  sources:
+  - 10-adpcm.md
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AUDIO-103
+  version: 1
+  path: knowledge/audio/bp-audio-103-v1.md
+  sha256: efcd1501f55a7ccad9c24974f588ffbc4df2662b43fb1c52205b38070998858d
+  selected: true
+  title: MOVEX im Bitstrom von geschätzten Varianten trennen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - adpcm
+  - endian
+  sources:
+  - 11-adpcm-candidates.md
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AUDIO-107
+  version: 1
+  path: knowledge/audio/bp-audio-107-v1.md
+  sha256: 3d0f469511fe45470b6307c0394429b4f6f3aed4c494ea0c124b79dd25572d3e
+  selected: true
+  title: Overlap-Add und vollständige IMDCT auseinanderhalten
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - imdct
+  - overlap
+  - DCT-009
+  sources:
+  - 15-mdct.md
+  - 28-corpus-optimizations.md
+  - seq/DCT-009.i
+  - cores/core-11350/logs/DCT-009.run01.log
+  - cores/core-11350/suites/dsp_opt_logs/DCT-109.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AUDIO-139
+  version: 1
+  path: knowledge/audio/bp-audio-139-v1.md
+  sha256: e509de5fd238575a6e1e19585bfe43f01592ddd85665d5edca994f36cd4f75b6
+  selected: true
+  title: Q14 beim Packen prüfen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - imdct
+  - packing
+  - MEM-946
+  - MEM-947
+  sources:
+  - 46-a6000-audio.md
+  - seq/MEM-946.i
+  - measurements/v5-files/MEM-946.run01.log
+  - seq/MEM-947.i
+  - measurements/v5-files/MEM-947.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AUDIO-140
+  version: 1
+  path: knowledge/audio/bp-audio-140-v1.md
+  sha256: 94174e3647b468a7d95b562fec75c1a37bf065c7034bfd2b52edcb6ac0f3083f
+  selected: true
+  title: Tap 0 in E16 bis E23 behalten
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - ring
+  - buffer
+  - MEM-958
+  - MEM-959
+  sources:
+  - 46-a6000-audio.md
+  - seq/MEM-958.i
+  - measurements/v5-files/MEM-958.run01.log
+  - seq/MEM-959.i
+  - measurements/v5-files/MEM-959.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AUDIO-141
+  version: 1
+  path: knowledge/audio/bp-audio-141-v1.md
+  sha256: 59a940095ceefe555893d5b762bf05164a0059a8f93dbbadb52eb3a73dc29e16
+  selected: true
+  title: MP2-Tripel bei festen Adressen nachprüfen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - bitstream
+  - table
+  - MEM-976
+  - MEM-977
+  sources:
+  - 46-a6000-audio.md
+  - seq/MEM-976.i
+  - measurements/v5-files/MEM-976.run01.log
+  - seq/MEM-977.i
+  - measurements/v5-files/MEM-977.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AUDIO-142
+  version: 1
+  path: knowledge/audio/bp-audio-142-v1.md
+  sha256: c21356f3232aa77b13b46b3e50f6a1e6381eef21b5e31690e6eccaf3b9b28d16
+  selected: true
+  title: ADPCM-Blöcke bündeln
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - adpcm
+  - batching
+  sources:
+  - 47-a6000-adpcm.md
+  - ../Projects/ADPCM_Decoder/tests/A6000-results.txt
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AUDIO-143
+  version: 1
+  path: knowledge/audio/bp-audio-143-v1.md
+  sha256: fabae4d2ac7ee73d36240ccc1324b14129fbcdf4c2daccdafd55803bdee774c9
+  selected: true
+  title: ADPCM mit direktem Speicheroperanden
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - overflow
+  - saturation
+  - MEM-978
+  - MEM-979
+  sources:
+  - 47-a6000-adpcm.md
+  - ../Projects/ADPCM_Decoder/tests/A6000-results.txt
+  - seq/MEM-978.i
+  - measurements/v5-files/MEM-978.run01.log
+  - seq/MEM-979.i
+  - measurements/v5-files/MEM-979.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AUDIO-150
+  version: 1
+  path: knowledge/audio/bp-audio-150-v1.md
+  sha256: 47569aec0817de29dc705b9af00ad3e978a17f7e91be161f1278b730783725bf
+  selected: true
+  title: IMDCT spezialisieren und Filterbank einbetten
+  status: draft
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - mp3
+  - synthesis
+  - inlining
+  sources:
+  - 46-a6000-audio.md
+  in_force: false
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AUDIO-151
+  version: 1
+  path: knowledge/audio/bp-audio-151-v1.md
+  sha256: df713834fc668229a15eff1f495c95230c791434d0afdca6fd3d25f49c496629
+  selected: true
+  title: Bitpuffer im Register halten
+  status: draft
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - mp2
+  - bitreader
+  - gcc
+  sources:
+  - 46-a6000-audio.md
+  - KNOWLEDGE-MAP.md
+  in_force: false
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AUDIO-159
+  version: 1
+  path: knowledge/audio/bp-audio-159-v1.md
+  sha256: a00901cc4408d0b54f5bde8b01ebeae285d7994820514b5af5679b53b926b22f
+  selected: true
+  title: Huffman-Präfix und Vorzeichen trennen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - huffman
+  - prefix
+  - MEM-907
+  - MEM-908
+  sources:
+  - 46-a6000-audio.md
+  - seq/MEM-907.i
+  - measurements/v5-files/MEM-907.run01.log
+  - seq/MEM-908.i
+  - measurements/v5-files/MEM-908.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AUDIO-160
+  version: 1
+  path: knowledge/audio/bp-audio-160-v1.md
+  sha256: 8d1ef9022799fe1cf5199bd513974f54d0871cf7044dd7fb79e5200c980f7e53
+  selected: true
+  title: MP2 vor der Multiplikation zentrieren
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - dequantization
+  - bounds
+  - MEM-916
+  - MEM-917
+  sources:
+  - 46-a6000-audio.md
+  - seq/MEM-916.i
+  - measurements/v5-files/MEM-916.run01.log
+  - seq/MEM-917.i
+  - measurements/v5-files/MEM-917.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AUDIO-162
+  version: 1
+  path: knowledge/audio/bp-audio-162-v1.md
+  sha256: 6e4ccc8851070a299f4785801b04676478d830c33bb49e9f983d3d65a14e2bff
+  selected: true
+  title: Rundungsrichtung bei ungeraden Taps umkehren
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - rounding
+  - pmulh
+  - MEM-942
+  - MEM-943
+  sources:
+  - 46-a6000-audio.md
+  - seq/MEM-942.i
+  - measurements/v5-files/MEM-942.run01.log
+  - seq/MEM-943.i
+  - measurements/v5-files/MEM-943.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AUDIO-164
+  version: 1
+  path: knowledge/audio/bp-audio-164-v1.md
+  sha256: 04dbf870a8c591086d894fd4e7d7bbb9575d470bddd6a783f244274196b938c8
+  selected: true
+  title: DCT-Spiegelung gegen Positionsrauschen prüfen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - dct
+  - mirror
+  - MEM-974
+  - MEM-975
+  sources:
+  - 46-a6000-audio.md
+  - seq/MEM-974.i
+  - measurements/v5-files/MEM-974.run01.log
+  - seq/MEM-975.i
+  - measurements/v5-files/MEM-975.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-EMAC-137
+  version: 1
+  path: knowledge/emac/bp-emac-137-v1.md
+  sha256: 0ca252c2d70bd695a050311c6633b1cdfb8dc93ddbbea236cae7e416a8191790
+  selected: true
+  title: Unabhängige ADDQ mit MACL kombinieren
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - macl
+  - scheduling
+  - MEM-919
+  - MEM-930
+  - MEM-935
+  sources:
+  - 46-a6000-audio.md
+  - seq/MEM-919.i
+  - measurements/v5-files/MEM-919.run01.log
+  - seq/MEM-930.i
+  - measurements/v5-files/MEM-930.run01.log
+  - seq/MEM-935.i
+  - measurements/v5-files/MEM-935.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-EMAC-138
+  version: 1
+  path: knowledge/emac/bp-emac-138-v1.md
+  sha256: 456ff540567a1c9fb2e7eefee8226af06baac69e46dd561a67c35db33ca4775b
+  selected: true
+  title: PMULH und MACL im Wechsel verlieren Zeit
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - macl
+  - pmulh
+  - MEM-925
+  - MEM-926
+  - MEM-931
+  sources:
+  - 46-a6000-audio.md
+  - seq/MEM-925.i
+  - measurements/v5-files/MEM-925.run01.log
+  - seq/MEM-926.i
+  - measurements/v5-files/MEM-926.run01.log
+  - seq/MEM-931.i
+  - measurements/v5-files/MEM-931.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-EMAC-145
+  version: 1
+  path: knowledge/emac/bp-emac-145-v1.md
+  sha256: 230ae261e7416b0261270e9493b6212f4f09088777c273dd384956d8e74d6159
+  selected: true
+  title: Zwei MACL mit verschiedenen Akkumulatoren
+  status: draft
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - dual-issue
+  - macl
+  sources:
+  - 46-a6000-audio.md
+  in_force: false
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-EMAC-146
+  version: 1
+  path: knowledge/emac/bp-emac-146-v1.md
+  sha256: fc9010f9d4f0076c1b36e034c0992d4a9b05a1a23f64775c64d92e2f0a39ccbf
+  selected: true
+  title: Akkumulatoren unmittelbar nacheinander lesen
+  status: draft
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - movec
+  - scheduling
+  sources:
+  - 46-a6000-audio.md
+  in_force: false
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-EMAC-147
+  version: 1
+  path: knowledge/emac/bp-emac-147-v1.md
+  sha256: 87ebcfeaeb7e1cb0a45ec74467ff7efe5983886fa98c43b653541d9ea2528847
+  selected: true
+  title: ACC2 und ACC3 vor Verwendung prüfen
+  status: draft
+  type: pitfall
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - accumulator
+  - encoding
+  sources:
+  - 46-a6000-audio.md
+  - KNOWLEDGE-MAP.md
+  in_force: false
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-FPU-104
+  version: 1
+  path: knowledge/fpu/bp-fpu-104-v1.md
+  sha256: 3dc2d2704e2a5aa33f46a879c9d835a9944415a768dd57429a5defc0ff11183f
+  selected: true
+  title: 4×4-FPU und Rechenuntergrenze
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - matrix
+  - latency
+  - MAT-003
+  sources:
+  - 12-matrix.md
+  - seq/MAT-003.i
+  - cores/core-11350/logs/MAT-003.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-FPU-105
+  version: 1
+  path: knowledge/fpu/bp-fpu-105-v1.md
+  sha256: 61bdd8dc4ce4c5e9963dc88cbedea6d6d4bbb24223eff3a4c3976afcd87bf7d5
+  selected: true
+  title: FFT-Schmetterlinge ohne BFLYW
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - fft
+  - butterfly
+  sources:
+  - 13-fft.md
+  - 03-ammx.md
+  - ../AGENTS.md
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-FPU-106
+  version: 1
+  path: knowledge/fpu/bp-fpu-106-v1.md
+  sha256: ba1dfd75c60a13542b010a5f39c32646c6a2327f4614c428f02076ad5d7f5370
+  selected: true
+  title: FDCT in gerade und ungerade Beiträge zerlegen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - dct
+  - transform
+  - DCT-001
+  sources:
+  - 14-dct.md
+  - seq/DCT-001.i
+  - cores/core-11350/logs/DCT-001.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-FPU-135
+  version: 1
+  path: knowledge/fpu/bp-fpu-135-v1.md
+  sha256: 8d1054882b794f48af34059a2be28889aef50ac59de37d3d72f6bd007c310809
+  selected: true
+  title: Matrixverfahren über die geforderte Genauigkeit auswählen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - matrix
+  - precision
+  - MAT-004
+  sources:
+  - 44-matrix-a6000-benchmark.md
+  - log-v6/MAT-004_a6000.log
+  - seq-v6/MAT-004.i
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-108
+  version: 1
+  path: knowledge/graphics/bp-graphics-108-v1.md
+  sha256: 555bca2bd089538b7727119ac0c06508de2a85000010daed1576249515741a63
+  selected: true
+  title: JPEG mit ausschließlich DC-Anteil
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - jpeg
+  - sparse
+  - DCT-010
+  sources:
+  - 16-jpeg.md
+  - seq/DCT-010.i
+  - cores/core-11350/logs/DCT-010.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-109
+  version: 1
+  path: knowledge/graphics/bp-graphics-109-v1.md
+  sha256: e73c2f0879ce46e5a0ddeb9069896029359f9cde703a9d576fb8217bfc0f7c75
+  selected: true
+  title: MPEG-Vollblock hat eine Fehlertoleranz
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - mpeg
+  - tolerance
+  - DCT-011
+  sources:
+  - 17-mpeg.md
+  - seq/DCT-011.i
+  - cores/core-11350/logs/DCT-011.run01.log
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-110
+  version: 1
+  path: knowledge/graphics/bp-graphics-110-v1.md
+  sha256: 2cb1974fdc8ea23583f998ee50a957a4ca5ca5de3e5f0ba81db16078ca07dba6
+  selected: true
+  title: H.264 mit kombinierter Bewegungskompensation
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - h264
+  - hadamard
+  - DCT-012
+  sources:
+  - 18-h264.md
+  - seq/DCT-012.i
+  - cores/core-11350/logs/DCT-012.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-111
+  version: 1
+  path: knowledge/graphics/bp-graphics-111-v1.md
+  sha256: acdaa498af5763b3925a111d2d75e7a3426a7ff87db7a0db5d9b72de6ad11cac
+  selected: true
+  title: Blit-Verfahren nach Kachelgröße wählen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - sprite
+  - tiling
+  - BLT-001
+  sources:
+  - 19-sprite-blit.md
+  - seq/BLT-001.i
+  - cores/core-11350/logs/BLT-001.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-112
+  version: 1
+  path: knowledge/graphics/bp-graphics-112-v1.md
+  sha256: 092ffb55b4aa28ddb2e89f29d1cec02df2eae15107b255f0e47515c2e4a1a82c
+  selected: true
+  title: Transparente Pixel beim Schreiben auslassen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - transparency
+  - storeilm
+  - BLT-002
+  sources:
+  - 20-sprite-transparency.md
+  - 27-hurrican-blitting.md
+  - seq/BLT-002.i
+  - cores/core-11350/logs/BLT-002.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-113
+  version: 1
+  path: knowledge/graphics/bp-graphics-113-v1.md
+  sha256: 3aabdaa3dfa31de3585cd7249dcf4e635b5f093d7c5de74e5cd4a12feee644da
+  selected: true
+  title: PMULA mit inverser Alpha-Konvention
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - pmula
+  - alpha
+  - BLT-003
+  sources:
+  - 21-sprite-alpha-pmula.md
+  - 22-sprite-alpha-pmula-golden.md
+  - cores/core-11350/golden/pmula_golden.log
+  - seq/BLT-003.i
+  - cores/core-11350/logs/BLT-003.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-114
+  version: 1
+  path: knowledge/graphics/bp-graphics-114-v1.md
+  sha256: d461cd78e79bccba8c758883f6bc6fbd8060d71a2ceb0901d66d531c9d194de1
+  selected: true
+  title: RGB565 benötigt eine eigene Referenz
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - rgb565
+  - precision
+  sources:
+  - 23-rgb565-alpha.md
+  - cores/core-11350/golden/rgb565_alpha.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-115
+  version: 1
+  path: knowledge/graphics/bp-graphics-115-v1.md
+  sha256: 37538a9a3089fdc0f17f53ded535d8b236e834cb56fd77fccce4ee35739c0376
+  selected: true
+  title: PMULA mit Speicheroperand vergleichen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - unroll
+  - blending
+  - BLT-004
+  - BLT-005
+  sources:
+  - 24-pmula-unroll-256.md
+  - 25-pmula-fullhd.md
+  - seq/BLT-004.i
+  - cores/core-11350/logs/BLT-004.run01.log
+  - seq/BLT-005.i
+  - cores/core-11350/logs/BLT-005.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-117
+  version: 1
+  path: knowledge/graphics/bp-graphics-117-v1.md
+  sha256: b7733411f037517a7cc79e27c9abbf8f55e497671c67ac66da2791022922ab4e
+  selected: true
+  title: Nullblöcke nur bei teurer Zielarbeit überspringen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - hurrican
+  - transparency
+  sources:
+  - 27-hurrican-blitting.md
+  - log-v6/HUR-057.log
+  - log-v6/HUR-060.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-118
+  version: 1
+  path: knowledge/graphics/bp-graphics-118-v1.md
+  sha256: 61e44f6759d3433ff49ac1c50ef68ac5b8530e3dd6bc117648a0089550920fea
+  selected: true
+  title: Quantisierung der Schockwelle vergleichen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - hurrican
+  - shockwave
+  - rounding
+  sources:
+  - 27-hurrican-blitting.md
+  - measurements/v5-files/Hurrican-Schockwelle-Vorberechnet-AB.csv
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-125
+  version: 1
+  path: knowledge/graphics/bp-graphics-125-v1.md
+  sha256: 83911e5a40b4167c1ec7494cdd04b385e2e096824a6534d4d6cc65db6d5c4a4d
+  selected: true
+  title: SAGA-Bandbreite unter aktiver Ausgabe messen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - saga
+  - bandwidth
+  - dma
+  sources:
+  - 35-saga-display-and-bandwidth.md
+  - log-v6/SAGA-BW-001.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-126
+  version: 1
+  path: knowledge/graphics/bp-graphics-126-v1.md
+  sha256: 65f8cf8b11c53ac150b535aa89e8f660ce9891eaad7e0c46754ad1517143e9c9
+  selected: true
+  title: VBL an den tatsächlichen Grafikmodus binden
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - vbl
+  - triple-buffering
+  sources:
+  - 36-vbl-frequencies-and-triple-buffering.md
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-127
+  version: 1
+  path: knowledge/graphics/bp-graphics-127-v1.md
+  sha256: e7cc4364457b7ab78b2bee45d43e6dc0b1db3b8ef5762c4f6b80f0d82ee30364
+  selected: true
+  title: W2 tauscht Speicher gegen weniger Umwandlungen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - water
+  - texture
+  sources:
+  - 37-water-ammx.md
+  - log-v6/W2-G16.run01.log
+  - log-v6/W2-P16.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-130
+  version: 1
+  path: knowledge/graphics/bp-graphics-130-v1.md
+  sha256: aeab8757653f84c6d6f4cf98794e8359c401fa85551173f15c66955f46d8122d
+  selected: true
+  title: W4 spart Quelldaten ohne gesicherten Zeitgewinn
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - texture
+  - reuse
+  sources:
+  - 39-water-reuse.md
+  - log-v6/W4-REUSE.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-133
+  version: 1
+  path: knowledge/graphics/bp-graphics-133-v1.md
+  sha256: 218a1ab111dd4a6a483efd5edcfa8de05a159bdee93b9709d66104226f27591d
+  selected: true
+  title: W5a mischt die Wasserphase vorab
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - premix
+  - texture
+  sources:
+  - 42-water-premix.md
+  - log-v6/W5-MIX.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-134
+  version: 1
+  path: knowledge/graphics/bp-graphics-134-v1.md
+  sha256: 8ada9acd9fb1d76453631196699021b9790373db65e1765b30728cce9a9ea820
+  selected: true
+  title: W6 kombiniert direkten Zugriff und geteilte Oberfläche
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - water
+  - strips
+  sources:
+  - 43-water-strips.md
+  - log-v6/W6-SPLIT.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-136
+  version: 1
+  path: knowledge/graphics/bp-graphics-136-v1.md
+  sha256: 4681a00c3f931b2775010350ea5c9eda4a3c3b4714909d5781dd45ee9cda6f2e
+  selected: true
+  title: PMULA nach dem Entpacken von RGB565
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - lamp
+  - pmula
+  - rgb565
+  sources:
+  - 45-soft-lamp-pmula.md
+  - 23-rgb565-alpha.md
+  - log-v6/LAMP-PMULA.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-144
+  version: 1
+  path: knowledge/graphics/bp-graphics-144-v1.md
+  sha256: e8f61cc82e40d9c9cc1bc85194acf0d7f9115b910dc4c0e9d145321526989913
+  selected: true
+  title: UNPACK1632 mit separatem Lesezeiger
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - unpack
+  - postincrement
+  sources:
+  - 27-hurrican-blitting.md
+  - measurements/v5-files/Hurrican-Cave-Postincrement.csv
+  - measurements/v5-files/LINE0-PRE.post1.log
+  - measurements/v5-files/LINE0-POST.post1.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-154
+  version: 1
+  path: knowledge/graphics/bp-graphics-154-v1.md
+  sha256: 59aef1ffedce1465580b598cc04fde4344028ba71e8fe0c10e07450b826c9d9b
+  selected: true
+  title: Spielzustand und Reihenfolge kontrollieren
+  status: reviewed
+  type: reference
+  applies_to:
+    core: any
+    os:
+    - any
+    board:
+    - any
+  tags:
+  - profiling
+  - gameplay
+  sources:
+  - 42-water-premix.md
+  - 43-water-strips.md
+  - 45-soft-lamp-pmula.md
+  - KNOWLEDGE-MAP.md
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-MEM-001
+  version: 1
+  path: knowledge/memory/bp-mem-001-v1.md
+  sha256: 8933dec453abd1af5615da09b5fcdce18ae18214236230907ed71d5bc6131bec
+  selected: true
+  title: Zwei Long-Writes an einer Quad-Grenze ausrichten
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - alignment
+  - writes
+  - MEM-001
+  sources:
+  - 06-memory.md
+  - seq/MEM-001.i
+  - cores/core-11350/logs/MEM-001.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-MEM-002
+  version: 1
+  path: knowledge/memory/bp-mem-002-v1.md
+  sha256: 5e8e4cecb8a42df24a2237ea5005aba6c6d9d432222abad1ec9ebb13148f676f
+  selected: true
+  title: TOUCH mit 12–15 Takten Vorlauf
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - prefetch
+  - distance
+  - MEM-002
+  sources:
+  - 06-memory.md
+  - seq/MEM-002.i
+  - cores/core-11350/logs/MEM-002.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-MEM-003
+  version: 1
+  path: knowledge/memory/bp-mem-003-v1.md
+  sha256: eb8e3bc65cca05c468ffa25a52423b3212911475f7acf0b8630c1c7695487bec
+  selected: true
+  title: Sequentielle Loads lösen den Auto-Prefetch aus
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - streaming
+  - prefetch
+  - MEM-003
+  sources:
+  - 06-memory.md
+  - seq/MEM-003.i
+  - cores/core-11350/logs/MEM-003.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-MEM-004
+  version: 1
+  path: knowledge/memory/bp-mem-004-v1.md
+  sha256: ec526f069d22951311887fccf2a55552791add9c0c3e4fc88b8e2c23fbf7b6b1
+  selected: true
+  title: 32-Byte-Burst mit acht Long-Loads füllen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - burst
+  - cacheline
+  - MEM-004
+  sources:
+  - 06-memory.md
+  - seq/MEM-004.i
+  - cores/core-11350/logs/MEM-004.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-MEM-005
+  version: 1
+  path: knowledge/memory/bp-mem-005-v1.md
+  sha256: 3f2cc970a54991931e9ecb68b8b6eb65189973bf670cd2f45c33bdc25ab3bd25
+  selected: true
+  title: 64-Bit-Load/Store statt zweier 32-Bit-Zugriffe
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - quad
+  - transfer
+  - MEM-005
+  sources:
+  - 06-memory.md
+  - seq/MEM-005.i
+  - cores/core-11350/logs/MEM-005.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-MEMORY-116
+  version: 1
+  path: knowledge/memory/bp-memory-116-v1.md
+  sha256: 0d2e0a730482db124c774118a407875beb171cd10d6e4784060e97ffbb784bd3
+  selected: true
+  title: Tabelle und direkte Berechnung vergleichen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: any
+    os:
+    - any
+    board:
+    - any
+  tags:
+  - lookup
+  - cache
+  sources:
+  - 26-coding-guidelines.md
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-MEMORY-121
+  version: 1
+  path: knowledge/memory/bp-memory-121-v1.md
+  sha256: 01aff672ea57cb8e4f0a089fffdde974422aa2e5123bfeb85f54f9435d437d8b
+  selected: true
+  title: Negative Nettozeit bei STR-001
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - string
+  - baseline
+  sources:
+  - 30-memory-string-sorting.md
+  - cores/core-11350/suites/str_logs/STR-001.run01.log
+  in_force: false
+  disputed: true
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-MEMORY-128
+  version: 1
+  path: knowledge/memory/bp-memory-128-v1.md
+  sha256: f7722849b70c9bbf0fe62bcefc8e81df0c722101389cfa0457530b9ba2171c6a
+  selected: true
+  title: TOUCH im Fischvergleich
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - touch
+  - prefetch
+  sources:
+  - 38-water-touch.md
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-MEMORY-132
+  version: 1
+  path: knowledge/memory/bp-memory-132-v1.md
+  sha256: a26a293817b1ad3214e8cba0bf0f3a40516e546af48c89eaa8134ea5edf82fac
+  selected: true
+  title: MOVE32 kopiert in den geprüften Formen 16 Bytes
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - move32
+  - stride
+  sources:
+  - 41-move-family.md
+  - log-v6/MF-M32.run01.log
+  - log-v6/MF-R32.run01.log
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-MEMORY-158
+  version: 1
+  path: knowledge/memory/bp-memory-158-v1.md
+  sha256: 3f77e54a031fb284a28eef60c90d834ddb0129a81dd7e334f892701f0e876c5a
+  selected: true
+  title: Zwei kurze Datenströme beim Löschen vergleichen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - streaming
+  - prefetch
+  - MEM-901
+  - MEM-902
+  sources:
+  - 46-a6000-audio.md
+  - seq/MEM-901.i
+  - measurements/v5-files/MEM-901.run01.log
+  - seq/MEM-902.i
+  - measurements/v5-files/MEM-902.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-MEMORY-161
+  version: 1
+  path: knowledge/memory/bp-memory-161-v1.md
+  sha256: 30c04b3abe5b2d51c0673873970a2c69cacf5f9e31a960c31a6e4a82c248f59f
+  selected: true
+  title: Nächste Ringadresse zwischen Vektoroperationen bilden
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - ring
+  - scheduling
+  - MEM-936
+  - MEM-937
+  - MEM-938
+  sources:
+  - 46-a6000-audio.md
+  - seq/MEM-936.i
+  - measurements/v5-files/MEM-936.run01.log
+  - seq/MEM-937.i
+  - measurements/v5-files/MEM-937.run01.log
+  - seq/MEM-938.i
+  - measurements/v5-files/MEM-938.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-MEMORY-163
+  version: 1
+  path: knowledge/memory/bp-memory-163-v1.md
+  sha256: d849cb3bc0a8e145a4dd3865ed0b84dd366dd44267d282268edbda0e478ccf5a
+  selected: true
+  title: Ringzeile im Acht-Byte-Raster schreiben
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - alignment
+  - stores
+  - MEM-954
+  - MEM-955
+  sources:
+  - 46-a6000-audio.md
+  - seq/MEM-954.i
+  - measurements/v5-files/MEM-954.run01.log
+  - seq/MEM-955.i
+  - measurements/v5-files/MEM-955.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-PAT-001
+  version: 1
+  path: knowledge/memory/bp-pat-001-v1.md
+  sha256: b6bc4e29d0188be758543572dc55e7c392f31af41f5cfb67543706b4367ef1a8
+  selected: true
+  title: Kopierschleife mit 16 Byte pro Iteration
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - copy
+  - loop
+  - PAT-001
+  sources:
+  - 07-patterns.md
+  - seq/PAT-001.i
+  - cores/core-11350/logs/PAT-001.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-PAT-002
+  version: 1
+  path: knowledge/memory/bp-pat-002-v1.md
+  sha256: 4cf52df583a36209fb96012c9ced1fc173a020a2a57e286e5a5e9ce89a7e67ce
+  selected: true
+  title: Clear-Schleife mit 8 Byte pro Iteration
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - clear
+  - loop
+  - PAT-002
+  sources:
+  - 07-patterns.md
+  - seq/PAT-002.i
+  - cores/core-11350/logs/PAT-002.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-PAT-003
+  version: 1
+  path: knowledge/memory/bp-pat-003-v1.md
+  sha256: 926ac7adc64f843f32c2cbcbbaa997914c3e0329b00b5d89cf260cbbc29b8e51
+  selected: true
+  title: Zeiger in der EA-Einheit fortschreiben
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - pointer
+  - increment
+  - PAT-003
+  sources:
+  - 07-patterns.md
+  - seq/PAT-003.i
+  - cores/core-11350/logs/PAT-003.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-PAT-004
+  version: 1
+  path: knowledge/memory/bp-pat-004-v1.md
+  sha256: 90f16894b920c19c2bf19a7329c2749565d9c612a7810eb019c01f129f864e75
+  selected: true
+  title: Branchless Byte-Blend mit AMMX
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - blend
+  - mask
+  - PAT-004
+  sources:
+  - 07-patterns.md
+  - seq/PAT-004.i
+  - cores/core-11350/logs/PAT-004.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-PAT-005
+  version: 1
+  path: knowledge/memory/bp-pat-005-v1.md
+  sha256: bb3d054315575cf563233a4934672a9c71f5bf02ae6f39494b737bbc234f48aa
+  selected: true
+  title: 32-Byte-Kopierburst pro Iteration
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - copy
+  - burst
+  - PAT-005
+  sources:
+  - 07-patterns.md
+  - seq/PAT-005.i
+  - cores/core-11350/logs/PAT-005.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-ANTI-001
+  version: 1
+  path: knowledge/pipeline/bp-anti-001-v1.md
+  sha256: 327d5c62cfc91440908a721cb07e2cf7c8e6ff1e1329a02b5398a0f521e15783
+  selected: true
+  title: NOP zwischen MOVE und abhängigem ADD
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - nop
+  - adjacency
+  - ANTI-001
+  sources:
+  - 08-antipatterns.md
+  - seq/ANTI-001.i
+  - cores/core-11350/logs/ANTI-001.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-ANTI-002
+  version: 1
+  path: knowledge/pipeline/bp-anti-002-v1.md
+  sha256: 55c54806b9581df3bb0499e49dbd43c90f4a811b136344c91058a0bacb8bc26f
+  selected: true
+  title: 68060-Scheduling durch Einschub einer unabhängigen Instruktion
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - scheduling
+  - dependency
+  - ANTI-002
+  sources:
+  - 08-antipatterns.md
+  - seq/ANTI-002.i
+  - cores/core-11350/logs/ANTI-002.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-ANTI-003
+  version: 1
+  path: knowledge/pipeline/bp-anti-003-v1.md
+  sha256: 9cb6b26fce5905e010a0b668fe3f62bfe9a76f14a160d325594819a5fb5a55cf
+  selected: true
+  title: Word-Updates statt Long-Updates
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - partial
+  - writes
+  - ANTI-003
+  sources:
+  - 08-antipatterns.md
+  - seq/ANTI-003.i
+  - cores/core-11350/logs/ANTI-003.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-ANTI-004
+  version: 1
+  path: knowledge/pipeline/bp-anti-004-v1.md
+  sha256: 93187c0864aefc3849de657099c33b0d08c393f97b39ce48e25751139f5506b5
+  selected: true
+  title: Zwei mehrzyklische Instruktionen auf Pipe 1 erwarten
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - resource
+  - contention
+  - ANTI-004
+  sources:
+  - 08-antipatterns.md
+  - seq/ANTI-004.i
+  - cores/core-11350/logs/ANTI-004.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-ANTI-005
+  version: 1
+  path: knowledge/pipeline/bp-anti-005-v1.md
+  sha256: 1520257bc82d132f962fc9737dbdc2a61ed25d76ed604cecaf5a0cb043aaff61
+  selected: true
+  title: Unausgerichtete Long-Writes
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - misalignment
+  - store
+  - ANTI-005
+  sources:
+  - 08-antipatterns.md
+  - seq/ANTI-005.i
+  - cores/core-11350/logs/ANTI-005.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-ANTI-006
+  version: 1
+  path: knowledge/pipeline/bp-anti-006-v1.md
+  sha256: ad6b55102dc58861d27afa8420778ec4ddcf9a0020d6fe1b8428b8b818cd985f
+  selected: true
+  title: TOUCH unmittelbar vor dem Load
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - prefetch
+  - late
+  - ANTI-006
+  sources:
+  - 08-antipatterns.md
+  - seq/ANTI-006.i
+  - cores/core-11350/logs/ANTI-006.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-ANTI-007
+  version: 1
+  path: knowledge/pipeline/bp-anti-007-v1.md
+  sha256: 1163524c701ef463245888e8936e3c8c5056429cee28c057b3ed261e263bbd3d
+  selected: true
+  title: Entrollung und Datenabhängigkeiten trennen
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - unrolling
+  - dependency
+  - ANTI-007
+  sources:
+  - 08-antipatterns.md
+  - seq/ANTI-007.i
+  - cores/core-11350/logs/ANTI-007.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-BND-001
+  version: 1
+  path: knowledge/pipeline/bp-bnd-001-v1.md
+  sha256: 5edbe4a83c2d4bdc480a5c852a1dc11365f317180c497a833add7cc89c810b20
+  selected: true
+  title: Abhängiges MOVEQ + ADD mit zwei Zielen bonden
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - bonding
+  - dependency
+  - BND-001
+  sources:
+  - 02-bonding.md
+  - seq/BND-001.i
+  - cores/core-11350/logs/BND-001.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-BND-002
+  version: 1
+  path: knowledge/pipeline/bp-bnd-002-v1.md
+  sha256: 70b57fd8375548b360da83f327c94f4a2dc483be69a3ffd73a0f25456bc068e6
+  selected: true
+  title: Gleiches Ziel ist Fusing, nicht Bonding
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - fusion
+  - destination
+  - BND-002
+  sources:
+  - 02-bonding.md
+  - seq/BND-002.i
+  - cores/core-11350/logs/BND-002.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-BND-003
+  version: 1
+  path: knowledge/pipeline/bp-bnd-003-v1.md
+  sha256: 7aeef57b6041df700d4f6e3bb2fb814fbfd7cbfbb8a989eb95af87287022c214
+  selected: true
+  title: Zwei unabhängige ALU-Instruktionen sind normales Superscalar
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - dual-issue
+  - independent
+  - BND-003
+  sources:
+  - 02-bonding.md
+  - seq/BND-003.i
+  - cores/core-11350/logs/BND-003.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-BND-004
+  version: 1
+  path: knowledge/pipeline/bp-bnd-004-v1.md
+  sha256: b4fbe1e2c3559fe74d0dfcf92dfa440da87c51b4742817ba07ea767b149f7ba8
+  selected: true
+  title: MOVEM belegt Pipe 1 – unabhängige ALU daneben legen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - movem
+  - scheduling
+  - BND-004
+  sources:
+  - 02-bonding.md
+  - seq/BND-004.i
+  - cores/core-11350/logs/BND-004.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-BND-005
+  version: 1
+  path: knowledge/pipeline/bp-bnd-005-v1.md
+  sha256: 32ac8e53c23b5e1cfb24a4ee76ea1cb5e75a42a9adcc08833d9b30a4544334b5
+  selected: true
+  title: Drei unabhängige ALU-Instruktionen auf Drei-Pipe-Cores
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - triple-issue
+  - counters
+  - BND-005
+  sources:
+  - 02-bonding.md
+  - seq/BND-005.i
+  - cores/core-11350/logs/BND-005.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-FUS-001
+  version: 1
+  path: knowledge/pipeline/bp-fus-001-v1.md
+  sha256: 157679cdc3c69019526fd697e18865a90288a87aaa5c9835e4037317849824b7
+  selected: true
+  title: MOVE.L + ADD.L zur 3-Operanden-Fusion
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - fusion
+  - adjacency
+  - FUS-001
+  sources:
+  - 01-fusing.md
+  - seq/FUS-001.i
+  - cores/core-11350/logs/FUS-001.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-FUS-002
+  version: 1
+  path: knowledge/pipeline/bp-fus-002-v1.md
+  sha256: 8bc67946c8c42518888ff91039008dfe79b86e8ce9e91b984da609bfc25a8c63
+  selected: true
+  title: MOVE.L + NEG.L
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - fusion
+  - negate
+  - FUS-002
+  sources:
+  - 01-fusing.md
+  - seq/FUS-002.i
+  - cores/core-11350/logs/FUS-002.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-FUS-003
+  version: 1
+  path: knowledge/pipeline/bp-fus-003-v1.md
+  sha256: 899b9b4d9a3178849d8cda12ea173b8914f3148f0a9febe0bd49bf21e662c759
+  selected: true
+  title: MOVEQ + OR.L
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - immediate
+  - bitwise
+  - FUS-003
+  sources:
+  - 01-fusing.md
+  - seq/FUS-003.i
+  - cores/core-11350/logs/FUS-003.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-FUS-004
+  version: 1
+  path: knowledge/pipeline/bp-fus-004-v1.md
+  sha256: cce7b8f4020df9095e6cdc402e60a7cf486e09ee10decb37bb842acd223343e8
+  selected: true
+  title: Zwei MOVE.L (An)+,(Am)+ werden zu einem 64-Bit-Move
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - copy
+  - postincrement
+  - FUS-004
+  sources:
+  - 01-fusing.md
+  - seq/FUS-004.i
+  - cores/core-11350/logs/FUS-004.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-FUS-005
+  version: 1
+  path: knowledge/pipeline/bp-fus-005-v1.md
+  sha256: 47e1b57b9ea659bcc8745f8f1285a4f3f684c3becb6869108e9380f3981799fb
+  selected: true
+  title: Zwei CLR.L (An)+ werden zu einem Quad-Clear
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - clear
+  - postincrement
+  - FUS-005
+  sources:
+  - 01-fusing.md
+  - seq/FUS-005.i
+  - cores/core-11350/logs/FUS-005.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-PIPELINE-119
+  version: 1
+  path: knowledge/pipeline/bp-pipeline-119-v1.md
+  sha256: 38dce38b1be18b614bd528ab98df1a8ddad1ccd699ab97d0a02fcc504e9296b1
+  selected: true
+  title: Interleaving je Matrixgröße prüfen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - interleave
+  - matrix
+  sources:
+  - 28-corpus-optimizations.md
+  - cores/core-11350/suites/fix_opt_logs/FIX-101.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-PIPELINE-122
+  version: 1
+  path: knowledge/pipeline/bp-pipeline-122-v1.md
+  sha256: 180978398b3117a38f3d458f442045c32fa3eed0681e591c59e09d02b0235080
+  selected: true
+  title: Baumlayout vor dem Schleifenvergleich festlegen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - search
+  - bst
+  - eytzinger
+  sources:
+  - 31-branchless-bst.md
+  - cores/core-11350/suites_v6/bst_v6_logs/BST-002.run01.log
+  - cores/core-11350/suites_v6/bst_v6_logs/BST-006.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-PIPELINE-123
+  version: 1
+  path: knowledge/pipeline/bp-pipeline-123-v1.md
+  sha256: e738b26a3b8d18e372e3eba37ffcb131de31d84cc402c713ecaac37e6f92145e
+  selected: true
+  title: Nutzdaten und Busverkehr getrennt zählen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - bandwidth
+  - throughput
+  sources:
+  - 32-harness-v6-and-bfly.md
+  - 34-complete-harness-v6-reference.md
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-PIPELINE-124
+  version: 1
+  path: knowledge/pipeline/bp-pipeline-124-v1.md
+  sha256: fd80bc257277337e8ec1cce15cda4f90d4aa4ca7d0acc65d8a5e1e37e386f75f
+  selected: true
+  title: NOP als eigene Kalibrierung
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - nop
+  - calibration
+  sources:
+  - 33-nop-calibration-and-pipelines.md
+  - 34-complete-harness-v6-reference.md
+  - cores/core-11350/suites_v6/nop_v6_logs/NOP-001.run01.log
+  - cores/core-11350/suites_v6/nop_v6_logs/NOP-009.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-PIPELINE-148
+  version: 1
+  path: knowledge/pipeline/bp-pipeline-148-v1.md
+  sha256: a879cbc907ea9d45dda7dbcdb0bfc9bfda119afbf792c30b52c7c86eb7bded48
+  selected: true
+  title: Bereichsprüfung mit einem Sprung
+  status: draft
+  type: reference
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - clamp
+  - fusion
+  sources:
+  - 46-a6000-audio.md
+  in_force: false
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-REG-001
+  version: 1
+  path: knowledge/pipeline/bp-reg-001-v1.md
+  sha256: e051c355e7d1c4663afc9ea85965c17fb18cc726f1d1ac5e2d250c270f390c22
+  selected: true
+  title: E-Register als 64-Bit-Speicher – aber nicht als Allzweck-ALU
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - register
+  - vector
+  - REG-001
+  sources:
+  - 04-register.md
+  - seq/REG-001.i
+  - cores/core-11350/logs/REG-001.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-REG-002
+  version: 1
+  path: knowledge/pipeline/bp-reg-002-v1.md
+  sha256: 1ea6e12de019d61979de116e8d6acdd2f68797c4b7d7c58f9d3e8e96da229380
+  selected: true
+  title: B-Register nur mit den erlaubten Legacy-Formen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - address
+  - register
+  - REG-002
+  sources:
+  - 04-register.md
+  - seq/REG-002.i
+  - cores/core-11350/logs/REG-002.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-REG-003
+  version: 1
+  path: knowledge/pipeline/bp-reg-003-v1.md
+  sha256: e95db0766129a64c3fb96d5c4d4d76448e9e1e6ad93637b254fd03c247c6d626
+  selected: true
+  title: Long/Quad-Updates statt Byte/Word-Merges
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - partial
+  - register
+  - REG-003
+  sources:
+  - 04-register.md
+  - seq/REG-003.i
+  - cores/core-11350/logs/REG-003.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-REG-004
+  version: 1
+  path: knowledge/pipeline/bp-reg-004-v1.md
+  sha256: 8e3b674c74aa31194b08229813b8d42d395e08eeb0f31edba0517bdaec6621d6
+  selected: true
+  title: Adressarithmetik in der EA-Einheit mit LEA
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - lea
+  - addressing
+  - REG-004
+  sources:
+  - 04-register.md
+  - seq/REG-004.i
+  - cores/core-11350/logs/REG-004.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-REG-005
+  version: 1
+  path: knowledge/pipeline/bp-reg-005-v1.md
+  sha256: e1ce43924daf376150abf051935b4eef1f842e0bde183bafa8e5f1fb230ae1e5
+  selected: true
+  title: Keine 3-Operanden-Syntax erzwingen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - operand
+  - encoding
+  - REG-005
+  sources:
+  - 04-register.md
+  - seq/REG-005.i
+  - cores/core-11350/logs/REG-005.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-TIM-001
+  version: 1
+  path: knowledge/pipeline/bp-tim-001-v1.md
+  sha256: 2c7a65712908f3677b23d591f5c1c7c8190692df067a8477a8c2a59958048e9a
+  selected: true
+  title: Division durch eine Zweierpotenz durch Shift ersetzen
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - division
+  - shift
+  - TIM-001
+  sources:
+  - 05-timing.md
+  - seq/TIM-001.i
+  - cores/core-11350/logs/TIM-001.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-TIM-002
+  version: 1
+  path: knowledge/pipeline/bp-tim-002-v1.md
+  sha256: 18e3c462d1816212321d58fce5f948236466dac09b6dc84f2e70b89491d5dc77
+  selected: true
+  title: Adresse mit LEA erzeugen, nicht über ALU->EA
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - address
+  - latency
+  - TIM-002
+  sources:
+  - 05-timing.md
+  - seq/TIM-002.i
+  - cores/core-11350/logs/TIM-002.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-TIM-003
+  version: 1
+  path: knowledge/pipeline/bp-tim-003-v1.md
+  sha256: d977f791fb0db7b21efa1da25f25382ebd010ca819425c21b1ebbfee87477501
+  selected: true
+  title: EA->EA-Ketten haben keine Latenz
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - effective
+  - address
+  - TIM-003
+  sources:
+  - 05-timing.md
+  - seq/TIM-003.i
+  - cores/core-11350/logs/TIM-003.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-TIM-004
+  version: 1
+  path: knowledge/pipeline/bp-tim-004-v1.md
+  sha256: d344273ed39e6ff91a4c6366cef94aed677143a118b89b1b41715c1405f7e6a6
+  selected: true
+  title: Fünf Register mit MOVEM statt fünf MOVE.L
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - movem
+  - transfer
+  - TIM-004
+  sources:
+  - 05-timing.md
+  - seq/TIM-004.i
+  - cores/core-11350/logs/TIM-004.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-TIM-005
+  version: 1
+  path: knowledge/pipeline/bp-tim-005-v1.md
+  sha256: 2b7bf40a48365db190025bb379933cca5c0b12d2b96c0ce76a1319a356d79496
+  selected: true
+  title: MOVE16 ist vier Takte – nicht automatisch schneller
+  status: reviewed
+  type: reference
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - move16
+  - alignment
+  - TIM-005
+  sources:
+  - 05-timing.md
+  - seq/TIM-005.i
+  - cores/core-11350/logs/TIM-005.run01.log
+  in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-SAFETY-100
+  version: 1
+  path: knowledge/safety/bp-safety-100-v1.md
+  sha256: 9665bc0af6a1e728e04fe71f1a38f1633f6751ff82075d4a9c2a33646db4835b
+  selected: true
+  title: Harness v5 als Pflichtmessung
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: any
+    os:
+    - any
+    board:
+    - any
+  tags:
+  - harness
+  - counters
+  - warmup
+  sources:
+  - 09-harness.md
+  - ../AGENTS.md
+  - harness-v5.asm
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-SAFETY-101
+  version: 1
+  path: knowledge/safety/bp-safety-101-v1.md
+  sha256: 9f271a5ad94629a682301524e413e9bda662338b6d0aac6b3021a8080ce8922c
+  selected: true
+  title: v5 und v6 getrennt auswerten
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: any
+    os:
+    - any
+    board:
+    - any
+  tags:
+  - baseline
+  - calibration
+  sources:
+  - 09-harness.md
+  - 34-complete-harness-v6-reference.md
+  - ../AGENTS.md
+  - HANDOFF.md
+  in_force: false
+  disputed: true
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-SAFETY-129
+  version: 1
+  path: knowledge/safety/bp-safety-129-v1.md
+  sha256: 898f73b326c53e14888075172a40033daf21e02ae1948dc1691a0cf944794e74
+  selected: true
+  title: W3-T16 braucht einen neuen Hardwarelauf
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - touch
+  - invalid
+  - benchmark
+  sources:
+  - 38-water-touch.md
+  - seq-v6/W3-T16.i
+  in_force: false
+  disputed: true
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-SAFETY-149
+  version: 1
+  path: knowledge/safety/bp-safety-149-v1.md
+  sha256: d9c5f2e6d91a33bd090850d7239766dadd4420d28775202d48eb7bf01a5bc265
+  selected: true
+  title: Skalierte Indizes in Huffman und Dequant prüfen
+  status: draft
+  type: pitfall
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - scaled-index
+  - vasm
+  sources:
+  - 46-a6000-audio.md
+  in_force: false
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-SAFETY-152
+  version: 1
+  path: knowledge/safety/bp-safety-152-v1.md
+  sha256: b5187e062e08424a8670fb7c2fa7c0eb8cef80b19d6f2c0a5dacef583bb5634d
+  selected: true
+  title: E-Register über Taskwechsel schützen
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+    mode:
+    - os-friendly
+  tags:
+  - task-switch
+  - ammx
+  sources:
+  - 47-a6000-adpcm.md
+  - 46-a6000-audio.md
+  - ../Projects/ADPCM_Decoder/tests/A6000-results.txt
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+  os_version: A6000-Testumgebung der Kapitel 46 und 47
+- id: BP-SAFETY-153
+  version: 1
+  path: knowledge/safety/bp-safety-153-v1.md
+  sha256: a84a86493a224956f7f9a24b1fa92d48c8856aeb560425928fa26feb88127b21
+  selected: true
+  title: Nullwerte der PMU richtig lesen
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: any
+    os:
+    - any
+    board:
+    - any
+  tags:
+  - cache
+  - counters
+  sources:
+  - 09-harness.md
+  - 46-a6000-audio.md
+  - ../AGENTS.md
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-SAFETY-156
+  version: 1
+  path: knowledge/safety/bp-safety-156-v1.md
+  sha256: 31381e2661ca6535f278bb777ad67e2d8ddf96fe7cb36a5d1117ba5dae6173df
+  selected: true
+  title: C und AMMX getrennt übersetzen
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: any
+    os:
+    - any
+    board:
+    - any
+  tags:
+  - abi
+  - compiler
+  sources:
+  - 09-harness.md
+  - ../AGENTS.md
+  - KNOWLEDGE-MAP.md
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-SAFETY-157
+  version: 1
+  path: knowledge/safety/bp-safety-157-v1.md
+  sha256: 44a05a034a8b56e7de3ddc6872fd3edb50c4287932f67ba73354ffa8118f09b2
+  selected: true
+  title: V4 und A6000 vor dem Test unterscheiden
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 12900
+    os:
+    - any
+    board:
+    - v4-unicorn
+  tags:
+  - hardware
+  - deployment
+  sources:
+  - 47-a6000-adpcm.md
+  - ../Projects/ADPCM_Decoder/tests/A6000-results.txt
+  - KNOWLEDGE-MAP.md
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null

@@ -5,3 +5,6 @@ entry-backup-*/
 a.out
 *.o
 build-*/
+/knowledge.db
+/knowledge.db-*
+/.kb-index-*/
