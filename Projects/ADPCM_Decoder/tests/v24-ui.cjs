@@ -23,7 +23,7 @@ function diagnostic(){
 }
 async function main(){
     const version=Number(process.env.ADPX_VERSION||24);
-    assert([24,25,26].includes(version));
+    assert([24,25,26,27].includes(version));
     const browser=await chromium.launch({channel:'chrome',headless:true});
     try{
         const page=await browser.newPage(), errors=[];
@@ -39,7 +39,7 @@ async function main(){
                 const pcm=a=>Array.from(a,x=>Math.max(-32768,Math.min(32767,Math.round(x*32768))));
                 return {bps:h.bps,channels,arrL:pcm(originalL),arrR:pcm(originalR),sampleRate,count:h.frames,
                     adpxFile:Array.from(h.adpxFile),fpgaL_raw:Array.from(h.lRaw),fpgaR_raw:Array.from(h.rRaw),
-                    name:h.name,twoBit:h.twoBit,threeBit:h.threeBit,twoDepth:h.twoDepth,shape:h.actualShape,refine:h.refine,candidates:h.candidates,ms:h.ms,snr:h.metrics.snr};
+                    name:h.name,pass:h.metrics.adaptive,adaptive:h.adaptive,targeted:h.targeted,twoBit:h.twoBit,threeBit:h.threeBit,twoDepth:h.twoDepth,shape:h.actualShape,refine:h.refine,candidates:h.candidates,ms:h.ms,snr:h.metrics.snr};
             });
             row.adpxFile=Uint8Array.from(row.adpxFile);
             verify(row,row);
@@ -97,7 +97,7 @@ async function main(){
             const music=await read(5);
             assert.equal(music.twoBit,'music');
             assert.match(music.name,/Klang/);
-            if(version===26){
+            if(version>=26){
                 assert(await page.isDisabled('#cfg-three'));
                 assert.equal(music.twoDepth,2);
                 await page.selectOption('#cfg-depth','4');
@@ -111,9 +111,9 @@ async function main(){
                 assert.equal(row.twoBit,profile);
                 assert.notDeepEqual(row.adpxFile,music.adpxFile);
             }
-            if(version===26)assert(await page.isDisabled('#cfg-depth'));
+            if(version>=26)assert(await page.isDisabled('#cfg-depth'));
             await page.selectOption('#cfg-bps','3');
-            if(version===26){
+            if(version>=26){
                 assert(await page.isEnabled('#cfg-three'));
                 const music3=await read(5);
                 assert.equal(music3.threeBit,'music');
@@ -137,7 +137,7 @@ async function main(){
             const side=await read(5);
             assert.match(side.name,/3\/2 Bit M\/S .*ohne Zusatzgewichtung/);
             assert.equal(side.twoBit,'music');
-            if(version===26){
+            if(version>=26){
                 assert.equal(side.threeBit,'music');
                 assert.equal(side.twoDepth,null);
                 assert(await page.isDisabled('#cfg-depth'));
@@ -147,12 +147,38 @@ async function main(){
                 assert.equal((await read(5)).threeBit,'music');
             }
         }
+        if(version===27){
+            await page.selectOption('#cfg-lookahead','adaptive');
+            assert.match(await page.innerText('#adaptive-hint'),/pausiert/);
+            assert.equal((await read(5)).adaptive,false);
+            await page.selectOption('#cfg-dns','0');
+            const final=await read(5);
+            assert(final.adaptive && final.targeted && final.pass.tested>0);
+            assert.deepEqual(final.pass.widths,[6,6]);
+            assert(await page.isHidden('#cfg-refine'));
+            assert.match(await page.innerText('#report'),/Nachsuche .*übernommen/);
+            await page.uncheck('#targeted');
+            const fast=await read(5);
+            assert(fast.adaptive&&!fast.targeted);
+            assert.equal(fast.snr,final.pass.snr);
+            assert.equal(fast.pass.tested,0);
+            await page.selectOption('#cfg-bps','6');
+            await page.check('#targeted');
+            assert.deepEqual((await read(5)).pass.widths,[8,8]);
+            await page.selectOption('#cfg-lookahead','12');
+            assert(await page.isVisible('#cfg-refine'));
+            assert.equal((await read(5)).adaptive,false);
+        }
         const download=page.waitForEvent('download');
         await page.getByText('Messprotokoll als JSON').click();
         const json=await download;
         assert.equal(json.suggestedFilename(),'ADPX-V'+version+'.json');
         const log=JSON.parse(require('node:fs').readFileSync(await json.path(),'utf8'));
         const runs=log.filter(r=>r.version===version);
+        if(version===27){
+            assert(runs.some(r=>r.adaptive&&r.metrics.adaptive.tested>0));
+            assert(runs.some(r=>r.adaptive&&!r.targeted&&!r.metrics.adaptive.tested));
+        }
         if(version===24)assert.equal(runs.length,4);
         else if(version===25)assert.deepEqual(runs.filter(r=>r.bps===2).map(r=>r.twoBit),['music','snr','classic']);
         else{

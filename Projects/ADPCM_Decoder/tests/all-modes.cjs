@@ -41,7 +41,8 @@ async function main(){
     new Function('self',worker)(self);
     // Set ADPX_STAGE for one-second measurements (median of 3) in a separate CSV.
     // ADPX_PROBE=1 selects two 8192-frame excerpts from each default recording.
-    const stage=process.env.ADPX_STAGE;
+    const stage=process.env.ADPX_STAGE,adaptive=process.env.ADPX_ADAPTIVE==='1';
+    if(adaptive)assert(stage&&version==='27');
     const probe=process.env.ADPX_PROBE==='1', shape=Number(process.env.ADPX_SHAPE||0);
     const refine=Number(process.env.ADPX_REFINE??3);
     if(probe||shape||refine!==3) assert(stage,'Separate log required');
@@ -55,7 +56,7 @@ async function main(){
     const browser=await chromium.launch({channel:'chrome',headless:true});
     try{
         const page=await browser.newPage();
-        let rows=['source,mode,channels,frames,bytes,ms,realtime,snr_db,segment_db,lp_snr_db,band_distance_db,peak,ms_clips,verify'+(probe?',start,shape,actual_shape,pre_rms,masked,refined':'')+(+version>=24?psyHeader+',weighted_dbfs':'')];
+        let rows=['source,mode,channels,frames,bytes,ms,realtime,snr_db,segment_db,lp_snr_db,band_distance_db,peak,ms_clips,verify'+(probe?',start,shape,actual_shape,pre_rms,masked,refined':'')+(+version>=24?psyHeader+',weighted_dbfs':'')+(adaptive?',tested,proposed,accepted,fast_snr,fast_score,fast_ms,polish_ms':'')];
         for(const file of files){
             const [left,right]=await decode(page,file);
             for(const offset of (probe?[0,Math.round((file.includes('Satt')?7.63:8.1)*44100)]:[0])){
@@ -74,7 +75,7 @@ async function main(){
                 for(const [bps,type] of modes){
                     const channels=type==='Mono'?1:2;
                     const o={arrL:channels===1?mono:L,arrR:channels===1?new Int16Array(0):R,count,channels,
-                        sampleRate:44100,bps,useMS:type==='MS',dnsFlags:shape,refine,weightPre:1,filterIndex:-1,beam,auto:false};
+                        sampleRate:44100,bps,useMS:type==='MS',dnsFlags:shape,refine,weightPre:1,filterIndex:-1,beam,auto:false,adaptive};
                     self.onmessage({data:{...o,count:Math.min(count,stage?8192:44100)}});
                     output=null;
                     const times=[];
@@ -101,7 +102,7 @@ async function main(){
                         if(channels===2)pre+=(d.fpgaR_raw[i]*32768-o.arrR[i])**2;
                     }
                     const row=[path.basename(file,'.mp3'),bps+type,channels,count,d.adpxFile.length,ms,count/44.1/ms,
-                        m.snr,m.segment,m.lpSNR,m.bandDistance,m.maxErr,m.clipped,'PASS',...(probe?[offset,shape,d.shape??shape,offset?'':Math.sqrt(pre/(64*channels)),m.masked??'',m.refined??0]:[]),...(+version>=24?[...psychoFields(m.psy),weighted(o,d)]:[])]
+                        m.snr,m.segment,m.lpSNR,m.bandDistance,m.maxErr,m.clipped,'PASS',...(probe?[offset,shape,d.shape??shape,offset?'':Math.sqrt(pre/(64*channels)),m.masked??'',m.refined??0]:[]),...(+version>=24?[...psychoFields(m.psy),weighted(o,d)]:[]),...(adaptive?[m.adaptive.tested,m.adaptive.proposed,m.adaptive.accepted,m.adaptive.snr,m.adaptive.score,m.adaptive.fastMs,m.adaptive.polishMs]:[])]
                         .map(v=>typeof v==='number'&&!Number.isInteger(v)?v.toFixed(3):v).join(',');
                     rows.push(row);
                     fs.writeFileSync(log,rows.join('\n')+'\n');
