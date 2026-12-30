@@ -1,0 +1,3 @@
+# Lokale Arbeitsdateien bis zur ausdrücklichen Freigabe zurückhalten.
+*
+!.gitignore
