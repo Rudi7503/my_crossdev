@@ -1,5 +1,7 @@
 # ADPX Studio V29 – Entwicklungs- und Prüfplan
 
+> **Früher Entwurf.** Der [bestätigte Masterplan V29–V40](Masterplan_V29_V40.md) legt die aktuelle Reihenfolge und die Abnahmekriterien fest. Die Detailversuche und Messwerte unten bleiben als Referenz erhalten. Die erweiterte Nachsuche ist für V30 und der Mehrfach-Hörvergleich für V38 vorgesehen.
+
 **Stand** · Entwurf für die Umsetzung in JavaScript. [V28](../Encoder_V28.html) bleibt die unveränderte Referenz. Die Zahlen zu V29-Zielen sind Vorschläge für die Versuche. Eine V29-Fassung und ein Hörurteil stehen noch aus.
 
 **Ziel** · Bei gleichem ADPX-Format weniger störendes Rauschen, weniger Vorgeräusche vor Einsätzen und ein stabiles Stereobild erreichen. Vorrang haben 2 und 3 Bit. Der schnelle Durchlauf mit gezielter Nachsuche soll mit Noise Shaping in allen 18 Formaten nutzbar bleiben.
