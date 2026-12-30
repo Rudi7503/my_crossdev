@@ -17,8 +17,11 @@ function worker(version){
     };
 }
 async function main(){
-    const fixed=worker(26),adaptive=worker(27);
-    const rows=['source,mode,start,frames,variant,ms,realtime,bytes,snr_db,weighted_dbfs,nmr_db,psy_score,peak,clips,tested,accepted,verify'];
+    const version=Number(process.argv[2]||27);
+    assert([27,28].includes(version));
+    const fixed=worker(version-1),adaptive=worker(version), shape=version===28?Number(process.argv[3]||2048):0;
+    if(version===28)assert([2,2048].includes(shape));
+    const rows=['source,mode,start,frames,variant,ms,realtime,bytes,snr_db,weighted_dbfs,nmr_db,psy_score,peak,clips,tested,accepted,verify'+(shape?',shape':'')];
     const browser=await chromium.launch({channel:'chrome',headless:true});
     try{
         const page=await browser.newPage(),count=8192;
@@ -30,10 +33,10 @@ async function main(){
             for(const [bps,type] of modes){
                 const channels=type==='Mono'?1:2;
                 const o={arrL:channels===1?mono:left,arrR:channels===2?right:new Int16Array(0),count,channels,
-                    sampleRate:44100,bps,useMS:type==='MS',dnsFlags:0,weightPre:1,filterIndex:-1,
+                    sampleRate:44100,bps,useMS:type==='MS',dnsFlags:shape,weightPre:1,filterIndex:-1,
                     beam:12,refine:3,auto:false,targeted:true};
                 const variants=[
-                    ['V26',()=>fixed(o)],
+                    ['V'+(version-1),()=>fixed(o)],
                     ['fast',()=>adaptive({...o,adaptive:true,targeted:false})],
                     ['adaptive',()=>adaptive({...o,adaptive:true})]
                 ];
@@ -52,18 +55,20 @@ async function main(){
                 for(let i=0;i<3;i++){
                     const d=out[i],m=d.metrics;
                     verify(o,d);
+                    assert.equal(d.shape,shape);
                     assert.equal(d.adpxFile.length,out[0].adpxFile.length);
                     const ms=times[i].sort((a,b)=>a-b)[1];
                     const data=[name,bps+type,start,count,variants[i][0],ms,count/44.1/ms,d.adpxFile.length,
                         m.snr,weighted(o,d),m.psy.nmr,m.psy.score,m.maxErr,m.clipped,
-                        m.adaptive?.tested||0,m.adaptive?.accepted||0,'PASS'];
+                        m.adaptive?.tested||0,m.adaptive?.accepted||0,'PASS',...(shape?[shape]:[])];
                     rows.push(data.map(x=>typeof x==='number'?+x.toFixed(6):x).join(','));
                 }
             }
             console.log(name,'PASS',modes.length,'formats × 3 searches');
         }
         assert.equal(rows.length,109);
-        fs.writeFileSync('tests/v27-timing.csv',rows.join('\n')+'\n');
+        fs.writeFileSync('tests/v'+version+(shape===2?'-feedback2':'')+'-timing.csv',rows.join('\n')+'\n');
     }finally{await browser.close()}
 }
-main().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={worker};
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});

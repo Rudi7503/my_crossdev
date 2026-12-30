@@ -17,7 +17,9 @@ function load(version){
         return out;
     };
 }
-const before=load(26),encode=load(27);
+const version=Number(process.argv[2]||27);
+assert([27,28].includes(version));
+const before=load(version-1),encode=load(version);
 const n=256*17+1,L=new Int16Array(n),R=new Int16Array(n);
 for(let i=128;i<n;i++){
     L[i]=i<240?i%5-2:Math.round(23000*Math.sin(i*i*.00017));
@@ -47,13 +49,14 @@ function compare(o){
     assert(m.psy.tail<=fast.metrics.psy.tail+.05);
     if(m.psy.onset.count)assert(m.psy.onset.preDbfs<=fast.metrics.psy.onset.preDbfs+.1);
     assert.deepEqual(encode({...o,adaptive:true}).adpxFile,result.adpxFile);
+    if(version===28 && !o.dnsFlags)assert.deepEqual(before({...o,adaptive:true}).adpxFile,result.adpxFile);
     accepted+=s.accepted;
 }
 for(const [bps,type] of modes){
     const o={...opts,bps,channels:type==='Mono'?1:2,useMS:type==='MS'};
     compare(o);
 }
-console.log('PASS unchanged V26 path, adaptive guard and repeatability for 18 formats, accepted',accepted);
+console.log('PASS unchanged V'+(version-1)+' path, adaptive guard and repeatability for 18 formats, accepted',accepted);
 for(const count of [1,2,31,32,33,255,256,257,511,512,513,769]){
     const o={...opts,count,bps:3,channels:2,useMS:false,arrR:L};
     const duplicate=encode({...o,adaptive:true});
@@ -67,7 +70,32 @@ for(const count of [1,2,31,32,33,255,256,257,511,512,513,769]){
 for(const extra of [{dnsFlags:1},{dnsFlags:512},{dnsFlags:2048},{filterIndex:0,weightPre:.65}]){
     const o={...opts,channels:2,count:513,bps:42,useMS:true,...extra};
     const a=encode({...o,adaptive:true});
+    if(version===28&&extra.dnsFlags){
+        compare(o);
+        assert.equal(a.metrics.adaptive.shape,extra.dnsFlags);
+        continue;
+    }
     assert.equal(a.metrics.adaptive,undefined);
     assert.deepEqual(a.adpxFile,before(o).adpxFile);
 }
-console.log('PASS short and duplicate channels, stereo selection, filter and feedback fallbacks,',checked,'independently decoded streams');
+if(version===28){
+    const silence=new Int16Array(513);
+    for(const dnsFlags of [1,2,512,1024,2048]){
+        for(const [bps,type] of modes){
+            const o={...opts,bps,dnsFlags,count:513,channels:type==='Mono'?1:2,useMS:type==='MS'};
+            assert.deepEqual(encode(o).adpxFile,before(o).adpxFile);
+            const fast=encode({...o,adaptive:true,targeted:false});
+            const polished=encode({...o,adaptive:true,auditBase:true});
+            assert.deepEqual((polished.auditBase||polished).adpxFile,fast.adpxFile);
+            assert.equal(polished.metrics.adaptive.shape,dnsFlags);
+        }
+        const silent=encode({...opts,channels:2,bps:5,count:513,arrL:silence,arrR:silence,dnsFlags,adaptive:true});
+        assert.equal(silent.metrics.adaptive.tested,0);
+        const mono={...opts,dnsFlags,channels:1,count:513,bps:2,adaptive:true};
+        const long=encode({...mono,twoDepth:4});
+        assert.equal(long.shape,dnsFlags);
+        assert.equal(long.metrics.adaptive.shape,dnsFlags);
+    }
+    console.log('PASS 5 shaping profiles × 18 modes, regular byte identity and adaptive fast pass');
+}
+console.log('PASS short and duplicate channels, stereo selection, filter and feedback settings,',checked,'independently decoded streams');

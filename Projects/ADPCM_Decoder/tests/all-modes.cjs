@@ -42,7 +42,7 @@ async function main(){
     // Set ADPX_STAGE for one-second measurements (median of 3) in a separate CSV.
     // ADPX_PROBE=1 selects two 8192-frame excerpts from each default recording.
     const stage=process.env.ADPX_STAGE,adaptive=process.env.ADPX_ADAPTIVE==='1';
-    if(adaptive)assert(stage&&version==='27');
+    if(adaptive)assert(stage&&['27','28'].includes(version));
     const probe=process.env.ADPX_PROBE==='1', shape=Number(process.env.ADPX_SHAPE||0);
     const refine=Number(process.env.ADPX_REFINE??3);
     if(probe||shape||refine!==3) assert(stage,'Separate log required');
