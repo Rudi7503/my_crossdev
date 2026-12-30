@@ -1,0 +1,120 @@
+# V4 Standalone · Bedienung und Fehlerdiagnose
+
+Dieses Handbuch ergänzt die [verbindlichen Projektregeln](../AGENTS.md).
+Die folgenden Schritte gelten für die V4 Standalone. Alle Befehle laufen vom
+Repository-Stamm aus. Vor einem Eingriff Zielgerät und aktuellen Dialog prüfen.
+
+## 1. Zielsystem & Netzwerk-Verbindung
+
+- **Zielmaschine:** Apollo Vampire V4 Standalone (Core 11350, ApolloOS 9.5).
+- **IP-Adresse:** `192.168.178.50`
+- **Dateitransfer (ACP):**
+  ```powershell
+  & "C:\Program Files\ApolloExplorer\acp.exe" <LokaleDatei> 192.168.178.50:RAM/
+  ```
+- **Remote-Ausführung (ASH):**
+  ```powershell
+  & "C:\Program Files\ApolloExplorer\ash.exe" 192.168.178.50 "RAM:<Programm>"
+  ```
+- **Dateibereinigung:** Nach Tests immer temporäre Binaries/Screenshots auf `RAM:` löschen (`delete RAM:<file> quiet`).
+
+---
+
+## 2. Fernsteuerung der GUI & Maus (amiagent)
+
+Auf der V4 läuft `C:amiagent.020` als Hintergrunddienst auf Port **7846**.
+Die Authentifizierung erfolgt mit dem lokalen Token (definiert in `S:Startup-Sequence`).
+
+Das Python-CLI [`Tools/amiga_tool.py`](../Tools/amiga_tool.py) steuert die V4 vollautomatisch:
+
+- **GUI-Baum inspizieren:**
+  ```bash
+  ./Tools/amiga_tool.py ui-tree
+  ```
+- **Button im aktiven Fenster klicken:**
+  ```bash
+  ./Tools/amiga_tool.py ui-click <ButtonText> [--window "<WindowName>"]
+  ```
+- **Beliebige Mauskoordinaten anklicken:**
+  ```bash
+  ./Tools/amiga_tool.py click <x> <y> --button left
+  ```
+- **Screenshot erstellen:**
+  ```bash
+  ./Tools/amiga_tool.py screenshot /tmp/v4.png
+  # oder auf Amiga-Seite:
+  ash.exe 192.168.178.50 "grabrtgwb bmp RAM:shot.bmp"
+  ```
+- **Software Failure / Guru-Requester behandeln:**
+  1. `./Tools/amiga_tool.py ui-tree` ausführen.
+  2. Falls ein Fenster `Recoverable Alert!` über `Software Failure!` liegt:
+     `./Tools/amiga_tool.py ui-click Continue`
+  3. Danach im `Software Failure!`-Fenster den Reboot auslösen:
+     `./Tools/amiga_tool.py ui-click Reboot --window "Software Failure!"`
+     (Reboot dauert ca. 5 Sekunden).
+
+---
+
+## 3. Serielles Logging & UART-Framework (RS232)
+
+- **Hardware-Schnittstelle:** Port **`COM9`** (`USB-SERIAL CH340`), 115.200 Baud, 8N1.
+- **Framework-Dateien:**
+  - [`uart_asm.s`](../Projects/Matrix_Mul/uart_asm.s): Schreibt direkt in Custom-Chip-Register `$dff030` (`SERDAT`) mit `$dff032` (`SERPER = 30`).
+  - [`lifecycle.h`](../Projects/Matrix_Mul/lifecycle.h): Stellt Makros für Testläufe bereit:
+    - `TEST_START("prog")` → Initialisiert UART, sendet `START;prog;dev\n`.
+    - `test_alive("prog", n)` → Sendet `ALIVE;prog;n\n` über UART und `printf`.
+    - `TEST_DONE("prog")` → Sendet `DONE;prog;dev\n`.
+- **Seriellen Port auf dem Host abfragen:**
+  Vor oder während der Programmausführung den COM-Port öffnen (z. B. via Python `serial.Serial('COM9', 115200)` oder `Projects/ADPCM_Decoder/tests/serial_log.py`), damit Daten nicht im Hardware-FIFO verfallen.
+
+---
+
+## 4. Häufige Absturzursachen auf der 68080 / V4 & Pre-Flight-Prüfliste
+
+Vor jedem Upload und Ausführen von Assembler-Code auf der echten V4-Hardware muss folgende Prüfliste strikt abgearbeitet werden, um Core-Halts, Line-F-Traps und Guru Meditations zu verhindern:
+
+### 1. Stack-Symmetrie (Kritisch)
+- **Problem:** Bedingte `push`/`pop`-Befehle in verzweigten Pfaden (z. B. `movem.l -(sp)` nur bei $j > 0$, aber gemeinsames `movem.l (sp)+` am Schleifenende) verschieben den Stack-Pointer. Beim abschließenden `rts` springt die CPU in beliebige Speicherbereiche -> sofortiger Double Bus Fault / Halt.
+- **Regel:** Niemals dynamische Pushes in bedingten Schleifenzweigen durchführen. Wenn lokaler Speicher benötigt wird, immer einen festen Stack-Frame via `link.w a6,#-Size` / `unlk a6` anlegen oder Variablen in dedizierten Stack-Slots verwalten.
+
+### 2. Register-Aliasing & Clobbering in geschachtelten Schleifen
+- **Problem:** Ein Register, das eine Schleifenobergrenze oder einen Zähler der äußeren Schleife hält (z. B. `d4` für `half`), wird im inneren Rechenkern für temporäre Daten überschrieben. Dies führt zu Endlosschleifen oder unkontrollierten Speicherzugriffen.
+- **Regel:** Vor dem Schreiben jedes Assembler-Blocks eine explizite Register-Belegungstabelle führen. Schleifenvariablen der äußeren Schleife müssen entweder in Callee-Saved Registern (`d2–d7`) verbleiben (die innen unberührt bleiben) oder im Stack-Frame (`-X(a6)`).
+
+### 3. Callee-Saved Register (ABI-Erhalt) – *Realer Absturz-Vorfall `_mc_block_prefetch`*
+- **Scratch (flüchtig – frei nutzbar):** `d0, d1, a0, a1, fp0, fp1`
+- **Preserved (strikt zu sichern vor jeder Modifikation!):** `d2–d7, a2–a6, fp2–fp7`
+- **Was beim `_mc_block_prefetch`-Crash passierte:**
+  In einer Prefetch-Routine wurden `d2` und `a2` verwendet, ohne sie via `movem.l` auf dem Stack zu sichern. Da GCC/libnix `a2` als Kontextzeiger für `printf`/I/O und `d2` für lokale Variablen hält, zerstörte der Aufruf den Stack-Frame von `main()`. Beim anschließenden `rts` sprang die CPU ins Nirvana -> sofortiger Systemabsturz und Freeze der V4.
+- **Eiserne Regel:** Assembler-Subroutinen für C dürfen **ausschließlich** Scratch-Register (`d0-d1`, `a0-a1`) anfassen. Werden weitere Register benötigt, MUSS am Funktionskopf zwingend:
+  ```asm
+  movem.l d2-d7/a2-a6,-(sp)
+  ; ... Code ...
+  movem.l (sp)+,d2-d7/a2-a6
+  rts
+  ```
+  stehen. Keine Ausnahmen!
+
+### 4. Instruktions-Restriktionen der 68k / 68080
+- **`BFLYW`-Privilegien-Falle (`0x80000008`):**
+  Auf Apollo Core 11350 / PCR 1088/1 ist `bflyw` im User-Mode gesperrt oder unvollständig implementiert. Ein Aufruf erzeugt sofort eine *Privilege Violation* (`Software Failure 0x80000008`).
+  **Regel:** Für Schmetterlinge/Butterflies immer standardkonformes AMMX `paddw` + `psubw` einsetzen!
+- **`TOUCH`-Syntax in vasm:**
+  `touch (An)` ist in vasm syntaktisch ungültig. Es MUSS immer die indizierte Form `touch (An, Dn.w)` oder `touch (An, Dn.l)` verwendet werden (z. B. `moveq #0,d1` gefolgt von `touch (a0,d1.w)`).
+- **Adressregister als Arithmetik-Ziel:** `muls`, `mulu`, `asr`, `lsr`, `spl` dürfen **nicht** auf Adressregister (`An`) zielen. Vor der Zuweisung immer Datenregister nutzen oder über temporäre Variablen im Stack-Frame arbeiten.
+- **`subq.l #1, An`:** Verändert die Condition Codes (Z-Flag) **nicht**! Ein nachfolgendes `bne` prüft ein altes Flag und führt zu einer Endlosschleife.
+- **Immediate-Shifts:** `asr.l #imm, Dn` / `lsl.l #imm, Dn` akzeptieren nur Werte von `1..8`. Größere Shifts müssen über ein Register (`asr.l Dx, Dy`) oder kaskadiert (`asr.l #8`, `asr.l #7`) realisiert werden.
+- **Memory-Shifts:** `lsl.l #1, (ea)` ist im 68k-Befehlssatz ungültig (nur Word `lsl.w (ea)` ist erlaubt). Long-Shifts müssen über Datenregister abgewickelt werden.
+- **68040-Mnemonics:** Niemals `fsmul` oder `fsadd` verwenden; immer standardkonformes `fmul.s` / `fadd.s` bzw. 3-Operanden `fmul fp0,fp2,fp4`.
+
+### 5. Modale Intuition Requesters ("Software Failure") & amiagent Entstörung
+- **Problem:** Stürzt ein AmigaOS-Prozess ab (z. B. durch Privilege Violation oder Nullzeiger), öffnet Intuition ein modales Systemfenster („Software Failure: Press left mouse button to continue“ bzw. Suspend/Reboot-Knöpfe). Solange dieser Requester offen ist, schließt der Kindprozess seine Streams nicht, und amiagent blockiert im Wartezustand.
+- **Lösung ohne Reboot:**
+  Nicht den Netzstecker ziehen! Über `amiga_tool.py` kann der Dialog softwareseitig geschlossen werden:
+  ```bash
+  # Option A: UI-Klick auf den Suspend-Button
+  ./Tools/amiga_tool.py ui-click Suspend
+  # Option B: Direkter Mausklick auf den Suspend-Button (typische Koordinaten 446, 570)
+  ./Tools/amiga_tool.py click 446 570 --button left
+  ```
+  Anschließend mit `ui-tree` und einer erneuten Statusabfrage prüfen, ob der Dialog geschlossen und amiagent wieder erreichbar ist. Suspend garantiert keine fehlerfreie Fortsetzung.
