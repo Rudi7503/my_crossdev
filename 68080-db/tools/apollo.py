@@ -112,7 +112,7 @@ def update(root, *, online=False):
     repo = module(root)
     require((repo / ".git").exists(), "Initialize ApolloKnowledgeBase first")
     if not online and (root / ".kb-session/apollo.db").exists():
-        existing = report(root)
+        existing = cached_revision(root / ".kb-session/apollo.db")
         if existing:
             return existing
     revision = fetch(repo, URL + ".git") if online else git(repo, "rev-parse", "HEAD")
@@ -159,11 +159,21 @@ def index_revision(root, revision):
         return info
 
 
+def cached_revision(db):
+    with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+        if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='revision'").fetchone():
+            return state(conn)
+    return {}
+
+
 def ready(root):
     db = root / ".kb-session/apollo.db"
-    if not db.exists() and (module(root) / ".git").exists():
+    if db.exists() and cached_revision(db):
+        return db
+    if (module(root) / ".git").exists():
         update(root)
-    return db if db.exists() else None
+        return db
+    return None
 
 
 def lookup(root, match=None, *, ident=None, core=None, board=None, limit=10, active=False):

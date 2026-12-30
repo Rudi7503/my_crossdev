@@ -17,7 +17,7 @@ from knowledge_backup import snapshot
 FORMAT = 2
 ALIASES = [
     "speicher memory", "ausrichtung alignment", "vorladen prefetch touch",
-    "überlauf overflow", "sättigung saturation", "schmetterling butterfly bflyw",
+    "überlauf overflow", "sättigung saturation", "schmetterling schmetterlinge butterfly butterflies bflyw",
     "sicherung preservation registererhalt erhalt abi", "latenz latency", "cache zwischenspeicher",
     "register registers abi", "instructions instruction befehl instruktions",
     "messung benchmark harness", "zyklen cycles takte", "gefahr trap privilege",

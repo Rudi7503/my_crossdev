@@ -171,14 +171,19 @@ def tick(root=ROOT, *, offline=False, start=False, now=None):
             info = apollo.update(root, online=not offline)
             return dict(commit=info["commit"], count=info["count"], cores=apollo.covered(info["cores"]),
                         changes={k: len(v) for k, v in info["changes"].items()})
-        job("apollo", refresh, start or not (cache(root) / "apollo.db").exists())
+        job("apollo", refresh, start or "apollo" not in state)
         current = signature(root)
-        info = apollo.report(root) if (cache(root) / "apollo.db").exists() else {}
+        try:
+            info = apollo.report(root)
+        except (ValueError, OSError, sqlite3.Error, yaml.YAMLError, KeyError, TypeError) as error:
+            state["apollo"]["fallback_error"] = str(error)
+            info = {}
         if current != generation:
             rebuild(root)
-        if info and job("review", lambda: exchange.review(root), state.get("generation") != current
+        state["generation"] = current
+        if info and job("review", lambda: exchange.review(root), state.get("reviewed_generation") != current
                or state.get("reviewed_revision") != info.get("commit")):
-            state.update(generation=current, reviewed_revision=info["commit"])
+            state.update(reviewed_generation=current, reviewed_revision=info["commit"])
         job("restore", lambda: verify_backup(root))
         exchange.save(cache(root) / "status.json", state)
         return state

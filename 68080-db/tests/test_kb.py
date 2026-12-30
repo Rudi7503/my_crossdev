@@ -30,7 +30,7 @@ class SearchTests(unittest.TestCase):
         self.assertIn("BP-SAFETY-156", [x["id"] for x in hits["warnings"]])
 
     def test_prohibition(self):
-        for q in ("Schmetterling", "butterfly", "bflyw"):
+        for q in ("Schmetterling", "Schmetterlinge", "butterfly", "butterflies", "bflyw"):
             hits = kb.search(q, core=11350, verification="bit_exact", limit=1, root=self.root)
             self.assertIn("BP-AMX-011", [x["id"] for x in hits["warnings"]])
             self.assertFalse(any(x["disputed"] for x in hits["results"]))

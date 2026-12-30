@@ -82,6 +82,40 @@ TOUCH fixture
     def test_no_module(self):
         self.assertFalse(apollo.lookup(self.root)["available"])
 
+    def test_network_failure_with_empty_cache(self):
+        revision = self.external()
+        write(self.root / "knowledge/memory/bp-mem-001-v1.md",
+              (ROOT / "templates/knowledge.md").read_text(encoding="utf-8"))
+        write(self.root / ".kb-session/apollo.db", "")
+        with patch.object(apollo, "fetch", side_effect=ValueError("offline")) as fetch:
+            state = kb_sync.tick(self.root, start=True, now=1000000)
+            self.assertEqual(state["apollo"]["error"], "offline")
+            self.assertEqual(state["reviewed_revision"], revision)
+            self.assertEqual(state["restore"]["result"], 1)
+            fetch.reset_mock()
+            kb_sync.tick(self.root, offline=True, start=True, now=1000030)
+            self.assertEqual(apollo.lookup(self.root)["revision"], revision)
+            fetch.assert_not_called()
+
+    def test_archive_only_recovery(self):
+        import knowledge_backup as backup
+        data = backup.BACKUP.read_bytes()
+        folder = self.root / "knowledge"
+        count = backup.restore(data, folder)
+        self.assertEqual(backup.render(folder), data)
+        write(self.root / "knowledge.db", "broken")
+        with patch.object(apollo, "fetch", side_effect=AssertionError):
+            self.assertEqual(kb.stats(self.root)["versions"], count)
+            self.assertEqual((self.root / "knowledge-index.yaml").read_bytes(),
+                             (ROOT / "knowledge-index.yaml").read_bytes())
+            for term, ident in [("Wasser", "BP-GRAPHICS-133"), ("MOVE32", "BP-MEMORY-132"),
+                                ("instruction pairing", "BP-BND-002")]:
+                hits = kb.search(term, root=self.root, limit=3)
+                self.assertIn(ident, [item["id"] for item in hits["results"]])
+            self.assertFalse(kb.search("dual macl", root=self.root)["total"])
+            hits = kb.search("dual macl", root=self.root, in_force=False)
+            self.assertIn("BP-EMAC-145", [item["id"] for item in hits["results"]])
+
     def test_schedule(self):
         self.external()
         write(self.root / "knowledge/memory/bp-mem-001-v1.md",
@@ -114,6 +148,22 @@ TOUCH fixture
         git(self.repo, "remote", "add", "origin", self.remote.as_posix())
         self.origin = git(self.repo, "remote", "get-url", "origin")
         self.assertTrue(Path(self.origin).resolve().is_relative_to(self.tmp.resolve()))
+
+    def test_diverged_main(self):
+        self.setup_git()
+        peer = self.tmp / "peer"
+        init(peer)
+        git(peer, "pull", self.origin, "main")
+        write(peer / "other", "remote")
+        remote = commit(peer)
+        git(peer, "push", self.origin, "main")
+        write(self.repo / "other", "local")
+        local = commit(self.repo)
+        with self.assertRaises(ValueError):
+            kb_sync.sync_origin(self.root, self.origin)
+        self.assertEqual(git(self.repo, "rev-parse", "HEAD"), local)
+        self.assertEqual(git(self.remote, "rev-parse", "main"), remote)
+        self.assertEqual((self.repo / "other").read_bytes(), b"local")
 
     def test_pause_and_ff(self):
         self.setup_git()
