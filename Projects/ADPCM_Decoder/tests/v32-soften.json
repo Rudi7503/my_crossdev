@@ -1,0 +1,66 @@
+{
+  "dependencies": [
+    "fd969d21b60f52a5439397dedfa6e2d2367a1f93d34bb978dabc13bcaa8a0006",
+    "477c40d65682bb0350a740c5513cb336c4f1873294dd1eef74c53eb801971a0a",
+    "f2367cd8ef5e0ee26d69ede25e694dcbb4ec70472547de93b2626d8f6bef48c5"
+  ],
+  "csvSHA256": "17b7d0a8588649db799c4004943e215a993f30a85b25c7575eb5aeffc760eaf0",
+  "rows": 108,
+  "node": "v24.19.0",
+  "browser": "159.0.8154.113",
+  "params": {
+    "sampleRate": 44100,
+    "weightPre": 1,
+    "filterIndex": -1,
+    "auto": false,
+    "adaptive": true,
+    "targeted": true,
+    "beam": 12,
+    "refine": 3,
+    "count": 8192,
+    "feedbackLookahead": true,
+    "mix": 0.5,
+    "joins": 4,
+    "windowBack": 16,
+    "windowEnds": 4,
+    "extendWindow": true,
+    "diversity": 2,
+    "variableDepth": true,
+    "dnsFlags": 2,
+    "modelMode": "report"
+  },
+  "filter": "coif1",
+  "synthetic": [
+    {
+      "kind": "impulse",
+      "changes": 0,
+      "peak": 0,
+      "clips": 0
+    },
+    {
+      "kind": "tone",
+      "changes": 1977,
+      "peak": 54,
+      "clips": 0
+    },
+    {
+      "kind": "harmonics",
+      "changes": 1095,
+      "peak": 9,
+      "clips": 0
+    },
+    {
+      "kind": "silence",
+      "changes": 0,
+      "peak": 0,
+      "clips": 0
+    },
+    {
+      "kind": "edge",
+      "changes": 0,
+      "peak": 0,
+      "clips": 0
+    }
+  ],
+  "timing": "screen, single warm pair, alternating order, separate preparation and encoding"
+}

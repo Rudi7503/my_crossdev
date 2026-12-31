@@ -1,0 +1,3067 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <title>ADPX Studio V32 · ADPCM-Encoder</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #1e1e1e; color: #f0f0f0; margin: 0; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+        h1, h2, h3, h4 { margin: 0 0 10px 0; font-weight: 500; }
+        .panel { background-color: #2a2a2a; border-radius: 8px; padding: 20px; border: 1px solid #3a3a3a; position: relative;}
+
+        .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        .cfg-row { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
+        .cfg-label { width: 180px; font-weight: bold; color: #00d2ff; font-size: 0.9em; }
+        .mode-select, input[type="number"] { background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; padding: 6px; font-size: 0.9em; font-weight: bold; width: 100%; }
+
+        input[type="checkbox"].std-check { width: 20px; height: 20px; cursor: pointer; }
+
+        .btn { background-color: #333; color: white; border: 1px solid #555; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 0.9em; font-weight: bold; transition: all 0.2s;}
+        .btn:hover { background-color: #444; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-play { background-color: #E91E63; border-color: #E91E63; }
+        .btn-play:hover { background-color: #c2185b; }
+        .btn-play-filtered { background-color: #9c27b0; border-color: #9c27b0; }
+        .btn-play-filtered:hover { background-color: #7b1fa2; }
+        .btn-save { background-color: #00bcd4; border-color: #00bcd4; }
+        .btn-save:hover { background-color: #0097a7; }
+        .btn-recalc { background-color: #4CAF50; border-color: #4CAF50; width: 100%; padding: 12px; font-size: 1.1em; margin-top: 10px;}
+        .btn-recalc:hover { background-color: #45a049; }
+
+        .upload-area { border: 2px dashed #555; padding: 20px; text-align: center; border-radius: 8px; background: #222; margin-bottom: 20px;}
+        input[type="file"] { display: none; }
+        .custom-file-upload { display: inline-block; padding: 10px 20px; cursor: pointer; background: #E91E63; border-radius: 4px; color: white; font-weight: bold; margin-bottom: 10px;}
+        .status-bar { margin-top: 10px; font-weight: bold; color: #00d2ff; }
+
+        .range-toggle-wrapper { display: flex; align-items: center; justify-content: center; gap: 15px; margin-top: 20px; background: #1a1a1a; padding: 12px; border-radius: 6px; border: 1px solid #333; }
+        .toggle-label { font-size: 0.9em; font-weight: bold; color: #666; transition: color 0.3s; }
+        .toggle-label.active { color: #E91E63; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #444; transition: .3s; border-radius: 26px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: #00d2ff; }
+        input:checked + .slider:before { transform: translateX(24px); }
+        input:disabled + .slider { opacity: 0.5; cursor: not-allowed; }
+        input:checked:disabled + .slider { background-color: #00768f; }
+
+        .metrics { display: flex; gap: 20px; font-size: 1.1em; color: #4CAF50; font-weight: bold; margin-top: 15px; background: #1a1a1a; padding: 10px; border-radius: 6px; flex-wrap: wrap; justify-content: center;}
+        .metric-item { display: flex; flex-direction: column; align-items: center;}
+        .metric-label { font-size: 0.7em; color: #aaa; text-transform: uppercase; }
+        .metric-val { color: #ffeb3b; font-family: monospace; font-size: 1.2em; }
+
+        .history-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85em; }
+        .history-table th, .history-table td { padding: 8px; text-align: left; border-bottom: 1px solid #444; }
+        .history-table th { background-color: #222; color: #aaa; }
+        .history-row:hover { background-color: #333; }
+        .progress-bar-container { width: 100%; background-color: #111; border-radius: 4px; margin-top: 15px; height: 10px; overflow: hidden; display: none; }
+        .progress-bar { height: 100%; background-color: #4CAF50; width: 0%; transition: width 0.1s; }
+
+        .analyzer-container { width: 100%; height: 160px; background: #111; border-radius: 6px; border: 1px solid #333; margin-top: 15px; overflow: hidden; position: relative;}
+        canvas { display: block; width: 100%; height: 100%; }
+        .analyzer-label { position: absolute; top: 5px; left: 10px; font-size: 0.7em; color: #888; font-weight: bold; text-transform: uppercase; pointer-events: none;}
+
+        #report {white-space:pre-line;line-height:1.75;color:#b9ebee;font-variant-numeric:tabular-nums}
+        #bands {display:flex;gap:4px;align-items:end;height:64px;margin:12px 0}
+        #bands span {flex:1;background:linear-gradient(#6de1dc,#21566a);border-radius:3px}
+        small {color:#bfc7d1;line-height:1.5}
+        .tools {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+        .panel {overflow:auto}
+        .grid-2col {grid-template-columns:repeat(2,minmax(0,1fr))}
+        .grid-2col>div,.mode-select {min-width:0}
+        @media(max-width:900px){.grid-2col{grid-template-columns:1fr}body{padding:8px}.panel{padding:12px}}
+        #psy {padding:16px;margin:12px 0;background:#191e22;border:1px solid #39474a;border-radius:8px}
+        #psy-values {display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:16px;margin:15px 0;font-size:1.07rem;font-variant-numeric:tabular-nums}
+        #psy-values small {display:block;font-size:.8rem;margin-bottom:3px}
+        #psy-bands {display:flex;align-items:end;gap:3px;height:80px;background:linear-gradient(transparent 49%,#63727a 49% 50%,transparent 50%)}
+        #psy-bands span {background:#45c8c0;flex:1;min-width:1px;border-radius:3px 3px 0 0}
+        #psy-bands .over {background:#f6ab65}
+        #psy-bands span:hover,#psy-bands span:focus {background:white}
+        #psy-hover {font-variant-numeric:tabular-nums;min-width:210px}
+        #abx [hidden] {display:none}
+    </style>
+</head>
+<body>
+    <div class="panel">
+        <h2>1. ADPX Studio V32 · Kodierung</h2>
+        <div class="grid-2col">
+            <div class="upload-area">
+                <label class="custom-file-upload"><input type="file" id="audio-upload" accept="audio/*"> WAV / MP3 laden... </label>
+                <div id="file-status" class="status-bar">Warte auf Datei...</div>
+
+                <div class="range-toggle-wrapper">
+                    <span class="toggle-label active" id="lbl-10s">Erste 10s</span>
+                    <label class="switch">
+                        <input type="checkbox" id="range-toggle" onchange="applyRangeSelection()" disabled>
+                        <span class="slider"></span>
+                    </label>
+                    <span class="toggle-label" id="lbl-all">Alles kodieren</span>
+                </div>
+
+                <div class="analyzer-container">
+                    <span class="analyzer-label">Spektrum: Grau (Raw) vs. Cyan (Filt) & Filter Kurve</span>
+                    <canvas id="analyzer-canvas"></canvas>
+                </div>
+
+                <div class="progress-bar-container" id="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+                <div class="metrics">
+                    <div class="metric-item"><span class="metric-label">MSE (Pre-Filter)</span><span id="metric-mse-pre" class="metric-val">0</span></div>
+                    <div class="metric-item"><span class="metric-label">MSE (Post-Filter)</span><span id="metric-mse-post" class="metric-val">0</span></div>
+                    <div class="metric-item"><span class="metric-label">Max Err (Post)</span><span id="metric-maxerr" class="metric-val" style="color: #ff9800;">0</span></div>
+                </div>
+                <div style="margin-top: 15px; display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn" style="flex:1;" onclick="streamAudio('original')">▶ Original</button>
+                    <button class="btn btn-play" style="flex:1;" onclick="streamAudio('fpga_raw')">▶ ADPCM (Raw)</button>
+                    <button class="btn btn-play-filtered" style="flex:1;" onclick="streamAudio('fpga_filt')">▶ ADPCM (Filt)</button>
+                    <button class="btn" style="flex:0.3; background-color:#dc3545;" onclick="stopAudio()">■</button>
+                </div>
+            </div>
+            <div>
+                <div class="cfg-row"><div class="cfg-label" style="color:#E91E63;">Bit-Tiefe:</div><select id="cfg-bps" class="mode-select" onchange="triggerReprocess()">
+                    <option value="2">2-Bit</option>
+                    <option value="3">3-Bit</option>
+                    <option value="4" selected>4-Bit (Standard)</option>
+                    <option value="5">5-Bit (HQ)</option>
+                    <option value="6">6-Bit (Ultra HQ)</option>
+                    <option disabled>─── Asymmetrisch (M/S) ───</option>
+                    <option value="53">5/3-Bit M/S Hybrid</option>
+                    <option value="42">4/2-Bit M/S Hybrid</option>
+                    <option value="32">3/2-Bit M/S Hybrid</option>
+                </select></div>
+                <div class="cfg-row"><div class="cfg-label">Stereo-Automatik</div><input id="auto" type="checkbox" class="std-check" onchange="triggerReprocess()"><small>Vergleicht L/R, M/S und passende Hybridmodi bei gleicher Dateigröße.</small></div>
+                <div class="cfg-row"><label class="cfg-label" for="cfg-three">3-Bit-Profil</label>
+                    <select id="cfg-three" class="mode-select" disabled onchange="triggerReprocess()" aria-describedby="three-hint">
+                        <option value="music" selected>Klang · gewichtet</option>
+                        <option value="snr">Neutral · SNR</option>
+                        <option value="classic">V25 · Vergleich</option>
+                    </select>
+                </div>
+                <small id="three-hint">Für 3 Bit, die Mitte bei 3/2 und den Seitenkanal bei 5/3.</small>
+                <div class="cfg-row"><label class="cfg-label" for="cfg-two">2-Bit-Profil</label>
+                    <select id="cfg-two" class="mode-select" disabled onchange="triggerReprocess()" aria-describedby="two-hint">
+                        <option value="music" selected>Klang · gewichtet</option>
+                        <option value="snr">Neutral · SNR</option>
+                        <option value="classic">V24 · Vergleich</option>
+                    </select>
+                </div>
+                <div class="cfg-row"><label class="cfg-label" for="cfg-depth">2-Bit-Vorausschau</label>
+                    <select id="cfg-depth" class="mode-select" disabled onchange="triggerReprocess()" aria-describedby="two-hint">
+                        <option value="2">2 Schritte · Standard</option>
+                        <option value="4">4 Schritte bei Einsätzen</option>
+                    </select>
+                </div>
+                <small id="two-hint">Für 2 Bit und den Seitenkanal bei 3/2 und 4/2. Vier Schritte können vor Einsätzen mehr Rauschen erzeugen.</small>
+                <small>Noise Shaping ersetzt die Klanggewichtung. Die Vorausschau bleibt verfügbar.</small>
+                <div class="cfg-row"><label class="cfg-label" for="cfg-dns">Noise Shaping</label><select id="cfg-dns" class="mode-select" onchange="triggerReprocess()">
+                    <option value="0">Aus · Profil verwenden</option>
+                    <option value="1">Feedback 1. Ordnung</option>
+                    <option value="2">Feedback 2. Ordnung</option>
+                    <option value="512">Dynamisch · 15 Taps</option>
+                    <option value="1024">FFT · Tiefen und Höhen</option>
+                    <option value="2048">Maskierung · 16 Bänder (experimentell)</option>
+                    <option value="256">Adaptiv · fest + dynamisch</option>
+                    <option value="4097">Automatik · erweitert (7 Varianten)</option>
+                    <option value="8192">Automatik · Shaping immer aktiv</option>
+                    <option value="4096">Automatik · bisherige 4 Varianten</option>
+                    <optgroup label="Experimentelle Fehlerfilter">
+                        <option value="3">Feedback 3. Ordnung</option>
+                        <option value="4">Feedback 4. Ordnung</option>
+                        <option value="6">Feedback 6. Ordnung</option>
+                        <option value="8">Feedback 8. Ordnung</option>
+                    </optgroup>
+                </select></div>
+                <small id="shape-hint" aria-live="polite"></small>
+                <div class="cfg-row" id="mix-row" style="display:none">
+                    <label class="cfg-label" for="cfg-mix">Dynamischer Anteil</label>
+                    <select id="cfg-mix" class="mode-select" onchange="triggerReprocess()">
+                        <option value="0">0 % · fest mit Pegelanpassung</option>
+                        <option value="0.25">25 %</option>
+                        <option value="0.5" selected>50 %</option>
+                        <option value="0.75">75 %</option>
+                        <option value="1">100 % · dynamisch geglättet</option>
+                    </select>
+                </div>
+                <div class="cfg-row">
+                    <label class="cfg-label" for="predict-feedback">Shaping in der Vorausschau</label>
+                    <input type="checkbox" class="std-check" id="predict-feedback" onchange="triggerReprocess()">
+                    <small>Rechnet das Feedback für beide Folgesamples bei 2 und 3 Bit mit. Ausschalten zum Vergleich mit V28.</small>
+                </div>
+                <div class="cfg-row"><label class="cfg-label" for="cfg-lookahead">Trellis-Suche</label><select id="cfg-lookahead" class="mode-select" onchange="triggerReprocess()">
+                    <option value="adaptive">Schnell + gezielt · adaptiv</option>
+                    <option value="4">Schnell · 4 Pfade / 256 Frames</option>
+                    <option value="8">Normal · 8 / 256</option><option value="12" selected>Qualität · 12 / 256</option><option value="16">Hoch · 16 / 256</option>
+                    <option value="32">Extrem · 32 / 256</option><option value="64">Master · 64 / 256</option>
+                </select></div>
+                <div id="adaptive-search" hidden>
+                    <div class="cfg-row">
+                        <label class="cfg-label" for="cfg-diverse">Pfadvielfalt</label>
+                        <input type="checkbox" class="std-check" id="cfg-diverse" onchange="triggerReprocess()" aria-describedby="search-hint">
+                    </div>
+                    <div class="cfg-row">
+                        <label class="cfg-label" for="cfg-variable">Variable Vorausschau</label>
+                        <input type="checkbox" class="std-check" id="cfg-variable" onchange="triggerReprocess()" aria-describedby="search-hint">
+                    </div>
+                    <div class="cfg-row">
+                        <label class="cfg-label" for="cfg-wavelet">Wavelet-Nachsuche</label>
+                        <select id="cfg-wavelet" class="mode-select" aria-describedby="wave-hint" onchange="triggerReprocess()">
+                            <option value="" selected>Aus · wie V31</option>
+                            <option value="coif1">Coiflet 1 · Versuch</option>
+                            <option value="db1">Haar · Versuch</option>
+                        </select>
+                    </div>
+                    <small id="wave-hint" aria-live="polite"></small>
+                    <small id="search-hint" aria-live="polite"></small>
+                </div>
+                <div class="cfg-row" id="window-row" hidden>
+                    <label class="cfg-label" for="cfg-window">Nachsuche um Fehlerstellen</label>
+                    <select class="mode-select" id="cfg-window" onchange="triggerReprocess()">
+                        <option value="0">Aus · feste Blöcke</option>
+                        <option value="16">16 Samples zurück</option>
+                        <option value="auto">Adaptiv · 16 bis 256 Samples zurück</option>
+                    </select>
+                </div>
+                <small id="window-hint" hidden>Vier Endpfade, bei Bedarf bis zu 128 Samples länger suchen. Die Suche ist eine Näherung.</small>
+                <div class="cfg-row" id="join-row" hidden>
+                    <label class="cfg-label" for="cfg-joins">Anschlüsse je Abschnitt</label>
+                    <select class="mode-select" id="cfg-joins" onchange="triggerReprocess()">
+                        <option value="1">1 · wie V29</option>
+                        <option value="2">2 · zweiter Versuch</option>
+                        <option value="4">4 · erweiterte Prüfung</option>
+                    </select>
+                </div>
+                <small id="adaptive-hint" hidden aria-live="polite"></small>
+                <div class="cfg-row"><label class="cfg-label" for="cfg-refine">Zweiter Durchlauf</label>
+                    <select id="cfg-refine" class="mode-select" onchange="triggerReprocess()">
+                        <option value="0">Aus</option>
+                        <option value="1">1 % der Abschnitte</option>
+                        <option value="3" selected>3 % der Abschnitte</option>
+                        <option value="5">5 % der Abschnitte</option>
+                    </select>
+                </div>
+                <div class="cfg-row"><label for="targeted" class="cfg-label">Gezielte Nachsuche</label>
+                    <input type="checkbox" class="std-check" id="targeted" checked onchange="triggerReprocess()">
+                    <small id="target-hint">Zusätzlich die nach dem Hörmodell auffälligsten Abschnitte prüfen.</small>
+                </div>
+                <small>Mit „Schnell + gezielt“ funktioniert die Nachsuche auch bei aktivem Noise Shaping. Bei fester Pfadzahl braucht sie weniger als 64 Pfade und ausgeschaltetes Shaping. Post-Gewichtung pausiert die Nachsuche. Bei beiden Automatiken mit sieben Varianten werden auch Feedback 1. und 2. Ordnung geprüft.</small>
+                <div class="cfg-row">
+                    <label class="cfg-label" for="cfg-model">Qualitätsmodell</label>
+                    <select id="cfg-model" class="mode-select" aria-describedby="model-hint" onchange="triggerReprocess()">
+                        <option value="report" selected>V31 messen · wie V30 wählen</option>
+                        <option value="select">V31 für Automatik · Versuch</option>
+                        <option value="off">Nur V30</option>
+                    </select>
+                </div>
+                <small id="model-hint" aria-live="polite"></small>
+                <div class="cfg-row"><div class="cfg-label">Hybrid-Gewichtung:</div><select id="cfg-weight" class="mode-select" onchange="triggerReprocess()">
+                    <option value="1.0" selected>100% Pre / 0% Post (Standard)</option>
+                    <option value="0.9">90% Pre / 10% Post</option>
+                    <option value="0.8">80% Pre / 20% Post</option>
+                    <option value="0.7">70% Pre / 30% Post</option>
+                    <option value="0.6">60% Pre / 40% Post</option>
+                    <option value="0.5">50% Pre / 50% Post</option>
+                    <option value="0.4">40% Pre / 60% Post</option>
+                    <option value="0.3">30% Pre / 70% Post</option>
+                    <option value="0.2">20% Pre / 80% Post</option>
+                    <option value="0.1">10% Pre / 90% Post</option>
+                    <option value="0.0">0% Pre / 100% Post</option>
+                </select></div>
+                <div class="cfg-row" style="position:relative;">
+                    <div class="cfg-label">Playback Filter:</div>
+                    <div style="width:100%;">
+                        <select id="cfg-filter" class="mode-select" onchange="updateFilterCanvas(); triggerReprocess();">
+                            <option value="-1" selected>Bypass (Off)</option>
+                            <option disabled>─── FIR Filter ───</option>
+                            <option value="0">0: FIR 1/8, 5/8, 1/8</option>
+                            <option value="1">1: FIR 1/8, 6/8, 1/8</option>
+                            <option value="2">2: FIR 1/8, 7/8, 1/8</option>
+                            <option value="3">3: FIR 2/8, 4/8, 2/8</option>
+                            <option value="4">4: FIR 2/8, 5/8, 2/8</option>
+                            <option value="5">5: FIR 1/16, 2/16, 3/16, 1/4...</option>
+                            <option value="6">6: FIR 1/8, 1/8, 1/8, 1/4...</option>
+                            <option value="7">7: FIR 3/16, 2/16, 1/16, 1/4...</option>
+                            <option value="8">8: FIR 1/4, 1/8, 0, 1/4, 0...</option>
+                            <option value="9">9: FIR 5/16, 10/16, 0, 1/4, 0...</option>
+                            <option disabled>─── IIR Filter (Biquad) ───</option>
+                            <option value="10">10: Sprache Bandpass mild</option>
+                            <option value="11">11: Sprache Bandpass stark</option>
+                            <option value="12">12: Sprache Tiefpass mild</option>
+                            <option value="13">13: Sprache Tiefpass stark</option>
+                            <option value="14">14: Musik Tiefpass sanft</option>
+                            <option value="15">15: Musik Tiefpass moderat</option>
+                            <option value="16">16: Musik Bandpass Subsonic</option>
+                            <option value="17">17: Musik Höhen sanft</option>
+                            <option value="18">18: Musik Präsenz</option>
+                            <option value="19">19: Musik Bass-Boost</option>
+                        </select>
+                        <button class="btn" id="suggest" disabled onclick="suggestFilter()">FIR / Bypass nach MSE wählen · erste 5 s</button>
+                    </div>
+                </div>
+                <div class="cfg-row"><div class="cfg-label">Mid/Side Stereo:</div><input type="checkbox" id="cfg-ms" class="std-check" onchange="triggerReprocess()"> <span style="font-size:0.8em; color:#aaa;">(Wird bei Mono / Hybrid ignoriert)</span></div>
+                <button class="btn btn-recalc" id="btn-start-encode" onclick="triggerReprocess()" disabled>⚙️ Kodierung starten</button> <button class="btn" id="cancel" disabled onclick="cancel();el('report').textContent='Abgebrochen'">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>2. Historie & Export (Letzte 5 Läufe)</h2>
+                <div id="report" aria-live="polite">Noch kein Durchlauf.</div>
+        <section id="psy" hidden>
+            <h3>Psychoakustische Analyse · ungefiltert</h3>
+            <small>Schätzwerte für den Vergleich auf derselben Aufnahme. Kleinere Fehlerwerte sind günstiger. Kein PEAQ oder Hörurteil.</small>
+            <div id="psy-values"></div>
+            <div id="psy-bands" aria-label="Rauschabstand zur geschätzten Maskierung je Band"></div>
+            <div class="tools"><small id="psy-hover"></small><small>Linie bei 0 dB · Orange ab +1,5 dB</small></div>
+            <small>Der Fensteranteil zählt Überschreitungen in mindestens einem Band. Er ist keine Angabe zur hörbar gestörten Spieldauer.</small>
+            <div class="tools"><button id="jump" class="btn"></button><small>Zur Stelle mit dem höchsten mittleren NMR im letzten Lauf</small></div>
+        </section>
+        <div id="bands" aria-label="Fehlerspektrum von tief nach hoch"></div>
+        <small>16 Frequenzbänder · links tief, rechts hoch. Höhere Balken zeigen mehr Fehlerenergie. Filter werden nur simuliert und nicht in ADPX gespeichert.</small>
+        <div class="tools"><button class="btn" onclick="saveLog()">Messprotokoll als JSON</button>
+        <button class="btn" id="blind" disabled onclick="beginBlind()">ABX der letzten zwei Läufe</button>
+        <button id="preference" class="btn" disabled onclick="beginBlind(-1,true)">A/B · Welche Fassung klingt näher an der Quelle?</button></div>
+        <div class="tools"><label for="abx-start">Start in Sekunden</label>
+        <input id="abx-start" type="number" min="0" step="0.1" value="0" style="width:95px">
+        <small>„ABX Quelle“ vergleicht den gewählten Lauf mit der geladenen Datei. Zwölf Runden, jeweils bis zu zehn Sekunden. Für spätere Stellen zuerst die ganze Datei kodieren.</small></div>
+        <div id="abx" hidden>
+            <p id="question">Vergleiche A, B und X ohne Filter bei angeglichenem RMS-Pegel. Ist X gleich A oder B?</p>
+            <div class="tools"><button class="btn" onclick="listen(0)">Original</button><button class="btn" onclick="listen(1)">A</button>
+            <button class="btn" onclick="listen(2)">B</button><button class="btn btn-play abx-only" onclick="listen(3)">X</button>
+            <button class="btn" onclick="stopAudio()">Stopp</button>
+            <button class="btn abx-only" onclick="guess(1)">X = A</button><button class="btn abx-only" onclick="guess(2)">X = B</button>
+            <button class="btn pref-only" hidden onclick="prefer(1)">A näher</button>
+            <button class="btn pref-only" hidden onclick="prefer(2)">B näher</button>
+            <button class="btn pref-only" hidden onclick="prefer(0)">Kein Unterschied</button></div>
+            <p id="verdict"></p>
+        </div>
+        <table class="history-table" id="history-table"><thead><tr><th>ID / Settings</th><th>Pfade / Frames</th><th>Shaping / Filter / Gewicht</th><th>SNR</th><th>Zeit</th><th>Aktion</th></tr></thead><tbody></tbody></table>
+    </div>
+
+<script id="worker-script" type="javascript/worker">
+    const step_table = [ 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767 ];
+    const index_table_3 = [-1, -1, 1, 2];
+    const index_table_4 = [-1, -1, -1, -1, 2, 4, 6, 8];
+    const index_table_5 = [-1, -1, -1, -1, -1, -1, -1, -1, 1, 2, 4, 6, 8, 10, 13, 16];
+    const index_table_6 = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 19, 22, 25, 28];
+
+    const iir_coeffs_f = [
+        [7583.0/32768.0, 0.0, -7583.0/32768.0, -44000.0/32768.0, 17600.0/32768.0],
+        [5784.0/32768.0, 0.0, -5784.0/32768.0, -46747.0/32768.0, 21201.0/32768.0],
+        [1622.0/32768.0, 3244.0/32768.0, 1622.0/32768.0, -41929.0/32768.0, 15650.0/32768.0],
+        [659.0/32768.0, 1317.0/32768.0, 659.0/32768.0, -51152.0/32768.0, 21018.0/32768.0],
+        [1622.0/32768.0, 3244.0/32768.0, 1622.0/32768.0, -41929.0/32768.0, 15650.0/32768.0],
+        [659.0/32768.0, 1317.0/32768.0, 659.0/32768.0, -51152.0/32768.0, 21018.0/32768.0],
+        [31406.0/32768.0, -62813.0/32768.0, 31406.0/32768.0, -62762.0/32768.0, 30060.0/32768.0],
+        [28180.0/32768.0, -56360.0/32768.0, 28180.0/32768.0, -55426.0/32768.0, 23478.0/32768.0],
+        [26214.0/32768.0, 0.0, -26214.0/32768.0, -49152.0/32768.0, 16384.0/32768.0],
+        [32767.0/32768.0, -32767.0/32768.0, 0.0, -32767.0/32768.0, 0.0]
+    ];
+
+    function CLIP(val, min, max) { return val > max ? max : (val < min ? min : val); }
+    function clone_fstate(st) { return { actual: st.actual, prev1: st.prev1, prev2: st.prev2, prev3: st.prev3, prev4: st.prev4, prev5: st.prev5, prev6: st.prev6, y_prev1: st.y_prev1, y_prev2: st.y_prev2 }; }
+
+    function apply_filter_single_sim(input_pcm, filter_index, st) {
+        if (filter_index < 0 || filter_index > 19) {
+            st.prev6 = st.prev5; st.prev5 = st.prev4; st.prev4 = st.prev3; st.prev3 = st.prev2; st.prev2 = st.prev1; st.prev1 = st.actual; st.actual = input_pcm;
+            return input_pcm;
+        }
+        st.prev6 = st.prev5; st.prev5 = st.prev4; st.prev4 = st.prev3; st.prev3 = st.prev2; st.prev2 = st.prev1; st.prev1 = st.actual; st.actual = input_pcm;
+
+        if (filter_index <= 9) {
+            let p = 0;
+            if (filter_index === 0) p = (st.actual+st.prev2)*0.125+st.prev1*0.625;
+            else if (filter_index === 1) p = (st.actual+st.prev2)*0.125+st.prev1*0.75;
+            else if (filter_index === 2) p = (st.actual+st.prev2)*0.125+st.prev1*0.875;
+            else if (filter_index === 3) p = (st.actual+st.prev2)*0.25+st.prev1*0.5;
+            else if (filter_index === 4) p = (st.actual+st.prev2)*0.25+st.prev1*0.625;
+            else if (filter_index === 5) p = (st.actual+st.prev6)*0.0625+(st.prev1+st.prev5)*0.125+(st.prev2+st.prev4)*0.1875+st.prev3*0.250;
+            else if (filter_index === 6) p = (st.actual+st.prev6)*0.125+(st.prev1+st.prev5)*0.125+(st.prev2+st.prev4)*0.125+st.prev3*0.250;
+            else if (filter_index === 7) p = (st.actual+st.prev6)*0.1875+(st.prev1+st.prev5)*0.125+(st.prev2+st.prev4)*0.0625+st.prev3*0.25;
+            else if (filter_index === 8) p = (st.actual+st.prev6)*0.2500+(st.prev1+st.prev5)*0.125+(st.prev2+st.prev4)*0.0+st.prev3*0.25;
+            else if (filter_index === 9) p = (st.actual+st.prev6)*0.3125+(st.prev1+st.prev5)*0.625+(st.prev2+st.prev4)*0.0+st.prev3*0.25;
+            return CLIP(Math.trunc(p), -32768, 32767);
+        } else {
+            let idx = filter_index - 10;
+            let b0 = iir_coeffs_f[idx][0], b1 = iir_coeffs_f[idx][1], b2 = iir_coeffs_f[idx][2];
+            let a1 = iir_coeffs_f[idx][3], a2 = iir_coeffs_f[idx][4];
+            let yM = b0 * st.actual + b1 * st.prev1 + b2 * st.prev2 - a1 * st.y_prev1 - a2 * st.y_prev2;
+            let out_clamped = CLIP(Math.trunc(yM), -32768, 32767);
+            st.y_prev2 = st.y_prev1; st.y_prev1 = Math.fround(yM);
+            return out_clamped;
+        }
+    }
+
+    // Analysis is offline. The centred 15-tap Hann-windowed sinc has fc=fs/6.
+    function dynamic(x,n){
+        const h=new Float64Array(15), energy=new Float64Array(n+1), high=new Float64Array(n+1);
+        let norm=0, prev=x[0];
+        for(let j=-7;j<=7;j++){
+            h[j+7]=(j?Math.sin(Math.PI*j/3)/(Math.PI*j):1/3)*(.5+.5*Math.cos(Math.PI*j/7));
+            norm+=h[j+7];
+        }
+        for(let i=0;i<n;i++){
+            let low=0;
+            for(let j=-7;j<=7;j++) low+=x[CLIP(i+j,0,n-1)]*h[j+7];
+            low/=norm;
+            energy[i+1]=energy[i]+Math.abs(low-prev);
+            high[i+1]=high[i]+Math.abs(x[i]-low);
+            prev=low;
+        }
+        const weights=new Float32Array(n);
+        for(let i=0;i<n;i++){
+            const l=Math.max(0,i-50),r=Math.min(n,i+51);
+            const a=(energy[r]-energy[l])*2.72,b=high[r]-high[l];
+            // Conservative tilt. Fade towards zero in silence.
+            weights[i]=CLIP(.55*(a-b)/(a+b+4*(r-l)),-.26,.55);
+        }
+        return weights;
+    }
+    // Radix-2 FFT. Return Hann-windowed energy in 16 Bark-like bands.
+    function spectrum(x,center,n,N,rate,flat=null){
+        const bins=flat?new Uint16Array(16):null;
+        const re=new Float64Array(N), im=new Float64Array(N), bands=new Float64Array(16);
+        for(let j=0,k=0;j<N;j++){
+            const i=center+j-N/2;
+            if(i>=0&&i<n) re[k]=x[i]*(.5-.5*Math.cos(2*Math.PI*j/N));
+            let mask=N>>1;
+            while(k&mask){k^=mask;mask>>=1}
+            k^=mask;
+        }
+        for(let len=2;len<=N;len*=2){
+            const half=len/2,c=Math.cos(2*Math.PI/len),s=-Math.sin(2*Math.PI/len);
+            for(let p=0;p<N;p+=len){
+                let a=1,b=0;
+                for(let j=p;j<p+half;j++){
+                    const k=j+half,u=a*re[k]-b*im[k],v=a*im[k]+b*re[k];
+                    re[k]=re[j]-u; im[k]=im[j]-v; re[j]+=u; im[j]+=v;
+                    const t=a*c-b*s; b=b*c+a*s; a=t;
+                }
+            }
+        }
+        for(let j=1;j<N/2;j++){
+            const z=6*Math.asinh(j*rate/N/600);
+            const k=Math.min(15,Math.floor(z/1.6)), e=(re[j]**2+im[j]**2)/(N*N);
+            bands[k]+=e;
+            if(flat){flat[k]+=Math.log(e+1e-8);bins[k]++}
+        }
+        if(flat)for(let k=0;k<16;k++){
+            const count=bins[k];
+            flat[k]=count?Math.exp(flat[k]/count)/(bands[k]/count+1e-8):0;
+        }
+        return bands;
+    }
+    // FFT mode estimates a spectral tilt, not an absolute hearing threshold.
+    // Blend a short transient detector with long-window band energies.
+    function fftWeights(x,n,rate){
+        const out=new Float32Array(n),mask=new Float32Array(n);
+        let prev=0,lastEnergy=0;
+        for(let i=0;i<n;i+=256){
+            const long=spectrum(x,i+128,n,1024,rate);
+            let low=0,high=0;
+            for(let j=0;j<16;j++){
+                const e=Math.sqrt(long[j]);
+                if(j<11) low+=e; else high+=e;
+            }
+            for(let offset=0;offset<256;offset+=64){
+                const small=spectrum(x,i+offset+32,n,256,rate);
+                let energy=0;
+                for(const e of small) energy+=e;
+                const attack=energy>4*(lastEnergy+4);
+                const tilt=CLIP(.6*(low-high)/(low+high+4),-.22,.6);
+                const w=attack||energy<1?0:.65*prev+.35*tilt;
+                for(let k=0;k<64&&i+offset+k<n;k++){
+                    const at=i+offset+k;
+                    out[at]=attack?0:prev+(w-prev)*(k+1)/64;
+                    mask[at]=attack?0:(high-low)/(high+low+8);
+                }
+                prev=w; lastEnergy=energy;
+            }
+        }
+        out.mask=mask;
+        return out;
+    }
+    // Relative masking proxy, not PEAQ. Estimate spectral flatness within
+    // each band and allow limited spreading from adjacent bands.
+    function maskBands(src,center,n,N,rate){
+        const flat=new Float64Array(16);
+        const bands=spectrum(src,center,n,N,rate,flat);
+        for(let k=0;k<16;k++) flat[k]=.25+(.005+.025*flat[k])*
+            (bands[k]+.15*(bands[k-1]||0)+.05*(bands[k+1]||0));
+        return flat;
+    }
+    function sudden(src,i,n){
+        let before=0,after=0;
+        for(let j=Math.max(0,i-128);j<i&&j<n;j++) before+=src[j]**2;
+        for(let j=i;j<Math.min(n,i+128);j++) after+=src[j]**2;
+        return after>6*(before+128*256);
+    }
+    // Mix a fixed two-tap filter with the signal-dependent tilt. Interpolate
+    // each channel independently, using the original 128-sample boundaries.
+    function blendWeights(x,n,mix=.5){
+        if(!Number.isFinite(mix)||mix<0||mix>1)throw Error('Ungültiger Shaping-Anteil');
+        const curve=dynamic(x,n),lag2=new Float32Array(n);
+        let lastA=.55*(1-mix),lastB=-.12*(1-mix);
+        for(let base=0;base<n;base+=128){
+            const end=Math.min(n,base+128);
+            let sum=0,power=0;
+            for(let i=base;i<end;i++){sum+=curve[i];power+=x[i]*x[i]}
+            const gain=power<256*(end-base)?0:(sudden(x,base,n)||sudden(x,end,n)) ? .45 : 1;
+            const a=gain*(.55*(1-mix)+sum/(end-base)*mix);
+            const b=gain*(-.12*(1-mix));
+            if(!base){lastA=a;lastB=b}
+            for(let i=base;i<end;i++){
+                const t=(i-base+1)/128;
+                curve[i]=lastA+(a-lastA)*t;lag2[i]=lastB+(b-lastB)*t;
+            }
+            lastA=a;lastB=b;
+        }
+        curve.lag2=lag2;
+        return curve;
+    }
+    // Experimental fixed filters. The first two taps are shared with
+    // second-order feedback. The remaining taps extend the residual history.
+    const extraTaps={
+        3:[-.11],4:[-.11,-.055],6:[-.11,-.055,-.015,.019],
+        8:[-.11,-.055,-.015,.019,.008,.005]
+    };
+    function stableTaps(taps){
+        return taps.every(Number.isFinite) && .55+.12+taps.reduce((s,v)=>s+Math.abs(v),0)<=.90;
+    }
+    function tail(taps,past,ahead){
+        let sum=0;
+        for(let k=0;k<taps.length;k++)sum+=taps[k]*past[k+2-ahead];
+        return sum;
+    }
+    function pushError(out,past,e){
+        for(let k=out.length-1;k>0;k--)out[k]=past[k-1];
+        out[0]=e;
+        return out;
+    }
+    // Project the 16 protection weights onto a short error feedback filter.
+    // Normalize its two coefficients together and taper around attacks.
+    function bandWeights(x,n,rate){
+        const out=new Float32Array(n), lag2=new Float32Array(n);
+        const c=new Float64Array(16),d=new Float64Array(16);
+        for(let k=0;k<16;k++){
+            const freq=600*Math.sinh((k+.5)*1.6/6);
+            if(freq>=rate/2) continue;
+            c[k]=Math.cos(2*Math.PI*freq/rate);
+            d[k]=Math.cos(4*Math.PI*freq/rate);
+        }
+        let prev=0,prev2=0;
+        for(let i=0;i<n;i+=128){
+            const attack=sudden(x,i,n)||sudden(x,i+128,n);
+            const mask=maskBands(x,i+64,n,attack?256:1024,rate);
+            let sum=0,a=0,b=0;
+            for(let k=0;k<16;k++){
+                if(c[k]===0&&d[k]===0)continue;
+                const w=1/Math.sqrt(mask[k]);
+                sum+=w;a+=w*c[k];b+=w*d[k];
+            }
+            const scale=attack||!sum?0:.58/Math.max(sum*.5,Math.abs(a)+Math.abs(b));
+            for(let j=0;j<128&&i+j<n;j++){
+                const t=attack?1:(j+1)/128;
+                out[i+j]=prev*(1-t)+a*scale*t;
+                lag2[i+j]=prev2*(1-t)+b*scale*t;
+            }
+            prev=a*scale;prev2=b*scale;
+        }
+        out.lag2=lag2;
+        return out;
+    }
+    // ADPX analysis on raw, time-aligned L/R. These are engineering estimates,
+    // not the calibrated ITU PEAQ model or a prediction of listener grades.
+    function transform(re,im){
+        const N=re.length;
+        for(let i=1,j=0;i<N;i++){
+            let bit=N>>1;
+            while(j&bit){j^=bit;bit>>=1}
+            j^=bit;
+            if(i<j){
+                const r=re[i],q=im[i];re[i]=re[j];im[i]=im[j];re[j]=r;im[j]=q;
+            }
+        }
+        for(let len=2;len<=N;len*=2){
+            const half=len>>1,c=Math.cos(2*Math.PI/len),s=-Math.sin(2*Math.PI/len);
+            for(let p=0;p<N;p+=len){
+                let a=1,b=0;
+                for(let j=p;j<p+half;j++){
+                    const k=j+half,u=a*re[k]-b*im[k],v=a*im[k]+b*re[k];
+                    re[k]=re[j]-u;im[k]=im[j]-v;re[j]+=u;im[j]+=v;
+                    const t=a*c-b*s;b=b*c+a*s;a=t;
+                }
+            }
+        }
+    }
+    const db=x=>10*Math.log10(Math.max(1e-12,x));
+    // Periodic structure in the unsmoothed log-spectral difference. The
+    // cepstral peak share measures regular spacing, not the total noise level.
+    function harmonicShare(logDiff,tmp,rate){
+        const m=logDiff.length;
+        let mean=0,power=0;
+        for(let i=0;i<m;i++)mean+=logDiff[i]/m;
+        for(let i=0;i<m;i++){
+            logDiff[i]=(logDiff[i]-mean)*(.5-.5*Math.cos(2*Math.PI*i/m));
+            power+=logDiff[i]**2;
+        }
+        if(power<1e-12)return 0;
+        tmp.fill(0);transform(logDiff,tmp);
+        let peak=0;
+        const lo=Math.max(3,Math.ceil(rate/4000)), hi=Math.min(m/2-1,Math.floor(rate/160));
+        for(let i=lo;i<=hi;i++)peak=Math.max(peak,logDiff[i]**2+tmp[i]**2);
+        return 2*peak/(m*power);
+    }
+    // Locate the actual start inside a rising 2 ms envelope. Pre-onset noise
+    // is measured against full scale, attack error against attack energy.
+    function onsets(o,out){
+        const n=o.count,w=Math.max(1,Math.round(.002*o.sampleRate));
+        let pre=0,attack=0,count=0,worst=0,at=0;
+        for(let c=0;c<o.channels;c++){
+            const x=c?o.arrR:o.arrL,y=out[c];
+            let past=0,until=0;
+            for(let i=0;i<n;i+=w){
+                const end=Math.min(n,i+w);
+                let energy=0;
+                for(let j=i;j<end;j++)energy+=x[j]**2;
+                if(i && i>=until && energy>8*(past+w*64**2)){
+                    const threshold=Math.max(3*Math.sqrt(past/w),.25*Math.sqrt(energy/(end-i)));
+                    let start=i;
+                    while(start<end && Math.abs(x[start])<threshold)start++;
+                    if(start<end){
+                        let a=0,b=0,p=0;
+                        for(let j=start-w;j<start;j++)a+=(x[j]-y[j])**2;
+                        for(let j=start;j<Math.min(n,start+2*w);j++){
+                            b+=(x[j]-y[j])**2;p+=x[j]**2;
+                        }
+                        if(a>worst){worst=a;at=start}
+                        pre+=a/w;attack+=b/(p+1);count++;until=start+3*w;
+                    }
+                }
+                past=energy;
+            }
+        }
+        return {count,preDbfs:count?db(pre/count/32768**2):null,
+            attackDb:count?db(attack/count):null,preAt:worst?at/o.sampleRate:null};
+    }
+    // All terms increase with distortion. Use smooth penalties rather than
+    // treating a single threshold crossing as an audibility verdict.
+    function perceptualScore(p){
+        const soft=value=>10*Math.log10(1+10**(value/10));
+        const s=p.spatial;
+        return p.masked+.08*soft(p.nmr)+.05*soft(p.tail)+.004*p.disturbed+
+            .025*p.ehs+(p.onset.count ? .05*soft(p.onset.preDbfs+65)+.04*soft(p.onset.attackDb+30):0)+
+            (s ? .08*s.icld+.006*s.icpd+.8*s.icc:0);
+    }
+    function perceptual(d,o){
+        const N=1024,H=N/2,B=32,rate=o.sampleRate,n=o.count,stereo=o.channels===2;
+        const x=[o.arrL,o.arrR], y=[d.fpgaL_raw,d.fpgaR_raw].slice(0,o.channels)
+            .map(a=>Int16Array.from(a,v=>Math.round(v*32768)));
+        const onset=onsets(o,y);
+        const win=Float64Array.from({length:N},(_,i)=>(.5-.5*Math.cos(2*Math.PI*i/N))/N);
+        const map=new Uint8Array(H),bins=new Uint16Array(B);
+        for(let i=0;i<H;i++){
+            map[i]=Math.min(B-1,Math.floor(B*Math.asinh(i*rate/N/600)/Math.asinh(rate/1200)));
+            bins[map[i]]++;
+        }
+        const vector=()=>new Float64Array(B);
+        // Approximate threshold in quiet, f in kHz. A full-scale sine is
+        // assigned 90 dB SPL for this model only. Sum of positive-frequency
+        // powers for a Hann-windowed unit sine, with the 1/N FFT scale: 3/32.
+        const floor=vector();
+        for(let k=0;k<B;k++){
+            const f=Math.max(.02,.6*Math.sinh((k+.5)*Math.asinh(rate/1200)/B));
+            const ath=3.64*f**(-.8)-6.5*Math.exp(-.6*(f-3.3)**2)+.001*f**4;
+            floor[k]=Math.max(.25,(3/32)*32768**2*10**((Math.min(ath,100)-90)/10));
+        }
+        const ref=Array.from({length:o.channels},vector),test=Array.from({length:o.channels},vector);
+        const err=vector(),logs=vector(),mask=vector(),bandRatio=vector();
+        const cr=vector(),ci=vector(),tr=vector(),ti=vector();
+        const spectra=Array.from({length:4},()=>({r:new Float64Array(N),i:new Float64Array(N)}));
+        const cep=new Float64Array(H),tmp=new Float64Array(H);
+        const frames=Math.max(1,Math.ceil((n-1-H/2)/H)+1);
+        const local=new Float64Array(frames), risk=new Float64Array(Math.ceil(n/256));
+        let total=0,soft=0,disturbed=0,ehs=0,ehsWeight=0,highest=-Infinity,at=0;
+        let level=0,phase=0,coherence=0,weight=0,pw=0;
+        for(let frame=0;frame<frames;frame++){
+            const center=Math.min(n-1,frame*H);
+            let maxRatio=0,ratio=0,windowCost=0;
+            cr.fill(0);ci.fill(0);tr.fill(0);ti.fill(0);
+            for(let c=0;c<o.channels;c++){
+                const A=spectra[c*2],D=spectra[c*2+1],a=ref[c],b=test[c];
+                A.i.fill(0);D.i.fill(0);a.fill(0);b.fill(0);err.fill(0);logs.fill(0);
+                for(let i=0;i<N;i++){
+                    const j=center-H+i;
+                    A.r[i]=j<0||j>=n?0:x[c][j]*win[i];
+                    D.r[i]=j<0||j>=n?0:y[c][j]*win[i];
+                }
+                transform(A.r,A.i);transform(D.r,D.i);
+                for(let i=0;i<H;i++){
+                    const k=map[i],ar=A.r[i],ai=A.i[i],br=D.r[i],bi=D.i[i];
+                    const r=ar*ar+ai*ai,t=br*br+bi*bi;
+                    a[k]+=r;b[k]+=t;err[k]+=(ar-br)**2+(ai-bi)**2;
+                    logs[k]+=Math.log(r+1e-8);
+                    cep[i]=Math.log((t+.01)/(r+.01));
+                    if(c){
+                        const L=spectra[0],Y=spectra[1];
+                        cr[k]+=L.r[i]*ar+L.i[i]*ai;ci[k]+=L.i[i]*ar-L.r[i]*ai;
+                        tr[k]+=Y.r[i]*br+Y.i[i]*bi;ti[k]+=Y.i[i]*br-Y.r[i]*bi;
+                    }
+                }
+                let penalty=0;
+                for(let k=0;k<B;k++){
+                    if(!bins[k])continue;
+                    const flat=Math.exp(logs[k]/bins[k])/(a[k]/bins[k]+1e-8);
+                    mask[k]=floor[k]+(.005+.025*flat)*(a[k]+.22*(a[k-1]||0)+.08*(a[k+1]||0));
+                    const v=err[k]/mask[k];
+                    bandRatio[k]+=v;
+                    ratio+=v;maxRatio=Math.max(maxRatio,v);
+                    penalty+=Math.log1p(v);
+                }
+                windowCost+=penalty;
+                const importance=penalty/(B+penalty);
+                ehs+=importance*harmonicShare(cep,tmp,rate);ehsWeight+=importance;
+            }
+            if(stereo)for(let k=0;k<B;k++){
+                const l=ref[0][k],r=ref[1][k],u=test[0][k],v=test[1][k];
+                if(l+r<1)continue;
+                const w=Math.sqrt(l+r);
+                level+=w*(db((l+.25)/(r+.25))-db((u+.25)/(v+.25)))**2;
+                weight+=w;
+                if(Math.min(l,r)<.25)continue;
+                const g=Math.hypot(cr[k],ci[k])/Math.sqrt(l*r);
+                const h=Math.hypot(tr[k],ti[k])/Math.sqrt(u*v||1);
+                const wc=Math.sqrt(Math.min(l,r));
+                coherence+=wc*(g-h)**2;
+                pw+=wc;
+                const angle=Math.atan2(ci[k]*tr[k]-cr[k]*ti[k],cr[k]*tr[k]+ci[k]*ti[k]);
+                phase+=wc*Math.min(g,h)*angle**2;
+            }
+            const divisor=B*o.channels;
+            local[frame]=ratio/divisor;total+=local[frame];
+            if(maxRatio>=10**.15)disturbed++;
+            const cost=10/Math.LN10*windowCost/divisor;
+            soft+=cost;
+            if(local[frame]>highest){highest=local[frame];at=center}
+            for(let j=Math.max(0,(center-H)>>8);j<Math.min(risk.length,Math.ceil((center+H)/256));j++){
+                const distance=Math.abs(j*256+128-center)/H;
+                risk[j]=Math.max(risk[j],(cost+.1*Math.log1p(maxRatio))*Math.max(0,1-distance));
+            }
+        }
+        local.sort();
+        const tail=Math.ceil(frames*.01);
+        let worst=0;
+        for(let i=frames-tail;i<frames;i++)worst+=local[i]/tail;
+        const spatial=stereo?{icld:Math.sqrt(level/(weight||1)),
+            icpd:180/Math.PI*Math.sqrt(phase/(pw||1)),icc:Math.sqrt(coherence/(pw||1))}:null;
+        const metrics={frames,nmr:db(total/frames),tail:db(worst),disturbed:100*disturbed/frames,
+            at:at/rate,bands:Array.from(bandRatio,v=>db(v/(frames*o.channels))),
+            masked:soft/frames,ehs:100*ehs/(ehsWeight||1),onset,spatial};
+        metrics.score=perceptualScore(metrics);
+        return {metrics,risk};
+    }
+
+    // Precompute the exact integer transitions used by the ADPX player.
+    const tables = [];
+    for (let bits=2; bits<=6; bits++) {
+        const size=1<<bits, sign=size>>1;
+        const delta=new Int32Array(89*size), next=new Uint8Array(delta.length);
+        const adj=[,,[-1,2],index_table_3,index_table_4,index_table_5,index_table_6][bits];
+        for(let ix=0;ix<=88;ix++) for(let c=0;c<size;c++){
+            const t=ix*size+c, step=step_table[ix];
+            let d=step>>(bits-1);
+            for(let j=0;j<bits-1;j++) if(c&(1<<j)) d+=step>>(bits-2-j);
+            delta[t]=c&sign?-d:d;
+            next[t]=CLIP(ix+adj[c&(sign-1)],0,88);
+        }
+        tables[bits]={size,delta,next};
+    }
+    function initial(x,n,bits) {
+        const {size,delta,next}=tables[bits];
+        let best=Infinity, start=0;
+        for(let k=0;k<89;k++){
+            let ix=k, p=x[0], cost=0;
+            for(let i=0;i<Math.min(n,32);i++){
+                let err=Infinity, win=0;
+                for(let t=ix*size;t<(ix+1)*size;t++){
+                    const e=Math.abs(CLIP(p+delta[t],-32768,32767)-x[i]);
+                    if(e<err){err=e;win=t}
+                }
+                cost+=err*err;
+                if(cost>=best) break;
+                p=CLIP(p+delta[win],-32768,32767);
+                ix=next[win];
+            }
+            if(cost<best){best=cost;start=k}
+        }
+        return start;
+    }
+    function state(){
+        return {actual:0,prev1:0,prev2:0,prev3:0,prev4:0,prev5:0,prev6:0,y_prev1:0,y_prev2:0};
+    }
+    // Choose at most one difficult transition per 128 input samples. The
+    // envelope contains only samples preceding the candidate transition.
+    // Unmarked positions use the ordinary two-sample forecast.
+    function forecastSchedule(x,n){
+        const depth=new Uint8Array(n),levels=[32,16,12,8,6,4];
+        let envelope=0;
+        for(let base=0;base<n;base+=128){
+            const stop=Math.min(n,base+128);
+            let peak=0,ratio=0;
+            for(let i=Math.max(1,base);i<stop;i++){
+                const jump=Math.abs(x[i]-x[i-1]);
+                const score=jump/(64+envelope);
+                if(jump>=192&&score>ratio){ratio=score;peak=i}
+                envelope+=(jump-envelope)/32;
+            }
+            const wanted=ratio>=10?32:ratio>=6?16:ratio>=4?12:ratio>=3?8:ratio>=2.4?6:ratio>=1.8?4:2;
+            for(const h of levels)if(h<=wanted && h<=peak){
+                depth[peak-h]=Math.max(h,depth[peak-h]);
+                break;
+            }
+        }
+        return depth;
+    }
+    // A beam of one first supplies a complete continuation (upper bound).
+    // Only nonnegative squared errors and penalties are added. The wider
+    // beam may skip partial costs >= that bound. Its width is a heuristic.
+    function makeForecast(x,tab,mode,weights,offset,tilt,three,width=4){
+        const {size,next,delta}=tab,taps=extraTaps[mode],len=taps?taps.length+2:0;
+        const layer=()=>Array.from({length:width},()=>({p:0,ix:0,e:0,e2:0,e3:0,raw:0,
+            past:len?new Float64Array(len):null,cost:0}));
+        const a=layer(),b=layer();
+        function explore(initial,start,depth,limit,bound){
+            let from=a,to=b,active=1;
+            const first=from[0];
+            first.p=initial.p;first.ix=initial.ix;first.raw=initial.raw;first.cost=0;
+            first.e=initial.e;first.e2=initial.e2;first.e3=initial.e3;
+            if(taps)first.past.set(initial.past);
+            for(let i=start;i<start+depth;i++){
+                const w=lagOne(mode,weights,i+offset),w2=lagTwo(mode,weights,i+offset);
+                let used=0;
+                for(let j=0;j<active;j++){
+                    const v=from[j],row=v.ix*size;
+                    const goal=shapeTarget(x[i],v.ix,v.e,v.e2,w,w2,taps?tail(taps,v.past,0):0);
+                    const memory=three?.16*v.e2+.42*v.e3:0;
+                    for(let t=row;t<row+size;t++){
+                        const p=CLIP(v.p+delta[t],-32768,32767),err=p-goal,raw=p-x[i];
+                        let cost=v.cost+err*err;
+                        if(tilt)cost+=tilt*((err+v.raw-memory)**2+1.5*Math.max(0,Math.abs(err)-4096)**2);
+                        if(mode===1024)cost+=maskCost(weights.mask[i+offset],raw,v.raw);
+                        if(cost>=bound)continue;
+                        if(i===start+depth-1){bound=cost;continue}
+                        if(used===limit&&cost>=to[limit-1].cost)continue;
+                        let pos=Math.min(used,limit-1);
+                        if(used<limit)used++;
+                        const item=to[pos];
+                        while(pos&&cost<to[pos-1].cost){to[pos]=to[pos-1];pos--}
+                        item.p=p;item.ix=next[t];item.e=err;item.e2=v.e;item.e3=v.e2;
+                        item.raw=raw;item.cost=cost;
+                        if(taps)pushError(item.past,v.past,err);
+                        to[pos]=item;
+                    }
+                }
+                if(!used)return bound;
+                const tmp=from;from=to;to=tmp;active=used;
+            }
+            return bound;
+        }
+        return (initial,start,depth)=>{
+            const bound=explore(initial,start,depth,1,Infinity);
+            return width===1?bound:explore(initial,start,depth,width,bound);
+        };
+    }
+    // Equal PCM is insufficient. Exact duplicates agree in all the state
+    // needed for subsequent feedback, including delayed residuals.
+    function equivalentPath(v,p,ix,err,prev,taps,epsilon){
+        if(v.p===p)epsilon=0;
+        if(v.ix!==ix || Math.abs(v.p-p)>epsilon || Math.abs(v.e-err)>epsilon ||
+           Math.abs(v.e2-prev.e)>epsilon || Math.abs(v.e3-prev.e2)>epsilon)return false;
+        if(taps)for(let k=3;k<v.past.length;k++)
+            if(Math.abs(v.past[k]-prev.past[k-1])>epsilon)return false;
+        return true;
+    }
+    // Bounded trellis. Commit one horizon at a time; the predictor continues
+    // across horizons and 15-byte packet boundaries.
+    function* search(x,n,bits,opt,progress){
+        const {size,delta,next}=tables[bits];
+        // A seeded local window keeps its own trace, including all candidate
+        // endings. The main pass retains the 256-sample checkpoint grid.
+        const terminal=opt.seed&&opt.ends;
+        if(terminal && (n>512||![1,2,4].includes(terminal)))throw Error('Ungültiges Suchfenster');
+        const baseWidth=CLIP(opt.beam||12,1,2048), horizon=terminal?n:256;
+        const capacity=Math.max(64,baseWidth);
+        // A brief steep rise after a quiet interval needs competing step sizes.
+        // Widen only before a large, locally exceptional change.
+        const attacks=new Uint8Array(n);
+        let level=0;
+        for(let i=1;i<n;i++){
+            const jump=Math.abs(x[i]-x[i-1]);
+            if(jump>512 && jump>6*level) attacks.fill(1,Math.max(0,i-8),i+1);
+            level+=(jump-level)/16;
+        }
+        // Keep competing predictors around sudden onsets. Expanding only
+        // eight samples before a jump can discard the needed step history.
+        const difficult=opt.adaptive && !opt.seed ? new Uint8Array(n) : null;
+        if(difficult){
+            for(let i=1;i<n;i++)if(attacks[i] && (i===n-1||!attacks[i+1]))
+                difficult.fill(1,Math.max(0,i-24),Math.min(n,i+32));
+        }
+        const post=opt.filterIndex<0?0:1-Number(opt.weightPre);
+        const delay=opt.filterIndex<0||opt.filterIndex>=10?0:opt.filterIndex<5?1:3;
+        // For 4–6 bits code zero at index zero has exactly zero delta.
+        // Never apply to 2/3 bits, which have a nonzero minimum delta.
+        if(bits>=4 && !opt.seed && !opt.joint && x[0]===0){
+            let i=1;
+            while(i<n && x[i]===0) i++;
+            if(i===n) return {start:0,codes:new Uint8Array(n)};
+        }
+        const mode=opt.dnsFlags,taps=extraTaps[mode],historySize=taps?taps.length+2:0;
+        const three=bits===3 && opt.threeBit!=='classic';
+        const enhanced=three || (bits===2 && opt.twoBit!=='classic');
+        const music=three ? opt.threeBit!=='snr' : enhanced && opt.twoBit!=='snr';
+        // Three-bit music uses a four-tap error filter. Skip it when a
+        // separate shaping filter is active. The two-bit default is V25.
+        const longAttack=bits===2 && enhanced && opt.twoDepth===4;
+        const tilt=music && !mode ? .90 : 0, compensation=tilt/(1+tilt);
+        const predictFeedback=enhanced && mode && opt.feedbackLookahead!==false;
+        const shapeOffset=opt.shapeOffset||0;
+        // A re-search must use the original analysis, including context outside its window.
+        const weights=opt.shapeCurve??(mode===2048?bandWeights(x,n,opt.sampleRate):
+            mode===1024?fftWeights(x,n,opt.sampleRate):mode===512?dynamic(x,n):
+            mode===256?blendWeights(x,n,opt.mix):null);
+        const checkpoints=mode && opt.adaptive && opt.targeted!==false && !opt.seed
+            ? {weights,e:new Float64Array(Math.ceil(n/horizon)),e2:new Float64Array(Math.ceil(n/horizon)),
+                past:historySize?new Float64Array(historySize*Math.ceil(n/horizon)):null} : null;
+        // A path with a small step may be unable to reach the next sample.
+        // Rank by the unavoidable next error too, but carry only actual cost.
+        const advance=opt.adaptive&&enhanced&&!post;
+        const diversity=advance?(opt.diversity||0):0;
+        const schedule=advance&&opt.variableDepth&&(!mode||predictFeedback)?forecastSchedule(x,n):null;
+        const project=schedule?makeForecast(x,tables[bits],mode,weights,shapeOffset,tilt,three):null;
+        const reach=new Int32Array(89);
+        for(let i=0;i<89;i++)reach[i]=delta[i*size+(size>>1)-1];
+        // Back-propagate steep changes using the fastest possible index rise.
+        // 2 and 3 bit can gain only two indices per sample (~1.21x in step).
+        const demand=bits<=3 ? new Float32Array(n) : null;
+        if(demand){
+            let required=0;
+            for(let i=n-2;i>=0;i--){
+                required=Math.max(.82*Math.abs(x[i+1]-x[i]),required/1.21);
+                // Limit anticipation in quiet passages to avoid a noisy lead-in.
+                const local=Math.abs(x[i])+Math.abs(x[i+1])+Math.abs(x[Math.max(0,i-1)]);
+                demand[i]=Math.min(required, (three?1024:512)+1.5*local);
+            }
+        }
+        const reach2=new Int32Array(89);
+        for(let i=0;i<89;i++)reach2[i]=reach[i]+reach[next[i*size+(size>>1)-1]];
+        // Estimate the cost of remaining at a coarse step during its decay.
+        // Quantization spacing is roughly step / 2^(bits-2). Only rank is
+        // biased: the path cost still contains actual errors, not estimates.
+        const futureNoise=Float64Array.from(step_table,v=>(bits===6 ? .36 : bits===5 ? .04 : 0)*(v/(1<<(bits-2)))**2);
+        // Keep distinct predictors instead of many near-identical paths.
+        const spacing=three ? .27 : enhanced?(music ? .07 : .045):[0,0,.035,.23,.15,.32,.6][bits];
+        const tolerance=Float64Array.from(step_table,v=>Math.max(1,spacing*v/(1<<(bits-2))));
+        // Maximum displacement after 3, 5, 8, 12, 16 and 24 legal steps.
+        const span=enhanced?new Int32Array(89*25):null;
+        const distances=[3,5,8,12,16,24];
+        const last=enhanced?new Int32Array(89):null;
+        const lower=enhanced?new Int32Array(89):null,upper=enhanced?new Int32Array(89):null;
+        if(span)for(let k=0;k<89;k++){
+            let ix=k,d=0;
+            for(let j=1;j<=24;j++){
+                d+=reach[ix];span[k*25+j]=d;ix=next[ix*size+(size>>1)-1];
+            }
+        }
+        // Exact continuation of a 2-bit path under the local error model.
+        // Visit the nearest level first. Nonnegative costs bound each branch.
+        function deep(p,ix,prev,i,end,limit,older,raw,past){
+            const row=ix*4;
+            let best=limit;
+            const target=mode?shapeTarget(x[i],ix,prev,older,lagOne(mode,weights,shapeOffset+i),
+                lagTwo(mode,weights,shapeOffset+i),taps?tail(taps,past,0):0):x[i]-compensation*prev;
+            const m=+(2*Math.abs(target-p)>delta[row]+delta[row+1]);
+            const code=(target<p?2:0)+m;
+            for(let c=0;c<4;c++){
+                const t=row+(code^c);
+                const q=CLIP(p+delta[t],-32768,32767);
+                const residual=q-x[i], e=mode?q-target:residual;
+                let value=e*e+tilt*(e+prev)**2;
+                if(mode===1024)value+=maskCost(weights.mask[shapeOffset+i],residual,raw);
+                if(value>=best)continue;
+                best=Math.min(best,value+(i+1>=end?0:deep(q,next[t],e,i+1,end,best-value,prev,residual,
+                    taps?pushError(new Float64Array(historySize),past,e):null)));
+            }
+            return best;
+        }
+        const start=opt.seed?.ix??initial(x,n,bits), codes=new Uint8Array(n);
+        const layer=()=>Array.from({length:capacity},()=>({p:opt.seed?.p??x[0],ix:start,cost:0,rank:0,
+            f:state(),e:0,e2:0,e3:0,raw:0,code:0,parent:0,past:historySize?new Float64Array(historySize):null}));
+        let from=layer(), to=layer();
+        if(mode && opt.seed){
+            if(taps)from[0].past.set(opt.seed.past);
+            from[0].e=opt.seed.e;
+            from[0].e2=opt.seed.e2;
+            from[0].raw=opt.seed.raw;
+        }
+        if(tilt && opt.seed){
+            from[0].raw=opt.seed.raw;
+            if(three){
+                from[0].e=opt.seed.raw;
+                from[0].e2=opt.seed.prev2;
+                from[0].e3=opt.seed.prev3;
+            }
+        }
+        const trace=new Uint8Array(capacity*horizon), parents=capacity<=256?new Uint8Array(trace.length):new Uint16Array(trace.length);
+        for(let base=0;base<n;base+=horizon){
+            if(base%8192===0) progress(base/n);
+            const end=Math.min(n,base+horizon),entryPCM=from[0].p,entryIndex=from[0].ix;
+            let active=1;
+            from[0].cost=0;
+            if(checkpoints){
+                if(taps)checkpoints.past.set(from[0].past,historySize*(base/horizon));
+                checkpoints.e[base/horizon]=from[0].e;
+                checkpoints.e2[base/horizon]=from[0].e2;
+            }
+            for(let i=base;i<end;i++){
+                const normal=attacks[i]?capacity:(difficult && difficult[i] ? 12 : baseWidth);
+                const depth=schedule&&normal<capacity?schedule[i]:0;
+                const width=depth?Math.min(capacity,2*normal):normal;
+                let used=0;
+                const future=i+1<n?x[i+1]:0;
+                const second=i+2<n?x[i+2]:future;
+                const w=lagOne(mode,weights,shapeOffset+i),w2=lagTwo(mode,weights,shapeOffset+i);
+                // The filter belongs to the source timeline. Fetch future
+                // coefficients once per sample, outside both candidate loops.
+                const ahead=shapeOffset+i;
+                const f1=predictFeedback?lagOne(mode,weights,ahead+1):0;
+                const g1=predictFeedback?lagTwo(mode,weights,ahead+1):0;
+                const f2=predictFeedback?lagOne(mode,weights,ahead+2):0;
+                const g2=predictFeedback?lagTwo(mode,weights,ahead+2):0;
+                const maskAhead=predictFeedback && mode===1024;
+                const quiet=demand && demand[i]>512 && Math.abs(x[i])<512 &&
+                    Math.abs(x[Math.max(0,i-1)])<512 && Math.abs(x[Math.max(0,i-2)])<512;
+                const envelope=music?Math.max(Math.abs(x[i]),Math.abs(x[Math.max(0,i-1)]),Math.abs(x[Math.max(0,i-2)])):0;
+                const riseWeight=music?Math.min(.90,.005+Math.max(0,envelope-350)/1400):(quiet ? .045 : .90);
+                const rawWeight=(1-post)*(quiet?(three?7:music?9:enhanced?6:4):1);
+                // Joint paths often share their history by the end of a block.
+                // Score overload risk here too, using the other channel as a guide.
+                const partner=opt.partner?.[i]??0;
+                const ceiling=opt.side?Math.min(32767-partner,partner+32768):32767-Math.abs(partner);
+                const floor=opt.side?Math.max(-32768-partner,partner-32767):-32768+Math.abs(partner);
+                const filteredTarget=i>=delay?x[i-delay]:0;
+                for(let k=0;k<active;k++){
+                    const prev=from[k], row=prev.ix*size;
+                    if(used===width && prev.cost>=to[width-1].rank) continue;
+                    // Store the quantization residual relative to the shaped target per path.
+                    const target=shapeTarget(x[i],prev.ix,prev.e,prev.e2,w,w2,taps?tail(taps,prev.past,0):0);
+                    const tail1=taps?tail(taps,prev.past,1):0,tail2=taps?tail(taps,prev.past,2):0;
+                    // Visit the nearest code first. Travel outwards along the
+                    // ordered signed levels so the rank bound prunes each tail.
+                    const half=size>>1;
+                    const magnitude=Math.floor(Math.abs(target-prev.p)*(half>>1)/step_table[prev.ix]);
+                    const centre=target>=prev.p?half+Math.min(half-1,magnitude):half-1-Math.min(half-1,magnitude);
+                    for(let order=centre,dir=1;order>=0;){
+                        const ascending=dir===1;
+                        const code=order>=half?order-half:size-1-order;
+                        order+=dir;
+                        if(order===size){dir=-1;order=centre-1;}
+                        const t=row+code, p=CLIP(prev.p+delta[t],-32768,32767);
+                        const err=p-target;
+                        let cost=prev.cost+rawWeight*err*err;
+                        // Only the squared target error is monotone along each outward tail.
+                        if(used===width && cost>=to[width-1].rank){
+                            if(ascending&&err>=0){dir=-1;order=centre-1}
+                            else if(!ascending&&err<=0) break;
+                            continue;
+                        }
+                        if(tilt)cost+=rawWeight*tilt*(err+prev.raw-(three ? .16*prev.e2+.42*prev.e3 : 0))**2;
+                        if(opt.partner && (p<floor || p>ceiling)){
+                            const excess=p<floor?floor-p:p-ceiling;
+                            cost+=4*excess*excess;
+                        }
+                        if(enhanced && opt.partner){
+                            // Allow for error in the partner channel near full scale.
+                            const over=Math.max(0,p-ceiling+512,floor+512-p);
+                            cost+=18*over*over;
+                        }
+                        if(tilt){
+                            const high=Math.max(0,Math.abs(err)-4096);
+                            cost+=rawWeight*1.5*high*high;
+                        }
+                        if(mode===1024){
+                            // When the high band dominates, protect slowly varying
+                            // components. In low-heavy frames protect the upper band.
+                            cost+=maskCost(weights.mask[shapeOffset+i],p-x[i],prev.raw);
+                        }
+                        let f=null;
+                        if(post){
+                            f=clone_fstate(prev.f);
+                            const v=apply_filter_single_sim(p,opt.filterIndex,f);
+                            cost+=post*(v-filteredTarget)**2;
+                            if(used===width && cost>=to[width-1].rank) continue;
+                        }
+                        const gap=i+1<n?Math.max(0,Math.abs(future-p)-reach[next[t]]):0;
+                        const gap2=i+2<n?Math.max(0,Math.abs(second-p)-reach2[next[t]]):0;
+                        let forecast=gap*gap+gap2*gap2;
+                        if(demand){
+                            const shortfall=Math.max(0,demand[i]-reach[next[t]]);
+                            forecast+=(three?2.7:1)*shortfall*shortfall;
+                        }
+                        if(bits===2 && !enhanced && i+2<n){
+                            // Only four successors. Compare both signs and both increments.
+                            let nextCost=Infinity;
+                            const lo=next[t]*4;
+                            for(let u=lo;u<lo+4;u++){
+                                const q=CLIP(p+delta[u],-32768,32767);
+                                const tail=Math.max(0,Math.abs(second-q)-reach[next[u]]);
+                                nextCost=Math.min(nextCost,(future-q)**2+tail*tail);
+                            }
+                            forecast+=.85*Math.max(0,nextCost-gap*gap-gap2*gap2);
+                        }else if(enhanced && i+2<n){
+                            // Pair forecast. No simulated transition may mutate prev.
+                            const target1=predictFeedback?shapeTarget(future,next[t],err,prev.e,f1,g1,tail1):future;
+                            let best=Infinity;
+                            const lo=next[t]*size;
+                            // For 3 bits try the closest signed level and its neighbors.
+                            // Keep the V25 order of all four levels for 2 bits.
+                            const memory=three ? .16*prev.raw+.42*prev.e2:0;
+                            const tailMemory=three ? .16*err+.42*prev.raw:0;
+                            let first=0,limit=size;
+                            if(three){
+                                const d1=target1-p-compensation*(err-memory);
+                                const level=Math.min(3,Math.floor(2*Math.abs(d1)/step_table[next[t]]));
+                                const center=d1>=0?4+level:3-level;
+                                first=Math.max(0,center-1);
+                                limit=Math.min(8,center+2);
+                            }
+                            if(longAttack && attacks[i] && i+4<n){
+                                best=deep(p,next[t],err,i+1,i+5,Infinity,prev.e,p-x[i],
+                                    taps?pushError(new Float64Array(historySize),prev.past,err):null);
+                                limit=0;
+                            }
+                            for(let c0=first;c0<limit;c0++){
+                                const u=lo+(three?(c0<4?7-c0:c0-4):c0);
+                                const q=CLIP(p+delta[u],-32768,32767);
+                                const e1=q-target1;
+                                let c1=e1*e1+tilt*(q-future+err-memory)**2;
+                                if(maskAhead)c1+=maskCost(weights.mask[ahead+1],q-future,p-x[i]);
+                                if(c1>=best)continue;
+                                const target2=predictFeedback?shapeTarget(second,next[u],e1,err,f2,g2,tail2):second;
+                                const row2=next[u]*size, diff=target2-q-compensation*(q-future-tailMemory);
+                                const twice=2*Math.abs(diff);
+                                let mag=twice>delta[row2]+delta[row2+1]?1:0;
+                                if(three && twice>delta[row2+1]+delta[row2+2])
+                                    mag=twice>delta[row2+2]+delta[row2+3]?3:2;
+                                const code2=(diff<0?half:0)+mag;
+                                // A clipped outer level shifts decision boundaries.
+                                const rail=maskAhead || q+reach[next[u]]>32767 || q-reach[next[u]]< -32768;
+                                for(let c=rail?0:code2;c<(rail?size:code2+1);c++){
+                                    const r=CLIP(q+delta[row2+c],-32768,32767);
+                                    let value=c1+(target2-r)**2+tilt*(r-second+q-future-tailMemory)**2;
+                                    if(maskAhead)value+=maskCost(weights.mask[ahead+2],r-second,q-future);
+                                    best=Math.min(best,value);
+                                }
+                            }
+                            forecast+=.92*Math.max(0,best-gap*gap-gap2*gap2);
+                            // At each distance, a viable predictor must lie between
+                            // the target minus and plus the reachable displacement.
+                            // Cache the intersection once per sample and step index.
+                            const ix=next[t];
+                            if(last[ix]!==i+1){
+                                last[ix]=i+1;
+                                let low=-32768, high=32767;
+                                for(let e=0;e<distances.length;e++){
+                                    const h=distances[e];
+                                    if(i+h>=n)break;
+                                    const d=span[ix*25+h];
+                                    low=Math.max(low,x[i+h]-d);
+                                    high=Math.min(high,x[i+h]+d);
+                                }
+                                lower[ix]=low;upper[ix]=high;
+                            }
+                            const lack=Math.max(0,lower[ix]-p,p-upper[ix]);
+                            forecast+=riseWeight*lack*lack;
+                        }
+                        if(bits>=4 && i+1<n){
+                            // A large code can raise the step for many frames.
+                            // Inspect its cheapest nearby alternatives first.
+                            const ix=next[t],distance=Math.abs(future-p);
+                            const mag=Math.min(half-1,Math.floor(distance*(half>>1)/step_table[ix]));
+                            let best=Infinity, winner=0;
+                            const lo=Math.max(0,mag-2)+ix*size,hi=Math.min(half-1,mag+1)+ix*size;
+                            for(let u=lo;u<=hi;u++){
+                                const residual=distance-delta[u];
+                                const score=residual*residual+futureNoise[next[u]];
+                                if(score<best){best=score;winner=u}
+                            }
+                            // Simulate the winning transition, including signed PCM saturation.
+                            if(i+2<n){
+                                const q=CLIP(p+(future<p?-delta[winner]:delta[winner]),-32768,32767);
+                                const j=next[winner], d=Math.abs(second-q);
+                                const u=j*size+Math.min(half-1,Math.floor(d*(half>>1)/step_table[j]));
+                                const r=d-delta[u];
+                                forecast+=.65*Math.max(0,r*r+futureNoise[next[u]]-futureNoise[j]-gap2*gap2);
+                            }
+                            forecast+=.85*Math.max(0,best-gap*gap)+.15*futureNoise[ix];
+                        }
+                        const rank=cost+(1-post)*forecast;
+                        if(used===width && rank>=to[width-1].rank) continue;
+                        let pos=0;
+                        if(diversity){
+                            const epsilon=diversity===2?tolerance[next[t]]:0;
+                            while(pos<used&&!equivalentPath(to[pos],p,next[t],err,prev,taps,epsilon))pos++;
+                            if(pos<used){
+                                if(to[pos].p===p)opt.stats.duplicates++;
+                                else opt.stats.grouped++;
+                            }
+                        }else if(post||mode) pos=used;
+                        else while(pos<used && (to[pos].ix!==next[t] || Math.abs(to[pos].p-p)>=tolerance[next[t]])) pos++;
+                        if(pos<used && rank>=to[pos].rank) continue;
+                        if(pos===used && used<width) used++;
+                        pos=Math.min(pos,width-1);
+                        const slot=to[pos];
+                        while(pos>0 && rank<to[pos-1].rank){to[pos]=to[pos-1];pos--}
+                        slot.rank=rank;slot.cost=cost; slot.p=p; slot.ix=next[t]; slot.code=code; slot.parent=k;
+                        if(taps)pushError(slot.past,prev.past,err);
+                        slot.raw=p-x[i]; slot.e=err; slot.e2=prev.e;slot.e3=prev.e2;
+                        if(post) slot.f=f;
+                        to[pos]=slot;
+                    }
+                }
+                if(depth&&used>normal){
+                    // Rerank only. A speculative transition never updates a
+                    // committed predictor, filter state or path cost.
+                    const ranked=to.slice(0,used);
+                    for(const path of ranked)path.rank=path.cost+.92*project(path,i+1,depth);
+                    ranked.sort((a,b)=>a.rank-b.rank);
+                    for(let j=0;j<used;j++)to[j]=ranked[j];
+                    used=normal;
+                    opt.stats.depths[depth]++;
+                }else if(schedule&&i+2<n)opt.stats.depths[2]++;
+                const offset=(i-base)*capacity;
+                for(let k=0;k<used;k++){
+                    trace[offset+k]=to[k].code;
+                    parents[offset+k]=to[k].parent;
+                }
+                const tmp=from; from=to; to=tmp; active=used;
+            }
+            if(terminal){
+                const endings=[];
+                for(let j=0;j<Math.min(active,terminal);j++){
+                    const sequence=new Uint8Array(n);
+                    let k=j;
+                    for(let i=n-1;i>=0;i--){
+                        const at=i*capacity+k;
+                        sequence[i]=trace[at];
+                        k=parents[at];
+                    }
+                    endings.push(sequence);
+                }
+                return {start,codes:endings[0],endings};
+            }
+            // Offer the best terminal paths to a joint M/S decision.
+            let choice=0;
+            if(opt.joint){
+                const paths=[];
+                // Evaluate more stereo pairs near full scale, where reconstruction can clip.
+                let limit=4;
+                for(let i=base;i<end;i++){
+                    if(Math.abs(opt.arrL[i])>30000 || Math.abs(opt.arrR[i])>30000){limit=8;break}
+                }
+                for(let j=0;j<Math.min(limit,active);j++){
+                    let k=j;
+                    const values=new Int16Array(end-base);
+                    for(let i=end-1;i>=base;i--){
+                        const z=(i-base)*capacity+k;
+                        values[i-base]=trace[z];k=parents[z];
+                    }
+                    let p=entryPCM,ix=entryIndex;
+                    for(let i=0;i<values.length;i++){
+                        const t=ix*size+values[i];
+                        p=CLIP(p+delta[t],-32768,32767);ix=next[t];values[i]=p;
+                    }
+                    paths.push({values,cost:from[j].rank});
+                }
+                choice=yield {base,paths};
+            }
+            let k=choice;
+            for(let i=end-1;i>=base;i--){
+                const j=(i-base)*capacity+k;
+                codes[i]=trace[j]; k=parents[j];
+            }
+            const first=from[0]; from[0]=from[choice]; from[choice]=first;
+        }
+        return {start,codes,checkpoints};
+    }
+    function jointSearch(mid,side,opt){
+        let m=mid.next(),s=side.next();
+        while(!m.done){
+            const {base,paths}=m.value;
+            let best=Infinity,mi=0,si=0;
+            for(let a=0;a<paths.length;a++) for(let b=0;b<s.value.paths.length;b++){
+                const x=paths[a],y=s.value.paths[b];
+                let score=x.cost+y.cost;
+                for(let j=0;j<x.values.length && score<best;j++){
+                    const L=x.values[j]+y.values[j],R=x.values[j]-y.values[j];
+                    const l=CLIP(L,-32768,32767), r=CLIP(R,-32768,32767);
+                    const dl=l-opt.arrL[base+j];
+                    const dr=r-opt.arrR[base+j];
+                    score+=.25*(dl*dl+dr*dr)+.05*(dl-dr)**2;
+                    if(l!==L || r!==R) score+=65536+4*((L-l)**2+(R-r)**2);
+                }
+                if(score<best){best=score;mi=a;si=b}
+            }
+            m=mid.next(mi);s=side.next(si);
+        }
+        return [m.value,s.value];
+    }
+    function lagOne(mode,weights,i){
+        return weights?weights[i]:mode===1?.45:(mode===2||extraTaps[mode]) ? .55 : 0;
+    }
+    function lagTwo(mode,weights,i){
+        return mode===2048||mode===256?weights.lag2[i]:mode===2||extraTaps[mode]?-.12:0;
+    }
+    function shapeTarget(x,ix,e,e2,w,w2,rest=0){
+        const feedback=w*e+w2*e2+rest, limit=Math.min(4096,step_table[ix]);
+        return CLIP(x-CLIP(feedback,-limit,limit),-32768,32767);
+    }
+    function maskCost(m,raw,previous){
+        const q=raw+(m>0?previous:-previous);
+        return .25*Math.abs(m)*q*q;
+    }
+    // A code bridge can change the residual after PCM and step index match.
+    // Replay the complete window, including any untouched suffix, with the
+    // original weights. Compare filter state at the next search boundary.
+    function shapedBlock(ch,start,end,seed,mode,patch=null,stop=start){
+        const {tab,src,path}=ch, weights=path.checkpoints.weights;
+        const taps=extraTaps[mode],past=taps?seed.past.slice():null;
+        let {p,ix,e,e2,raw}=seed, cost=0;
+        for(let i=start;i<end;i++){
+            const target=shapeTarget(src[i],ix,e,e2,lagOne(mode,weights,i),lagTwo(mode,weights,i),taps?tail(taps,past,0):0);
+            const t=ix*tab.size+(i<stop?patch[i-start]:path.codes[i]);
+            p=CLIP(p+tab.delta[t],-32768,32767);
+            ix=tab.next[t];
+            e2=e; e=p-target;
+            if(taps)pushError(past,past,e);
+            cost+=e*e;
+            if(mode===1024)cost+=maskCost(weights.mask[i],p-src[i],raw);
+            raw=p-src[i];
+        }
+        return {p,ix,e,e2,raw,cost,past};
+    }
+    // Orthonormal synthesis low-pass taps and the paired 5/3 filters.
+    // Numerical reference and conventions (including Coiflet scaling):
+    // https://github.com/PyWavelets/pywt/blob/main/pywt/_extensions/c/wavelets_coeffs.template.h
+    // https://github.com/PyWavelets/pywt/blob/main/pywt/_extensions/c/wavelets.c
+    // All kernels here operate on forward dot products, not convolution order.
+    function wavelets32(){
+        const t=Math.SQRT1_2;
+        const filters={
+            db1:[0.7071067811865476,0.7071067811865476],
+            db2:[0.48296291314453416,0.8365163037378079,0.2241438680420134,-0.12940952255126037],
+            db3:[0.33267055295008263,0.8068915093110925,0.45987750211849154,-0.13501102001025458,-0.08544127388202666,0.03522629188570953],
+            db4:[0.2303778133088965,0.7148465705529157,0.6308807679298589,-0.027983769416859854,-0.18703481171909309,0.030841381835560764,0.0328830116668852,-0.010597401785069032],
+            db6:[0.11154074335010947,0.49462389039845306,0.7511339080210954,0.31525035170919763,-0.22626469396543983,-0.12976686756726194,0.09750160558732304,0.027522865530305727,-0.03158203931748603,0.0005538422011614961,0.004777257510945511,-0.0010773010853084796],
+            db8:[0.05441584224310401,0.31287159091429995,0.6756307362972898,0.5853546836542067,-0.015829105256349306,-0.2840155429615469,0.0004724845739132828,0.12874742662047847,-0.017369301001807547,-0.044088253930794755,0.013981027917398282,0.008746094047405777,-0.004870352993451574,-0.00039174037337694705,0.0006754494064505693,-0.00011747678412476953],
+            sym4:[0.0322231006040427,-0.012603967262037833,-0.09921954357684722,0.29785779560527736,0.8037387518059161,0.49761866763201545,-0.02963552764599851,-0.07576571478927333],
+            sym6:[-0.007800708325034148,0.0017677118642428036,0.04472490177066578,-0.021060292512300564,-0.07263752278646252,0.3379294217276218,0.787641141030194,0.4910559419267466,-0.048311742585633,-0.11799011114819057,0.0034907120842174702,0.015404109327027373],
+            coif1:[-0.07273261951252645,0.3378976624574818,0.8525720202116004,0.3848648468648578,-0.07273261951252645,-0.015655728135791993],
+            coif2:[0.01638733646320364,-0.04146493678687178,-0.0673725547237256,0.3861100668227629,0.8127236354494135,0.4170051844232391,-0.07648859907828076,-0.05943441864643109,0.02368017194684777,0.005611434819368834,-0.0018232088709110323,-0.000720549445520347],
+            'bior2.2':[-t/4,t/2,1.5*t,t/2,-t/4,0]
+        };
+        function bank(id){
+            if(!Object.hasOwn(filters,id))throw Error('Unbekannter Wavelet-Filter');
+            const a=filters[id],b=id==='bior2.2'?[0,t/2,t,t/2,0,0]:a;
+            const mirror=x=>x.slice().reverse().map((v,i)=>i%2?-v:v);
+            return {id,a,h:mirror(b),dual:b,high:mirror(a),delay:a.length/2-1};
+        }
+        // Half-sample symmetry, also valid for one-sample inputs.
+        function reflect(i,n){
+            if(i>=0&&i<n)return i;
+            i=(i%(2*n)+2*n)%(2*n);
+            return i<n?i:2*n-1-i;
+        }
+        // Periodic two-channel transform on an even subarray. Synthesis uses
+        // the dual taps and the same index origin, cancelling analysis delay.
+        function split(x,start,n,y,f,inverse=false){
+            const {a,h,dual,high,delay}=f,m=n/2;
+            if(n%2||x===y)throw Error('Ungültiger Wavelet-Block');
+            if(inverse)y.fill(0,start,start+n);
+            for(let i=0;i<m;i++){
+                const l=start+i,r=l+m;
+                let u=0,v=0,j=2*i-delay;
+                while(j<0)j+=n;
+                for(let k=0;k<a.length;k++){
+                    if(j===n)j=0;
+                    if(inverse)y[start+j]+=x[l]*dual[k]+x[r]*high[k];
+                    else{const q=x[start+j];u+=q*a[k];v+=q*h[k]}
+                    j++;
+                }
+                if(!inverse){y[l]=u;y[r]=v}
+            }
+        }
+        // No decimation. First detail uses adjacent samples, second detail
+        // uses every other low-pass coefficient. Align both by energy centroid.
+        function swt(x,n,out,low,f,periodic=false){
+            const {a,h}=f;
+            const mid=w=>w.reduce((s,v,i)=>s+i*v*v,0)/w.reduce((s,v)=>s+v*v,0);
+            const first=Math.round(mid(h)),second=Math.floor(mid(a)+2*mid(h)+1e-8);
+            const index=i=>periodic?(i+n)%n:reflect(i,n);
+            for(let i=0;i<n;i++){
+                let d=0,u=0;
+                for(let k=0;k<a.length;k++){
+                    const v=x[i+k<n?i+k:index(i+k)];
+                    d+=h[k]*v;u+=a[k]*v;
+                }
+                low[i]=u;
+                if(periodic)out[(i+first)%n]=d*d/2;
+                else if(i+first<n)out[i+first]=d*d/2;
+            }
+            // Outside a finite recording reflect the original waveform before
+            // filtering. Never wrap the last transient onto the first sample.
+            function extended(i){
+                if(i>=0&&i<n)return low[i];
+                if(periodic)return low[(i+n)%n];
+                let u=0;
+                for(let k=0;k<a.length;k++)u+=a[k]*x[reflect(i+k,n)];
+                return u;
+            }
+            if(!periodic)for(let i=0;i<Math.min(n,first);i++){
+                let d=0;
+                for(let k=0;k<h.length;k++)d+=h[k]*x[reflect(i-first+k,n)];
+                out[i]=d*d/2;
+            }
+            for(let i=0;i<n;i++){
+                let d=0,j=i-second;
+                for(let k=0;k<h.length;k++,j+=2)d+=h[k]*(j>=0&&j<n?low[j]:extended(j));
+                out[i]+=d*d/4;
+            }
+            return out;
+        }
+        // A mirrored guard larger than three stages of filter support keeps the
+        // periodic seam out of the samples returned to the caller.
+        function roundTrip(x,f,edit=null){
+            if(!x.length)throw Error('Leeres PCM');
+            const pad=8*f.a.length,n=Math.ceil((x.length+2*pad)/8)*8;
+            const y=Float64Array.from({length:n},(_,i)=>x[reflect(i-pad,x.length)]),buf=new Float64Array(n);
+            for(let m=n;m>=n/4;m/=2){split(y,0,m,buf,f);y.set(buf.subarray(0,m))}
+            if(edit)edit(y,n);
+            for(let m=n/4;m<=n;m*=2){split(y,0,m,buf,f,true);y.set(buf.subarray(0,m))}
+            return y.slice(pad,pad+x.length);
+        }
+        return {bank,split,swt,roundTrip,reflect,ids:Object.keys(filters)};
+    }
+    const wave32=wavelets32();
+    const low32=(bits,opt)=>bits===2?opt.twoBit!=='classic':bits===3&&opt.threeBit!=='classic';
+    // Snapshot only mutable state. Input and shaping curves are read-only.
+    function snapshot32(path){
+        if(!path)return null;
+        const h=path.checkpoints;
+        return {codes:path.codes.slice(),e:h?.e.slice(),e2:h?.e2.slice(),past:h?.past?.slice()};
+    }
+    function restore32(path,saved){
+        if(!saved)return;
+        path.codes.set(saved.codes);
+        for(const k of ['e','e2','past'])if(saved[k])path.checkpoints[k].set(saved[k]);
+    }
+    function refine(x,y,a,b,l,r,ms,opt,risk=null){
+        const adaptive=opt.adaptive, span=adaptive?opt.stats.span:256;
+        const back=adaptive?(opt.windowBack??0):0;
+        const ends=back?(opt.windowEnds??4):1;
+        if(![0,16,32,64,128,256,'auto'].includes(back)||![1,2,4].includes(ends))
+            throw Error('Ungültige Fenstersuche');
+        const maxJoins=adaptive&&(opt.dnsFlags||back)?(opt.joins??1):1;
+        if(![1,2,4].includes(maxJoins))throw Error('Ungültige Zahl der Anschlüsse');
+        const stats=opt.stats;
+        if(adaptive)Object.assign(stats,{maxJoins,recovered:0,noJoin:0,noValidJoin:0,
+            windowBack:back,windowEnds:ends,distances:{16:0,32:0,64:0,128:0,256:0},
+            noGain:0,extended:0,extensionWon:0,otherEnd:0,overlaps:0,refreshed:0});
+        const n=opt.count, blocks=Math.ceil(n/span);
+        const percent=adaptive?opt.stats.percent:(opt.refine??3);
+        if(!percent || (opt.dnsFlags && !adaptive) || (opt.filterIndex>=0 && opt.weightPre<1) ||
+           opt.beam>=64 || n<32) return 0;
+        function replay(src,path,bits){
+            const tab=tables[bits], pcm=new Int16Array(n), index=new Uint8Array(blocks);
+            let p=src[0], ix=path.start;
+            for(let i=0;i<n;i++){
+                if(i%span===0) index[i/span]=ix;
+                const t=ix*tab.size+path.codes[i];
+                pcm[i]=p=CLIP(p+tab.delta[t],-32768,32767);
+                ix=tab.next[t];
+            }
+            return {pcm,index,src,path,bits,tab};
+        }
+        const left=replay(x,a,l), right=b&&a!==b?replay(y,b,r):null;
+        let count=0;
+        function improve(ch,other,side){
+            const {pcm,index,src,path,bits,tab}=ch;
+            const wave=opt.wavePass;
+            if(wave&&!low32(bits,opt))return;
+            const state=path.checkpoints;
+            if(opt.dnsFlags && !state)return; // Silent channel, zero delta throughout.
+            const priority=new Float64Array(blocks);
+            // The first pass already used the 32-band FFT risk. Re-rank
+            // the remaining PCM errors by local stationary detail on top.
+            let detail,bank;
+            if(wave){
+                const started=performance.now();
+                bank=wave32.bank(wave);
+                const e=Float64Array.from(pcm,(v,i)=>v-src[i]);
+                detail=wave32.swt(e,n,new Float64Array(n),new Float64Array(n),bank);
+                stats.analysisMs+=performance.now()-started;
+                stats.channels++;
+            }
+            for(let j=0;j<blocks;j++){
+                let error=0,power=0,peak=0,clip=false,high=0,burst=0;
+                const end=Math.min(n,(j+1)*span);
+                for(let i=j*span;i<end;i++){
+                    const e=(pcm[i]-src[i])**2;
+                    error+=e;power+=src[i]**2;peak=Math.max(peak,e);
+                    if(wave){high+=detail[i];burst=Math.max(burst,detail[i])}
+                    if(ms && Math.abs(pcm[i])+Math.abs(other.pcm[i])>32767)clip=true;
+                }
+                // Blend absolute and relative distortion. Reserve priority for overloads.
+                const local=(error+4*peak)/Math.sqrt(power+256*256);
+                priority[j]=clip?1e20:adaptive?(1+risk[j])*Math.log1p(local):risk?risk[j]:local;
+                if(wave&&!clip){
+                    const fraction=(high+8*burst)/(error+8*peak+1);
+                    priority[j]*=.25+Math.sqrt(fraction);
+                }
+            }
+            const order=Uint32Array.from(priority,(_,i)=>i);
+            order.sort((i,j)=>priority[j]-priority[i]);
+            const budget=Math.min(blocks,Math.ceil(blocks*percent/100));
+            // The risk ordering is fixed for this pass. Re-evaluate the peak
+            // against the current PCM after changes to overlapping windows.
+            const touched=back?new Uint8Array(n):null;
+            function windowAt(j){
+                const base=j*span,end=Math.min(n,base+span);
+                if(!back)return {start:base,peak:base,end};
+                let peak=base,worst=-1;
+                // Earlier repairs can change both the block and its halo.
+                if(wave){
+                    const halo=4*bank.a.length,lo=Math.max(0,base-halo),hi=Math.min(n,end+halo);
+                    if(touched.subarray(lo,hi).includes(1)){
+                        const x=Float64Array.from(pcm.subarray(lo,hi),(v,i)=>v-src[lo+i]);
+                        const q=wave32.swt(x,x.length,new Float64Array(x.length),new Float64Array(x.length),bank);
+                        detail.set(q.subarray(base-lo,end-lo),base);
+                        stats.reanalyzed++;
+                    }
+                }
+                for(let i=base;i<end;i++){
+                    const e=Math.abs(pcm[i]-src[i]);
+                    const overflow=ms?Math.max(0,Math.abs(pcm[i])+Math.abs(other.pcm[i])-32767):0;
+                    const score=e+overflow*4+(wave?Math.sqrt(detail[i]):0);
+                    if(score>worst){worst=score;peak=i}
+                }
+                // Give a large step change more lead time in the low-bit modes.
+                const distance=back!=='auto'?back:bits<=3?
+                    (worst>=4096?256:worst>=1024?128:64):worst>=1024?64:worst>=256?32:16;
+                stats.distances[distance]++;
+                return {start:Math.max(0,peak-distance),peak,end:Math.min(n,peak+65)};
+            }
+            function seedAt(start){
+                const j=Math.floor(start/span),base=j*span;
+                let seed={p:base?pcm[base-1]:src[0],ix:index[j],
+                    raw:base?pcm[base-1]-src[base-1]:0};
+                if(state){
+                    if(state.past){
+                        const len=extraTaps[opt.dnsFlags].length+2;
+                        seed.past=state.past.subarray(j*len,(j+1)*len);
+                    }
+                    seed.e=state.e[j];seed.e2=state.e2[j];
+                    if(base<start)seed=shapedBlock(ch,base,start,seed,opt.dnsFlags);
+                }else if(base<start){
+                    for(let i=base;i<start;i++)seed.ix=tab.next[seed.ix*tab.size+path.codes[i]];
+                    seed.p=pcm[start-1];seed.raw=seed.p-src[start-1];
+                }
+                seed.prev2=start>=2?pcm[start-2]-src[start-2]:0;
+                seed.prev3=start>=3?pcm[start-3]-src[start-3]:0;
+                return seed;
+            }
+            // Rebuild every intermediate checkpoint before using another
+            // window. The unchanged suffix starts with the verified state.
+            function refresh(start,limit,seed){
+                let at=start,current=seed;
+                for(let j=Math.floor(start/span)+1;j*span<=limit && j*span<n;j++){
+                    const end=j*span;
+                    if(state){
+                        current=shapedBlock(ch,at,end,current,opt.dnsFlags);
+                        state.e[j]=current.e; state.e2[j]=current.e2;
+                        if(current.past)state.past.set(current.past,j*current.past.length);
+                    }else{
+                        let ix=current.ix;
+                        for(let i=at;i<end;i++)ix=tab.next[ix*tab.size+path.codes[i]];
+                        current={ix};
+                    }
+                    index[j]=current.ix;
+                    stats.refreshed++;
+                    at=end;
+                }
+            }
+            function probe(start,peak,end,seed){
+                const cfg={...opt,joint:false,seed,beam:adaptive?stats.secondBeam:Math.min(64,Math.max(risk?32:24,2*(opt.beam||12)))};
+                if(back)cfg.ends=ends;
+                if(state){cfg.shapeCurve=state.weights;cfg.shapeOffset=start}
+                if(adaptive && ms){
+                    cfg.partner=other.pcm.subarray(start,end);
+                    cfg.side=side;
+                }
+                const alt=search(src.subarray(start,end),end-start,bits,cfg,()=>{}).next().value;
+                const paths=alt.endings||[alt.codes];
+                let best=0,hasGain=false;
+                // Keep distinct candidate prefixes in descending order of SSE gain.
+                // Different ways to spell the same join must not fill the shortlist.
+                const options=[];
+                function offer(rank,score,stop,bridge=-1,penultimate=-1){
+                    if(stop<=peak)return;
+                    const item={rank,score,stop,bridge,penultimate};
+                    const at=(v,t)=>t>=v.stop?path.codes[t]:
+                        t===v.stop-1&&v.bridge>=0?v.bridge:
+                        t===v.stop-2&&v.penultimate>=0?v.penultimate:paths[v.rank][t-start];
+                    for(const v of options){
+                        if(v.score!==score)continue;
+                        let t=rank===v.rank?Math.max(start,Math.min(v.stop,stop)-2):start;
+                        const limit=Math.max(v.stop,stop);
+                        while(t<limit&&at(v,t)===at(item,t))t++;
+                        if(t===limit)return;
+                    }
+                    const pos=options.findIndex(v=>v.score<score);
+                    if(pos<0)options.push(item);
+                    else options.splice(pos,0,item);
+                    if(options.length>maxJoins)options.pop();
+                    if(options.length===maxJoins)best=options[maxJoins-1].score;
+                }
+                for(let rank=0;rank<paths.length;rank++){
+                    let p=seed.p,ix=seed.ix,old=ix,gain=0,clips=0;
+                    for(let i=start;i<end;i++){
+                        // A single replacement code may rejoin the original path
+                        // even if the expanded beam would pick another code here.
+                        if(risk && gain>best && clips<=0){
+                            const dest=tab.next[old*tab.size+path.codes[i]];
+                            for(let c=0;c<tab.size;c++){
+                                const u=ix*tab.size+c;
+                                if(tab.next[u]===dest && CLIP(p+tab.delta[u],-32768,32767)===pcm[i]){
+                                    offer(rank,gain,i+1,c);break;
+                                }
+                            }
+                        }
+                        // A two-code join can recover both state variables. Compare
+                        // total SSE through the join and avoid new stereo clipping.
+                        if(adaptive && gain>best && clips<=0 && i+1<end){
+                            const original=tab.next[old*tab.size+path.codes[i]];
+                            const dest=tab.next[original*tab.size+path.codes[i+1]];
+                            const partner=ms?other.pcm[i]:0;
+                            const center=ms?(opt.arrL[i]+(side?-opt.arrR[i]:opt.arrR[i]))*.5:src[i];
+                            const budget=gain+(ms?2:1)*(pcm[i]-center)**2;
+                            if(!ms || Math.abs(pcm[i])+Math.abs(partner)<=32767){
+                                for(let c=0;c<tab.size;c++){
+                                    const v=ix*tab.size+c;
+                                    const q=CLIP(p+tab.delta[v],-32768,32767);
+                                    const score=budget-(ms?2:1)*(q-center)**2;
+                                    if(score<=best || (ms && Math.abs(q)+Math.abs(partner)>32767))continue;
+                                    const row=tab.next[v]*tab.size;
+                                    for(let u=row;u<row+tab.size;u++){
+                                        if(tab.next[u]!==dest||CLIP(q+tab.delta[u],-32768,32767)!==pcm[i+1])continue;
+                                        offer(rank,score,i+2,u-row,c);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        const t=ix*tab.size+paths[rank][i-start];
+                        p=CLIP(p+tab.delta[t],-32768,32767);
+                        ix=tab.next[t];old=tab.next[old*tab.size+path.codes[i]];
+                        if(ms){
+                            const q=other.pcm[i], sign=side?-1:1;
+                            const L=p+q,R=sign*(p-q), A=pcm[i]+q,B=sign*(pcm[i]-q);
+                            const aL=CLIP(A,-32768,32767), aR=CLIP(B,-32768,32767);
+                            const bL=CLIP(L,-32768,32767), bR=CLIP(R,-32768,32767);
+                            clips+=(bL!==L)+(bR!==R)-(aL!==A)-(aR!==B);
+                            gain+=(aL-opt.arrL[i])**2+(aR-opt.arrR[i])**2-
+                                  (bL-opt.arrL[i])**2-(bR-opt.arrR[i])**2;
+                        }else gain+=(pcm[i]-src[i])**2-(p-src[i])**2;
+                        if(i>=peak && gain>0 && clips<=0)hasGain=true;
+                        if((i===n-1 || (ix===old && p===pcm[i])) && clips<=0 && gain>best){
+                            offer(rank,gain,i+1);
+                        }
+                    }
+                }
+                if(!options.length)return {hasGain,joined:false};
+                // Permit a bounded stretch of the original suffix to flush
+                // residuals. Alignment alone is insufficient for IIR feedback.
+                const boundary=back?Math.min(n,Math.ceil((end+3)/span)*span):end;
+                const before=state?shapedBlock(ch,start,boundary,seed,opt.dnsFlags):null;
+                for(const item of options){
+                    const {rank,stop,bridge,penultimate}=item;
+                    const proposal=paths[rank].slice(0,stop-start);
+                    if(penultimate>=0)proposal[proposal.length-2]=penultimate;
+                    if(bridge>=0)proposal[proposal.length-1]=bridge;
+                    if(state){
+                        const after=shapedBlock(ch,start,boundary,seed,opt.dnsFlags,proposal,stop);
+                        stats.feedbackChecks++;
+                        if(boundary<n && (before.p!==after.p || before.ix!==after.ix ||
+                           before.raw!==after.raw || before.e!==after.e || before.e2!==after.e2 ||
+                           (before.past && before.past.some((v,i)=>v!==after.past[i])))){
+                            stats.feedbackRejected++;
+                            continue;
+                        }
+                        if(after.cost>before.cost){
+                            stats.shapeRejected++;
+                            continue;
+                        }
+                    }
+                    // Replay the accepted codes, including patched bridges.
+                    path.codes.set(proposal,start);
+                    let p=seed.p,ix=seed.ix;
+                    for(let i=start;i<stop;i++){
+                        const t=ix*tab.size+path.codes[i];
+                        pcm[i]=p=CLIP(p+tab.delta[t],-32768,32767);
+                        ix=tab.next[t];
+                    }
+                    if(back){
+                        if(touched.subarray(start,stop).includes(1))stats.overlaps++;
+                        touched.fill(1,start,stop);
+                        if(rank)stats.otherEnd++;
+                        refresh(start,boundary,seed);
+                    }
+                    if(item!==options[0])stats.recovered++;
+                    return {applied:true};
+                }
+                return {hasGain:true,joined:true};
+            }
+            for(let z=0;z<budget;z++){
+                const j=order[z];
+                if(!priority[j])break;
+                if(adaptive)stats.tested++;
+                const {start,peak,end}=windowAt(j),seed=seedAt(start);
+                const first=probe(start,peak,end,seed);
+                if(first.applied){count++;continue}
+                let last=first;
+                if(back && end<n && opt.extendWindow!==false){
+                    stats.extended++;
+                    last=probe(start,peak,Math.min(n,end+128),seed);
+                    if(last.applied){stats.extensionWon++;count++;continue}
+                }
+                if(adaptive){
+                    if(!last.hasGain&&!first.hasGain)stats.noGain++;
+                    if(last.joined||first.joined)stats.noValidJoin++;
+                    else stats.noJoin++;
+                }
+            }
+        }
+        improve(left,right,false);
+        if(right)improve(right,left,true);
+        return count;
+    }
+    function encode(opt,progress){
+        const started=opt.adaptive?performance.now():0;
+        const adaptive=!!opt.adaptive && (opt.filterIndex<0 || opt.weightPre===1);
+        if(![0,1,2].includes(opt.diversity??0))throw Error('Ungültige Pfadauswahl');
+        const stats={widths:[],span:256,percent:6,secondBeam:16,tested:0,proposed:0,accepted:0,
+            diversity:opt.diversity||0,duplicates:0,grouped:0,variableDepth:!!opt.variableDepth,
+            depths:{2:0,4:0,6:0,8:0,12:0,16:0,32:0},
+            shape:opt.dnsFlags||0,feedbackChecks:0,feedbackRejected:0,shapeRejected:0};
+        if(opt.adaptive)opt={...opt,adaptive,stats,...(adaptive?{beam:6,refine:stats.percent}:{})};
+        const {arrL,arrR,count:n,bps,channels}=opt;
+        const stereo=channels===2, ms=stereo&&(opt.useMS||bps>6);
+        if(!n || ![1,2].includes(channels) || ![2,3,4,5,6,32,42,53].includes(bps) ||
+            (!stereo&&bps>6)) throw Error('Ungültiger ADPX-Modus');
+        const l=bps>6?Math.floor(bps/10):bps, r=!stereo?0:bps>6?bps%10:bps;
+        const x=ms?new Int16Array(n):arrL, y=ms?new Int16Array(n):arrR;
+        if(ms) for(let i=0;i<n;i++){
+            x[i]=(arrL[i]+arrR[i])>>1;
+            y[i]=(arrL[i]-arrR[i])>>1;
+        }
+        // Identical stereo channels need only one search. The format still
+        // carries two independent, identical code streams.
+        let identical=stereo&&!ms;
+        for(let i=0;identical&&i<n;i++) identical=x[i]===y[i];
+        const params={...opt,joint:ms};
+        // Low bit depths and 6-bit transients suffered most in the
+        // four-path trial. Use separate widths in asymmetric M/S layouts.
+        const config=bits=>{
+            if(!adaptive)return params;
+            const beam=bits===6?8:bits===4?5:6;
+            stats.widths.push(beam);
+            return {...params,beam};
+        };
+        const leftCfg=config(l),rightCfg=stereo&&!identical?config(r):null;
+        const advance=v=>progress(adaptive ? .75*v : v);
+        const mid=search(x,n,l,ms?{...leftCfg,partner:y}:leftCfg,v=>advance(ms||identical?v:v/channels));
+        const side=stereo&&!identical?search(y,n,r,ms?{...rightCfg,partner:x,side:true}:rightCfg,v=>{if(!ms) advance((1+v)/2)}):null;
+        const [a,second]=ms?jointSearch(mid,side,opt):[mid.next().value,side?.next().value];
+        const b=identical?a:second;
+        const refined=adaptive?0:refine(x,y,a,b,l,r,ms,opt);
+        const run=()=>{
+            const trial=pack(opt,x,y,a,b,l,r,ms,refined);
+            const analysis=perceptual(trial,opt);
+            trial.metrics.psy=analysis.metrics;
+            trial.metrics.masked=analysis.metrics.masked;
+            return {trial,risk:analysis.risk};
+        };
+        const {trial,risk}=run();
+        const p=trial.metrics.psy;
+        p.repaired=0;
+        if(adaptive){
+            stats.fastMs=performance.now()-started;
+            stats.polishMs=0;
+            stats.snr=trial.metrics.snr;
+            stats.score=p.score;
+            stats.clips=trial.metrics.clipped;
+            trial.metrics.adaptive=stats;
+        }
+        if(opt.targeted===false)return trial;
+        if(adaptive)progress(.82);
+        const useWave=adaptive&&opt.wavelet&&opt.modelMode!=='off'&&n>=32&&
+            (low32(l,opt)||low32(r,opt));
+        const first=useWave?snapshot32(a):null,secondPath=useWave&&b!==a?snapshot32(b):null;
+        const changes=refine(x,y,a,b,l,r,ms,opt,risk);
+        if(adaptive)progress(.95);
+        if(adaptive){
+            stats.proposed=changes;
+            stats.polishMs=performance.now()-started-stats.fastMs;
+        }
+        if(!changes&&!useWave)return trial;
+        // Assess the entire reconstructed signal. The saved first rendering
+        // is independent of the modified codes and remains a safe fallback.
+        function rejected(base,next){
+            const u=base.metrics,v=next.metrics;
+            if(adaptive&&v.maxErr>u.maxErr)return 'peak';
+            if(v.psy.score>=u.psy.score)return 'legacy';
+            if(v.psy.tail>u.psy.tail+.05)return 'tail';
+            if(u.psy.onset.count&&v.psy.onset.preDbfs>u.psy.onset.preDbfs+.1)return 'pre';
+            if(v.snr<u.snr)return 'snr';
+            if(v.clipped>u.clipped)return 'clips';
+            return '';
+        }
+        let base=trial,baseRisk=risk;
+        if(changes){
+            const next=run();
+            if(adaptive)stats.polishMs=performance.now()-started-stats.fastMs;
+            if(!rejected(trial,next.trial)){
+                base=next.trial;baseRisk=next.risk;
+                if(opt.auditBase)base.auditBase=trial;
+                if(adaptive){stats.accepted=changes;base.metrics.adaptive=stats}
+                base.metrics.psy.repaired=changes;
+                base.metrics.psy.before={score:p.score,snr:trial.metrics.snr,nmr:p.nmr,tail:p.tail};
+            }else if(useWave){
+                restore32(a,first);restore32(b,secondPath);
+            }
+        }
+        if(!useWave)return base;
+        const begin=performance.now();
+        const extra=stats.wavelet={filter:opt.wavelet,channels:0,analysisMs:0,reanalyzed:0,
+            span:256,percent:6,secondBeam:16,tested:0,proposed:0,accepted:0,shape:opt.dnsFlags||0,
+            feedbackChecks:0,feedbackRejected:0,shapeRejected:0,duplicates:0,grouped:0,
+            depths:{2:0,4:0,6:0,8:0,12:0,16:0,32:0},restored:!!changes&&base===trial};
+        // Additional windows are independent of the existing window setting.
+        // Never allow a proposal to displace a better complete baseline.
+        const cfg={...opt,wavePass:opt.wavelet,windowBack:16,windowEnds:4,joins:4,stats:extra};
+        extra.proposed=refine(x,y,a,b,l,r,ms,cfg,baseRisk);
+        function finish(value,reason){
+            extra.reason=reason;extra.ms=performance.now()-begin;
+            return value;
+        }
+        if(!extra.proposed)return finish(base,'no-change');
+        const proposal=run().trial,failed=rejected(base,proposal)||rejected(trial,proposal);
+        if(failed)return finish(base,failed);
+        const measure=value=>value.metrics.model31??=model31.measure(opt,value,value.metrics.psy);
+        const prior=measure(base),updated=measure(proposal);
+        extra.before=prior.score;extra.after=updated.score;
+        if(updated.score>=prior.score)return finish(base,'model');
+        if(prior.attack.events){
+            const limit=10**(.05/10);
+            if(updated.attack.spectra[3]>prior.attack.spectra[3]*limit)return finish(base,'bass');
+            if(updated.attack.mean[0]>prior.attack.mean[0]*limit)return finish(base,'before-attack');
+        }
+        extra.accepted=extra.proposed;
+        proposal.metrics.adaptive=stats;
+        proposal.metrics.psy.repaired=stats.accepted+extra.accepted;
+        proposal.metrics.psy.before={score:p.score,snr:trial.metrics.snr,nmr:p.nmr,tail:p.tail};
+        if(opt.auditBase)proposal.auditBase=trial;
+        return finish(proposal,'accepted');
+    }
+    function pack(opt,x,y,a,b,l,r,ms,refined){
+        const {channels,count:n,bps,sampleRate,arrL,arrR,filterIndex}=opt;
+        const stereo=channels===2;
+        const file=new Uint8Array(21+15*Math.ceil(n*(l+r)/120)), h=new DataView(file.buffer);
+        file.set([65,68,80,88]); h.setUint32(4,sampleRate,true);
+        file.set([channels,bps,+ms],8); h.setUint32(11,n,true);
+        h.setInt16(15,x[0],true); file[17]=a.start;
+        if(stereo){h.setInt16(18,y[0],true);file[20]=b.start}
+        let at=21,shift=0;
+        function put(code,bits){
+            file[at]|=code<<shift;
+            shift+=bits;
+            if(shift>=8){shift-=8;at++;if(shift) file[at]=code>>(bits-shift)}
+        }
+        const left=new Float32Array(n), right=new Float32Array(stereo?n:0);
+        const fl=state(),fr=state(), A=tables[l],B=tables[r];
+        let px=x[0],py=stereo?y[0]:0,ix=a.start,iy=stereo?b.start:0;
+        let pre=0,post=0,maxErr=0,power=0,clipped=0;
+        for(let i=0;i<n;i++){
+            const t=ix*A.size+a.codes[i]; put(a.codes[i],l);
+            px=CLIP(px+A.delta[t],-32768,32767);ix=A.next[t];
+            if(stereo){
+                const u=iy*B.size+b.codes[i];put(b.codes[i],r);
+                py=CLIP(py+B.delta[u],-32768,32767);iy=B.next[u];
+            }
+            const L=ms?CLIP(px+py,-32768,32767):px, R=ms?CLIP(px-py,-32768,32767):py;
+            if(ms) clipped+=+(L!==px+py)+ +(R!==px-py);
+            left[i]=L/32768;
+            if(stereo) right[i]=R/32768;
+            const e=arrL[i]-L, f=stereo?arrR[i]-R:0;
+            pre+=e*e+f*f;
+            power+=arrL[i]**2+(stereo?arrR[i]**2:0);
+            const g=arrL[i]-apply_filter_single_sim(L,filterIndex,fl);
+            const j=stereo?arrR[i]-apply_filter_single_sim(R,filterIndex,fr):0;
+            post+=g*g+j*j;maxErr=Math.max(maxErr,Math.abs(g),Math.abs(j));
+        }
+        const metrics={refined,mseTotalPre:Math.round(pre/n/channels),mseTotalPost:Math.round(post/n/channels),
+            maxErr,clipped,snr:10*Math.log10((power+1)/(pre+1))};
+        return {type:'done',adpxFile:file,fpgaL_raw:left,fpgaR_raw:right,metrics};
+    }
+    // Compare complete streams at a fixed payload budget. Score reconstructed
+    // L/R, penalising stereo difference errors and M/S clipping.
+    function assess(d,o){
+        const {arrL,arrR,count:n,channels,sampleRate}=o;
+        let error=0,diff=0,pre=0,prevL=0,prevR=0,weightedSignal=0;
+        let segments=0,seg=0,ep=0,sp=0,lr=0,ll=0,rr=0,refLR=0,refLL=0,refRR=0;
+        const delay=o.filterIndex<0||o.filterIndex>=10?0:o.filterIndex<5?1:3;
+        const fl=state(),fr=state();
+        let post=0;
+        let stereoLoss=0, sl=0,sr=0,sc=0,dl=0,dr=0,dc=0;
+        for(let i=0;i<n;i++){
+            const l=d.fpgaL_raw[i]*32768,r=channels===2?d.fpgaR_raw[i]*32768:0;
+            const x=arrL[i],y=channels===2?arrR[i]:0;
+            const a=l-x,b=r-y;
+            ll+=l*l; rr+=r*r; lr+=l*r;refLL+=x*x;refRR+=y*y;refLR+=x*y;
+            pre+=a*a+b*b;
+            error+=(a+prevL)**2+(b+prevR)**2;
+            weightedSignal+=(x+(i?arrL[i-1]:0))**2+(y+(i&&channels===2?arrR[i-1]:0))**2;
+            prevL=a;prevR=b;
+            diff+=(a-b)**2;
+            if(o.filterIndex>=0){
+                const q=apply_filter_single_sim(l,o.filterIndex,fl)-(i>=delay?arrL[i-delay]:0);
+                const t=channels===2?apply_filter_single_sim(r,o.filterIndex,fr)-(i>=delay?arrR[i-delay]:0):0;
+                post+=q*q+t*t;
+            }
+            sp+=x*x+y*y; ep+=a*a+b*b;
+            if(channels===2){
+                sl+=x*x;sr+=y*y;sc+=x*y;
+                dl+=l*l;dr+=r*r;dc+=l*r;
+            }
+            if((i+1)%Math.round(.02*sampleRate)===0||i===n-1){
+                if(sp>0){seg+=CLIP(10*Math.log10((sp+1)/(ep+1)),-10,80);segments++}
+                if(channels===2){
+                    const balance=(sl-sr)/(sp+1)-(dl-dr)/(dl+dr+1);
+                    const coherence=sc/Math.sqrt(sl*sr+1)-dc/Math.sqrt(dl*dr+1);
+                    stereoLoss+=sp*balance**2+Math.min(sl,sr)*coherence**2;
+                    sl=sr=sc=dl=dr=dc=0;
+                }
+                sp=ep=0;
+            }
+        }
+        const w=o.filterIndex<0?1:Number(o.weightPre);
+        const metrics=d.metrics;
+        metrics.segment=seg/Math.max(1,segments);
+        metrics.lpSNR=10*Math.log10((weightedSignal+1)/(error+1));
+        metrics.correlation=lr/Math.sqrt(ll*rr||1);
+        metrics.referenceCorrelation=refLR/Math.sqrt(refLL*refRR||1);
+        metrics.aligned=Math.round((o.filterIndex<0?pre:post)/n/channels);
+        metrics.stereoLoss=stereoLoss/(refLL+refRR+1);
+        return (w*pre+(1-w)*post+.06*diff+.04*error+.08*stereoLoss+metrics.clipped*1024)/n;
+    }
+    // Sample at most 64 evenly spaced windows per channel for the log.
+    function spectralReport(d,o){
+        const N=1024, n=o.count, rate=o.sampleRate;
+        const windows=Math.min(64,Math.ceil(n/N));
+        let distance=0,points=0;
+        const bands=new Float64Array(16);
+        for(let ch=0;ch<o.channels;ch++){
+            const src=ch?o.arrR:o.arrL, dst=ch?d.fpgaR_raw:d.fpgaL_raw;
+            const y=new Float64Array(N),err=new Float64Array(N);
+            for(let w=0;w<windows;w++){
+                const center=Math.floor((w+.5)*n/windows);
+                for(let j=0;j<N;j++){
+                    const i=center+j-N/2;
+                    y[j]=i>=0&&i<n?32768*dst[i]:0;
+                    err[j]=y[j]-(i>=0&&i<n?src[i]:0);
+                }
+                const a=spectrum(src,center,n,N,rate), b=spectrum(y,N/2,N,N,rate);
+                const e=spectrum(err,N/2,N,N,rate);
+                for(let k=0;k<16;k++){
+                    bands[k]+=e[k];
+                    if(a[k]+b[k]>1){
+                        distance+=(10*Math.log10((1+a[k])/(1+b[k])))**2;
+                        points++;
+                    }
+                }
+            }
+        }
+        d.metrics.bandDistance=Math.sqrt(distance/Math.max(1,points));
+        d.metrics.errorBands=Array.from(bands,x=>10*Math.log10(1e-12+x/(windows*o.channels*32768**2)));
+    }
+    // Each layout has its own neutral control. Forced shaping can tolerate
+    // an SNR warning, but never bypasses clipping, peak or onset limits.
+    function assessShape(r,neutral,policy,post){
+        const legacy=policy===4096,forced=policy===8192;
+        const loss=neutral.snr-r.snr;
+        const relax=!legacy && (r.bps===4||r.bps===5) && r.psy.score<neutral.psy.score;
+        const snrLimit=relax?1.25:1, reasons=[];
+        if(forced&&!r.shape)reasons.push('nur Referenz');
+        if(r.clipped>neutral.clipped)reasons.push('Clipping');
+        if(r.maxErr>neutral.maxErr*1.25)reasons.push('Spitzenfehler');
+        if(r.segment<neutral.segment-1.5)reasons.push('segmentaler SNR');
+        if(r.psy.tail>neutral.psy.tail+1)reasons.push('schlechtestes Prozent');
+        if(r.psy.onset.count && r.psy.onset.preDbfs>neutral.psy.onset.preDbfs+1)reasons.push('Vorgeräusch');
+        if(post && r.aligned>neutral.aligned)reasons.push('Post-Fehler');
+        if(![r.snr,r.score,r.psy.score,r.segment,r.maxErr,r.psy.tail].every(Number.isFinite))reasons.push('Messwert ungültig');
+        const warning=loss>snrLimit;
+        if(!forced && warning)reasons.push('SNR');
+        const rating=r.psy.score+(legacy?.08:.025)*loss;
+        return {snrLimit,loss,warning,allowed:!reasons.length,reasons,rating};
+    }
+    function shapeList(policy){
+        if(policy===4096)return [0,512,1024,2048];
+        if(policy===4097||policy===8192)return [0,1,2,256,512,1024,2048];
+        if(![0,1,2,3,4,6,8,256,512,1024,2048].includes(policy))throw Error('Unbekanntes Shaping-Profil');
+        return [policy];
+    }
+    const model31=(()=>{
+    const sizes=[128,256,512,1024,2048,4096],counts=[32,48,64];
+    const rates=[16000,22050,32000,44100,48000];
+    function analyzer(size,bands,rate){
+        if(!sizes.includes(size)||!counts.includes(bands)||!Number.isFinite(rate)||rate<=0)
+            throw Error('Ungültige FFT-Konfiguration');
+        const half=size/2,re=new Float64Array(size),im=new Float64Array(size);
+        const window=Float64Array.from(re,(_,i)=>.5-.5*Math.cos(2*Math.PI*i/size));
+        const map=Uint8Array.from({length:half+1},(_,i)=>
+            Math.min(bands-1,Math.floor(bands*Math.asinh(i*rate/size/600)/Math.asinh(rate/1200))));
+        // Reference minus reconstruction. At the edges, divide by the energy
+        // of the valid window samples only. No circular wrap or frame shifts.
+        function at(reference,reconstruction,center){
+            if(!reference.length||reference.length!==reconstruction.length||
+                !Number.isInteger(center)||center<0||center>=reference.length)throw Error('Ungültiges Zeitfenster');
+            const base=center-half;
+            const lo=Math.max(0,-base),hi=Math.min(size,reference.length-base);
+            let norm=0,power=0;
+            re.fill(0);im.fill(0);
+            for(let i=lo;i<hi;i++){
+                const x=base+i,v=(reference[x]-reconstruction[x])*window[i];
+                re[i]=v;norm+=window[i]*window[i];power+=v*v;
+            }
+            transform(re,im);
+            const energy=new Float64Array(bands);
+            for(let i=0;i<=half;i++){
+                // Only positive frequencies below Nyquist have a mirror.
+                const factor=i===0||i===half?1:2;
+                energy[map[i]]+=factor*(re[i]*re[i]+im[i]*im[i])/(size*norm);
+            }
+            return {center,timeMs:center*1000/rate,energy,meanSquare:power/norm};
+        }
+        return {at,occupied:new Set(map).size};
+    }
+    const samples=(rate,ms)=>Math.max(1,Math.round(ms*rate/1000));
+    function detect(x,rate){
+        // V30 reference detector. Keep its threshold and holdoff for paired tests.
+        const w=samples(rate,2),starts=[];
+        let past=0,until=0;
+        for(let i=0;i<x.length;i+=w){
+            const end=Math.min(x.length,i+w);
+            let energy=0;
+            for(let j=i;j<end;j++)energy+=x[j]**2;
+            if(i&&i>=until&&energy>8*(past+w*64**2)){
+                const threshold=Math.max(3*Math.sqrt(past/w),.25*Math.sqrt(energy/(end-i)));
+                let start=i;
+                while(start<end&&Math.abs(x[start])<threshold)start++;
+                if(start<end){starts.push(start);until=start+3*w}
+            }
+            past=energy;
+        }
+        return starts;
+    }
+    function windows(n,rate,starts){
+        if(!Number.isFinite(rate)||rate<=0||!Number.isInteger(n)||n<1)throw Error('Ungültige Eingabe');
+        const before=samples(rate,5),attack=samples(rate,4),end=samples(rate,24);
+        let last=-1,stop=0;
+        return starts.map((i,k)=>{
+            if(!Number.isInteger(i)||i<=last||i>=n)throw Error('Ungültige Einsatzposition');
+            const next=starts[k+1]??Infinity;
+            const lo=Math.max(0,i-before,stop),mid=Math.min(n,i+attack,next);
+            // Attack takes priority over pre-event noise, then the decay tail.
+            const hi=Math.max(mid,Math.min(n,i+end,next-before));
+            last=i;stop=hi;
+            return {lo,start:i,mid,hi};
+        });
+    }
+    // Fixed physical durations, nearest supported power of two in log space.
+    function fftPair(rate){
+        const select=ms=>sizes.reduce((a,b)=>{
+            const ideal=rate*ms/1000;
+            return Math.abs(Math.log2(a/ideal))<=Math.abs(Math.log2(b/ideal))?a:b;
+        });
+        const short=select(6),long=select(80);
+        function split(n,hz){
+            const scale=Math.asinh(rate/1200);
+            const index=Math.max(1,Math.min(n-1,Math.round(n*Math.asinh(hz/600)/scale)));
+            return {index,hz:600*Math.sinh(index*scale/n)};
+        }
+        return {short,long,fast:analyzer(short,32,rate),slow:analyzer(long,64,rate),
+            high:split(32,4000),bass:split(64,200)};
+    }
+    function evaluate(refs,outs,rate,starts=null,fft=null){
+        if(!Number.isFinite(rate)||rate<=0||!refs.length||refs.length!==outs.length||
+            (starts!==null&&starts.length!==refs.length))throw Error('Ungültige Kanäle oder Rate');
+        const counts=[0,0,0],energy=[0,0,0],spec=[0,0,0,0];
+        let events=0,weighted=0,peakError=0;
+        const tau=samples(rate,6);
+        for(let c=0;c<refs.length;c++){
+            const x=refs[c],y=outs[c];
+            if(!x.length||x.length!==y.length)throw Error('Ungleiche Länge');
+            const onsets=starts===null?detect(x,rate):starts[c];
+            for(const {lo,start,mid,hi} of windows(x.length,rate,onsets)){
+                events++;
+                let power=0,px=0,py=0;
+                for(let i=start;i<mid;i++){
+                    power+=x[i]**2;
+                    px=Math.max(px,Math.abs(x[i]));py=Math.max(py,Math.abs(y[i]));
+                }
+                peakError=Math.max(peakError,Math.abs(px-py));
+                // Experimental weighting only. It never removes an error.
+                const strength=Math.min(1,Math.sqrt(power/(mid-start))/4096);
+                for(let i=lo;i<hi;i++){
+                    const phase=i<start?0:i<mid?1:2;
+                    const e=(y[i]-x[i])**2;
+                    counts[phase]++;energy[phase]+=e;
+                    weighted+=e*(phase===0?2:phase===1?1:1-.75*strength*Math.exp(-(i-mid)/tau));
+                }
+                if(fft){
+                    for(const [j,band] of [fft.fast,fft.slow].entries()){
+                        const p=band.at(x,y,start);
+                        if(p.center!==start)throw Error('Ungültige FFT-Position');
+                        spec[j]+=p.energy.reduce((a,b)=>a+b,0);
+                        const bandEnergy=j?p.energy.subarray(0,fft.bass.index):p.energy.subarray(fft.high.index);
+                        spec[2+j]+=bandEnergy.reduce((a,b)=>a+b,0);
+                    }
+                }
+            }
+        }
+        const total=counts.reduce((a,b)=>a+b,0);
+        return {events,counts,energy,weighted:total?weighted/total:null,peakError:events?peakError:null,
+            mean:counts.map((n,k)=>n?energy[k]/n:null),
+            spectra:spec.map(v=>events&&fft?v/events:null)};
+    }
+    function createV31(transform,fftPair,evaluate){
+        const version='ADPX-31.1';
+        const weights={mask:30,tone:20,attack:15,frequency:15,space:10,tail:5,noise:5};
+        // Fixed anchors measured by v31-calibrate.cjs. No song-dependent fitting.
+        const anchors={mask:6.058350262,tone:62927.83144,attack:66943.60859,frequency:49319.45237,space:.02687593044,tail:673.7352236,noise:.005126739373};
+        function spectral(refs,outs,rate){
+            const N=2**Math.max(8,Math.min(12,Math.round(Math.log2(rate*.04)))),H=N/2;
+            const re=new Float64Array(N),im=new Float64Array(N),bins=new Float64Array(H+1);
+            const win=Float64Array.from(re,(_,i)=>.5-.5*Math.cos(2*Math.PI*i/N));
+            // Broad sensitivity band. The independent BS.468 FIR remains outside the model.
+            const gain=Float64Array.from(bins,(_,i)=>{
+                const hz=i*rate/N;
+                return .1+1.9*(hz**2/(hz**2+500**2))/(1+(hz/7500)**4);
+            });
+            let norm=0,power=0,tone=0,frequency=0,line=0,repeat=0,sustained=0,frames=0;
+            let signal=0,error=0,peakHz=null,largest=0;
+            for(let c=0;c<refs.length;c++){
+                const x=refs[c],y=outs[c],n=x.length;
+                let previous=-10,previousShare=0;
+                for(let i=0;i<n;i++){signal+=x[i]*x[i];error+=(x[i]-y[i])**2}
+                for(let center=0;center<n+H;center+=H){
+                    const lo=Math.max(0,H-center),hi=Math.min(N,n+H-center);
+                    re.fill(0);im.fill(0);
+                    let mass=0,energy=0;
+                    for(let i=lo;i<hi;i++){
+                        const j=center-H+i;
+                        re[i]=(x[j]-y[j])*win[i];
+                        mass+=win[i]*win[i];energy+=re[i]*re[i];
+                    }
+                    if(!mass)continue;
+                    norm+=mass;power+=energy;frames++;
+                    if(!energy){previous=-10;previousShare=0;continue}
+                    transform(re,im);
+                    // Fold only the one-sided measurement. Keep the two-sided
+                    // power spectrum for circular autocorrelation below.
+                    for(let k=0;k<=H;k++){
+                        const p=re[k]**2+im[k]**2;
+                        re[k]=p;
+                        if(k&&k<H)re[N-k]=p;
+                        bins[k]=p*(k&&k<H?2:1)/N;
+                        frequency+=gain[k]*bins[k];
+                    }
+                    let best=0,bin=0;
+                    for(let k=1;k<=H;k++){
+                        if(bins[k]<bins[k-1]||bins[k]<(bins[k+1]||0))continue;
+                        const v=(k>1?bins[k-1]:0)+bins[k]+(bins[k+1]||0);
+                        if(v>best){best=v;bin=k}
+                    }
+                    const enough=hi-lo>=H;
+                    const share=enough?Math.min(1,best/energy):0;
+                    const stable=Math.abs(previous-bin)<=1?Math.min(share,previousShare):0;
+                    previous=bin;previousShare=share;
+                    im.fill(0);transform(re,im);
+                    // A local maximum distinguishes cycles from a slowly decaying
+                    // zero-lag peak. Limit lags to a quarter of the Hann window.
+                    let corr=0;
+                    if(enough&&re[0]>0)for(let k=Math.max(2,Math.ceil(rate/5000));k<=N/4;k++)
+                        if(re[k]>=re[k-1]&&re[k]>re[k+1])corr=Math.max(corr,re[k]/re[0]);
+                    const periodic=Math.min(1,Math.max(0,(corr-.35)/.65));
+                    const evidence=.4*share+.25*stable+.35*periodic;
+                    tone+=energy*evidence;
+                    line+=energy*share;sustained+=energy*stable;repeat+=energy*periodic;
+                    if(best>largest&&share>=.15){largest=best;peakHz=bin*rate/N}
+                }
+            }
+            const share=v=>power?v/power:0;
+            return {size:N,frames,frequency:frequency/norm,tone:tone/norm,signal,error,
+                concentration:share(line),persistence:share(sustained),periodicity:share(repeat),peakHz};
+        }
+        function combine(raw){
+            let total=0,score=0;
+            const parts={};
+            for(const [name,w] of Object.entries(weights)){
+                const x=raw[name];
+                if(x===null)continue;
+                if(!Number.isFinite(x)||x<0)throw Error('Ungültiger Modellwert '+name);
+                const penalty=50*Math.log10(1+9*x/anchors[name]);
+                parts[name]={raw:x,penalty,weight:w};total+=w;
+            }
+            if(!total)throw Error('Keine gültigen Modellwerte');
+            for(const part of Object.values(parts)){
+                part.weight=100*part.weight/total;
+                part.points=part.penalty*part.weight/100;
+                score+=part.points;
+            }
+            return {version,score,parts};
+        }
+        function measure(o,d,p){
+            const t=performance.now(),rate=o.sampleRate;
+            const refs=[o.arrL,o.arrR].slice(0,o.channels).map(x=>x.subarray(0,o.count));
+            const outs=[d.fpgaL_raw,d.fpgaR_raw].slice(0,o.channels).map(y=>Int16Array.from(y.subarray(0,o.count),v=>Math.round(v*32768)));
+            const fft=fftPair(rate);
+            const attack=evaluate(refs,outs,rate,null,fft),spec=spectral(refs,outs,rate);
+            const s=p.spatial,exact=spec.error===0;
+            if(attack.events!==p.onset.count)throw Error('Abweichende Einsatzpositionen');
+            const raw={
+                mask:p.masked,tone:spec.tone,attack:attack.weighted,frequency:spec.frequency,
+                space:s&&spec.signal?(exact?0:(s.icld/6)**2+(s.icpd/45)**2+(s.icc/.25)**2):null,
+                tail:exact?0:10**(p.tail/10),noise:spec.signal?spec.error/spec.signal:null
+            };
+            return {...combine(raw),spec,attack,windows:{short:fft.short,long:fft.long,
+                high:fft.high.hz,bass:fft.bass.hz},ms:performance.now()-t};
+        }
+        return {measure,spectral,combine,anchors,version};
+    }
+    return createV31(transform,fftPair,evaluate);
+    })();
+
+    self.onmessage=({data})=>{
+        const modelMode=data.modelMode??'report';
+        if(data.wavelet&&!['coif1','db1'].includes(data.wavelet))throw Error('Ungültiger Wavelet-Filter');
+        if(!['off','report','select'].includes(modelMode))throw Error('Ungültige Modellwahl');
+        const use31=modelMode==='select';
+        const progress=v=>self.postMessage({type:'progress',percent:100*v});
+        const total=data.bps>6?Math.floor(data.bps/10)+data.bps%10:2*data.bps;
+        let modes=[[data.bps,data.useMS]];
+        if(data.auto&&data.channels===2){
+            modes=total%2?[]:[[total/2,false],[total/2,true]];
+            if([5,6,8].includes(total)) modes.push([{5:32,6:42,8:53}[total],true]);
+        }
+        let d=null, best=Infinity, winner=null;
+        const results=[],policy=data.dnsFlags||0,shapes=shapeList(policy);
+        const post=data.filterIndex>=0 && data.weightPre<1;
+        for(let j=0;j<modes.length;j++){
+            const [bps,useMS]=modes[j];
+            let local=null,selected=null,neutral=null;
+            for(let k=0;k<shapes.length;k++){
+                const shape=shapes[k];
+                if(extraTaps[shape]&&!stableTaps(extraTaps[shape])){
+                    self.postMessage({type:'rejected',message:'Filter instabil. Bitte Feedback 2. Ordnung wählen.',results});
+                    return;
+                }
+                const start=performance.now();
+                const trial=encode({...data,bps,useMS,dnsFlags:shape,diversity:shape?data.diversity:0},
+                    v=>progress((j+(k+v)/shapes.length)/modes.length));
+                trial.shape=shape;
+                const m=trial.metrics,score=assess(trial,data);
+                const r={bps,ms:!!trial.adpxFile[10],shape,snr:m.snr,score,segment:m.segment,maxErr:m.maxErr,
+                    aligned:m.aligned,masked:m.masked,clipped:m.clipped,psy:m.psy,adaptive:m.adaptive,
+                    timeMs:performance.now()-start};
+                if(modelMode!=='off'){
+                    m.model31??=model31.measure(data,trial,m.psy);
+                    r.model31=m.model31;
+                    r.timeMs=performance.now()-start;
+                }
+                if(!k)neutral=r;
+                Object.assign(r,assessShape(r,neutral,policy,post));
+                r.selectionRating=use31?r.model31.score:r.rating;
+                results.push(r);
+                if(!r.allowed)continue;
+                // Prefer a candidate below the SNR limit in forced mode.
+                if(!selected || (selected.warning&&!r.warning) ||
+                    (selected.warning===r.warning && r.selectionRating<selected.selectionRating)){
+                    selected=r;local=trial;
+                }
+            }
+            if(!selected)continue;
+            selected.layoutWinner=true;
+            const value=use31?selected.model31.score:selected.psy.score+.1*Math.log1p(selected.score);
+            selected.layoutRating=value;
+            if(!winner || (winner.warning&&!selected.warning) ||
+               (winner.warning===selected.warning && value<best)){
+                best=value;d=local;winner=selected;
+            }
+        }
+        if(!winner){
+            self.postMessage({type:'rejected',results,message:'Kein Profil erfüllt die Schutzgrenzen. Es wurde keine neue Datei erzeugt.'});
+            return;
+        }
+        winner.winner=true;
+        d.modelMode=modelMode;
+        spectralReport(d,data);
+        d.results=results;
+        progress(1);
+        self.postMessage(d,[d.adpxFile.buffer,d.fpgaL_raw.buffer,d.fpgaR_raw.buffer]);
+    };
+</script>
+
+<script>
+    let audioContext = null; let sampleRate = 44100; let channels = 2; let originalL = new Float32Array(0); let originalR = new Float32Array(0);
+    let fpgaL_raw = new Float32Array(0), fpgaR_raw = new Float32Array(0);
+    let fullOriginalL = new Float32Array(0); let fullOriginalR = new Float32Array(0);
+    let liveSource = null; let encodeHistory = []; let encodeCounter = 1; let lastPlayedType = null;
+    let originalFileName = "Audio";
+
+    const iir_coeffs_f = [
+        [7583.0/32768.0, 0.0, -7583.0/32768.0, -44000.0/32768.0, 17600.0/32768.0],
+        [5784.0/32768.0, 0.0, -5784.0/32768.0, -46747.0/32768.0, 21201.0/32768.0],
+        [1622.0/32768.0, 3244.0/32768.0, 1622.0/32768.0, -41929.0/32768.0, 15650.0/32768.0],
+        [659.0/32768.0, 1317.0/32768.0, 659.0/32768.0, -51152.0/32768.0, 21018.0/32768.0],
+        [1622.0/32768.0, 3244.0/32768.0, 1622.0/32768.0, -41929.0/32768.0, 15650.0/32768.0],
+        [659.0/32768.0, 1317.0/32768.0, 659.0/32768.0, -51152.0/32768.0, 21018.0/32768.0],
+        [31406.0/32768.0, -62813.0/32768.0, 31406.0/32768.0, -62762.0/32768.0, 30060.0/32768.0],
+        [28180.0/32768.0, -56360.0/32768.0, 28180.0/32768.0, -55426.0/32768.0, 23478.0/32768.0],
+        [26214.0/32768.0, 0.0, -26214.0/32768.0, -49152.0/32768.0, 16384.0/32768.0],
+        [32767.0/32768.0, -32767.0/32768.0, 0.0, -32767.0/32768.0, 0.0]
+    ];
+    const fir_coeffs = [
+        [0.125, 0.625, 0.125], [0.125, 0.75, 0.125], [0.125, 0.875, 0.125], [0.25, 0.5, 0.25], [0.25, 0.625, 0.25],
+        [0.250, 0.1875, 0.125, 0.0625], [0.250, 0.125, 0.125, 0.125], [0.25, 0.0625, 0.125, 0.1875], [0.25, 0.0, 0.125, 0.25], [0.25, 0.0, 0.625, 0.3125]
+    ];
+
+    let analyserNode = null; let preAnalyzerNode = null; let animationId = null; let canvasCtx = null;
+    let playbackStartTime = 0;
+
+    function initAudioContext() {
+        if (!audioContext) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            analyserNode = audioContext.createAnalyser();
+            analyserNode.fftSize = 1024;
+            analyserNode.smoothingTimeConstant = 0.8;
+
+            preAnalyzerNode = audioContext.createAnalyser();
+            preAnalyzerNode.fftSize = 1024;
+            preAnalyzerNode.smoothingTimeConstant = 0.8;
+
+            let canvas = document.getElementById('analyzer-canvas');
+            canvasCtx = canvas.getContext('2d');
+            resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+            updateFilterCanvas();
+        }
+    }
+
+    function resizeCanvas() {
+        let canvas = document.getElementById('analyzer-canvas');
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+        updateFilterCanvas();
+    }
+
+    function drawStaticFilterCurve() {
+        if (!canvasCtx) return;
+        let w = canvasCtx.canvas.width; let h = canvasCtx.canvas.height;
+
+        canvasCtx.fillStyle = '#666'; canvasCtx.font = "10px monospace";
+        canvasCtx.fillText("20Hz", 5, h - 5); canvasCtx.fillText("1kHz", w * 0.05, h - 5); canvasCtx.fillText("10kHz", w * 0.45, h - 5); canvasCtx.fillText("20kHz", w - 40, h - 5);
+        canvasCtx.fillText("0dB", 5, 12); canvasCtx.fillText("-12dB", 5, h * 0.3); canvasCtx.fillText("-24dB", 5, h * 0.6);
+
+        let filterIdx = parseInt(document.getElementById('cfg-filter').value);
+        if (filterIdx < 0) return;
+
+        canvasCtx.beginPath();
+        canvasCtx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+        canvasCtx.lineWidth = 2;
+
+        for (let x = 0; x < w; x++) {
+            let freqRatio = x / w;
+            let w_ang = freqRatio * Math.PI;
+            let mag = 1.0;
+
+            if (filterIdx <= 9) {
+                let real = 0, imag = 0;
+                if (filterIdx < 5) {
+                    let c = fir_coeffs[filterIdx];
+                    real = c[1] + c[0]*Math.cos(w_ang) + c[2]*Math.cos(-w_ang);
+                    imag = c[0]*Math.sin(w_ang) + c[2]*Math.sin(-w_ang);
+                } else {
+                    let c = fir_coeffs[filterIdx];
+                    real = c[0] + 2*(c[1]*Math.cos(w_ang) + c[2]*Math.cos(2*w_ang) + c[3]*Math.cos(3*w_ang));
+                    imag=0;
+                }
+                mag = Math.sqrt(real*real + imag*imag);
+            } else {
+                let idx = filterIdx - 10;
+                let b0 = iir_coeffs_f[idx][0], b1 = iir_coeffs_f[idx][1], b2 = iir_coeffs_f[idx][2];
+                let a1 = iir_coeffs_f[idx][3], a2 = iir_coeffs_f[idx][4];
+
+                let num_real = b0 + b1*Math.cos(-w_ang) + b2*Math.cos(-2*w_ang);
+                let num_imag = b1*Math.sin(-w_ang) + b2*Math.sin(-2*w_ang);
+                let den_real = 1 + a1*Math.cos(-w_ang) + a2*Math.cos(-2*w_ang);
+                let den_imag = a1*Math.sin(-w_ang) + a2*Math.sin(-2*w_ang);
+
+                mag = Math.sqrt(num_real*num_real + num_imag*num_imag) / Math.sqrt(den_real*den_real + den_imag*den_imag);
+            }
+
+            let db = 20 * Math.log10(mag || 0.0001);
+            let y = h - ((db + 40) / 40) * h;
+            y = Math.max(0, Math.min(h, y));
+
+            if (x === 0) canvasCtx.moveTo(x, y); else canvasCtx.lineTo(x, y);
+        }
+        canvasCtx.stroke();
+    }
+
+    function updateFilterCanvas() {
+        if (!canvasCtx) return;
+        let w = canvasCtx.canvas.width; let h = canvasCtx.canvas.height;
+        canvasCtx.clearRect(0, 0, w, h);
+        drawStaticFilterCurve();
+    }
+
+    function drawAnalyzer() {
+        if (!analyserNode || !preAnalyzerNode || !canvasCtx) return;
+        animationId = requestAnimationFrame(drawAnalyzer);
+
+        let bufferLength = analyserNode.frequencyBinCount;
+        let postDataArray = new Uint8Array(bufferLength);
+        let preDataArray = new Uint8Array(bufferLength);
+
+        analyserNode.getByteFrequencyData(postDataArray);
+        preAnalyzerNode.getByteFrequencyData(preDataArray);
+
+        let w = canvasCtx.canvas.width; let h = canvasCtx.canvas.height;
+        canvasCtx.clearRect(0, 0, w, h);
+
+        canvasCtx.beginPath();
+        canvasCtx.moveTo(0, h);
+        let sliceWidth = w * 1.0 / bufferLength;
+        let x = 0;
+        for (let i = 0; i < bufferLength; i++) {
+            let v = preDataArray[i] / 255.0;
+            let y = h - (v * h);
+            canvasCtx.lineTo(x, y);
+            x += sliceWidth;
+        }
+        canvasCtx.lineTo(w, h);
+        canvasCtx.lineTo(0, h);
+        canvasCtx.closePath();
+        canvasCtx.fillStyle = "rgba(100, 100, 100, 0.3)";
+        canvasCtx.fill();
+
+        drawStaticFilterCurve();
+
+        canvasCtx.beginPath();
+        canvasCtx.moveTo(0, h);
+        x = 0;
+        for (let i = 0; i < bufferLength; i++) {
+            let v = postDataArray[i] / 255.0;
+            let y = h - (v * h);
+            canvasCtx.lineTo(x, y);
+            x += sliceWidth;
+        }
+        canvasCtx.lineTo(w, h);
+        canvasCtx.lineTo(0, h);
+        canvasCtx.closePath();
+
+        let gradient = canvasCtx.createLinearGradient(0, 0, 0, h);
+        gradient.addColorStop(0, "rgba(0, 210, 255, 0.8)");
+        gradient.addColorStop(1, "rgba(0, 210, 255, 0.1)");
+        canvasCtx.fillStyle = gradient;
+        canvasCtx.fill();
+    }
+
+    // Compare FIR candidates against the source after accounting for group delay.
+    // Preview only: selecting a filter never changes the ADPX header.
+    function suggestFilter(){
+        if(!fpgaL_raw.length || activeWorker) return;
+        const n=Math.min(fpgaL_raw.length,5*sampleRate);
+        let best=Infinity, winner=-1;
+        for(let f=-1;f<10;f++){
+            const delay=f<0?0:f<5?1:3;
+            let error=0;
+            for(let c=0;c<channels;c++){
+                const samples=(c?fpgaR_raw:fpgaL_raw).subarray(0,n);
+                const reference=c?originalR:originalL;
+                const filtered=filterBufferLive(samples,f);
+                for(let i=0;i<n-3;i++) error+=(reference[i]-filtered[i+delay])**2;
+            }
+            if(error<best){best=error;winner=f}
+        }
+        el('cfg-filter').value=winner;
+        updateFilterCanvas();triggerReprocess();
+    }
+
+    // decodeAudioData resamples to its context's rate. Read the WAV fmt
+    // chunk first (optional metadata chunks may precede it).
+    function wavRate(data){
+        const h=new DataView(data);
+        if(h.byteLength<12||h.getUint32(0)!==0x52494646||h.getUint32(8)!==0x57415645) return 0;
+        for(let i=12;i+8<=data.byteLength;){
+            const size=h.getUint32(i+4,true);
+            if(i+8+size>data.byteLength) break;
+            if(h.getUint32(i)===0x666d7420 && size>=16) return h.getUint32(i+12,true);
+            i+=8+size+(size&1);
+        }
+        return 0;
+    }
+    // Confirm two consecutive Layer III headers, even for VBR. The browser
+    // decodes the audio. We only need the rate for OfflineAudioContext.
+    function mp3Rate(data){
+        const bytes=new Uint8Array(data);
+        let start=0;
+        if(bytes.length>=10&&bytes[0]===73&&bytes[1]===68&&bytes[2]===51){
+            for(let i=6;i<10;i++){
+                if(bytes[i]>127) return 0;
+                start=start*128+bytes[i];
+            }
+            start+=10;
+        }
+        function header(i){
+            if(i+4>bytes.length||bytes[i]!==255||(bytes[i+1]&0xe6)!==0xe2) return null;
+            const version=(bytes[i+1]>>3)&3, r=(bytes[i+2]>>2)&3, k=bytes[i+2]>>4;
+            if(version===1||r===3||k===0||k===15) return null;
+            const rate=[44100,48000,32000][r]/(version===3?1:version===2?2:4);
+            const kbps=(version===3?[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320]:
+                [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160])[k];
+            const length=Math.floor((version===3?144000:72000)*kbps/rate)+((bytes[i+2]>>1)&1);
+            return {rate,length};
+        }
+        for(let i=start;i<Math.min(bytes.length-3,start+65536);i++){
+            const first=header(i);
+            if(first&&header(i+first.length)?.rate===first.rate) return first.rate;
+        }
+        return 0;
+    }
+    let importId=0;
+    document.getElementById('audio-upload').addEventListener('change', function(e) {
+        let file = e.target.files[0]; if (!file) return; initAudioContext();
+        const id=++importId;
+        clearHistory(); originalL=originalR=fullOriginalL=fullOriginalR=new Float32Array(0);
+        el("btn-start-encode").disabled=el('range-toggle').disabled=true;
+        originalFileName = file.name.replace(/\.[^/.]+$/, "");
+        document.getElementById('file-status').innerText = "Lade...";
+        let reader = new FileReader(); reader.onload = function(ev) {
+            if(id!==importId) return;
+            const mp3=/\.mp3$/i.test(file.name)||file.type==='audio/mpeg';
+            const sourceRate=wavRate(ev.target.result)||(mp3?mp3Rate(ev.target.result):0);
+            let decoder=audioContext;
+            if(sourceRate && sourceRate!==audioContext.sampleRate){
+                try { decoder=new OfflineAudioContext(1,1,sourceRate); }
+                catch {el('file-status').textContent='Abtastrate nicht unterstützt';return}
+            }
+            decoder.decodeAudioData(ev.target.result, function(buffer) {
+                if(id!==importId) return;
+                if(buffer.numberOfChannels>2){el('file-status').textContent='Bitte Mono oder Stereo laden.';return}
+                sampleRate = buffer.sampleRate; channels = buffer.numberOfChannels;
+                el('auto').disabled=channels===1;
+                for(const option of el('cfg-bps').options) if(+option.value>6) option.disabled=channels===1;
+                if(channels===1&&+el('cfg-bps').value>6) el('cfg-bps').value='4';
+                let len = buffer.length;
+                fullOriginalL = new Float32Array(len); fullOriginalL.set(buffer.getChannelData(0));
+                if (channels > 1) { fullOriginalR = new Float32Array(len); fullOriginalR.set(buffer.getChannelData(1)); }
+
+                document.getElementById('cfg-ms').disabled = (channels === 1);
+                document.getElementById('range-toggle').disabled = false; document.getElementById('btn-start-encode').disabled = false;
+
+                applyRangeSelection();
+            },()=>{if(id===importId) el('file-status').textContent='Audioformat nicht lesbar'});
+        }; reader.onerror=()=>el("file-status").textContent="Lesefehler";reader.readAsArrayBuffer(file);
+    });
+
+    function applyRangeSelection() {
+        clearHistory();
+        let isAll = document.getElementById('range-toggle').checked;
+        document.getElementById('lbl-10s').className = isAll ? 'toggle-label' : 'toggle-label active';
+        document.getElementById('lbl-all').className = isAll ? 'toggle-label active' : 'toggle-label';
+
+        let len = fullOriginalL.length; let start = 0; let end = len; let tenSec = 10 * sampleRate;
+        if (!isAll) end = Math.min(len, tenSec);
+
+        originalL = fullOriginalL.subarray(start, end); if (channels > 1) originalR = fullOriginalR.subarray(start, end);
+        let secStr = (end / sampleRate).toFixed(2);
+        document.getElementById('file-status').innerText = `Bereit (${sampleRate} Hz, ${secStr}s, ${channels===1?'Mono':'Stereo'}) - ${isAll ? 'Alles' : 'Erste 10s'} gewählt.`;
+        triggerReprocess();
+    }
+
+    const el=id=>document.getElementById(id);
+    const log=[];
+    const shapingNames={0:'Aus',1:'1. Ordnung',2:'2. Ordnung',512:'Dynamisch',1024:'FFT',2048:'16 Bänder',3:'3. Ordnung',4:'4. Ordnung',6:'6. Ordnung',8:'8. Ordnung',256:'Fest + dynamisch',4096:'Auto (4)',4097:'Auto (7)',8192:'Auto aktiv'};
+    let activeWorker=null, blind=null, preSource=null;
+    function cancel(){
+        if(activeWorker) activeWorker.terminate();
+        activeWorker=null;
+        el('btn-start-encode').disabled=!originalL.length;
+        el('cancel').disabled=true;el('suggest').disabled=!fpgaL_raw.length;
+        el('progress-container').style.display='none';
+    }
+    function clearHistory(){
+        cancel(); stopAudio();
+        encodeHistory=[]; blind=null;
+        fpgaL_raw=new Float32Array(0); fpgaR_raw=new Float32Array(0);
+        document.querySelector('#history-table tbody').replaceChildren();
+        el('suggest').disabled=true;el('blind').disabled=true; el('abx').hidden=true;
+        el('bands').replaceChildren();el('psy').hidden=true;el('preference').disabled=true;
+    }
+    function showAnalysis(p,v){
+        const f=(v,d=2)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+        const fields=[
+            ['NMR gesamt',f(p.nmr)+' dB'],
+            ['Schlechtestes 1 %',f(p.tail)+' dB'],
+            ['Fenster über Schwelle',f(p.disturbed,1)+' %'],
+            ['Harmonische Struktur',f(p.ehs)+' %'],
+            ['Vereinfachter Fehlerwert',f(p.score,4)],
+            ['Gezielt verbessert',p.repaired+' Kanalabschnitte']
+        ];
+        if(p.onset.count)fields.push(['Vor '+p.onset.count+' Kanaleinsätzen',f(p.onset.preDbfs,1)+' dBFS'],
+            ['Fehler beim Einsatz',f(p.onset.attackDb,1)+' dB']);
+        if(p.spatial)fields.push(['Pegeldifferenz · Δ ICLD',f(p.spatial.icld)+' dB'],
+            ['Phase · Δ ICPD',f(p.spatial.icpd)+'°'],['Kohärenz · Δ ICC',f(p.spatial.icc,3)]);
+        if(v){
+            fields.unshift([v.version+' · kleiner ist besser',f(v.score,3)+' Punkte'],
+                ['Zusätzliche Analyse',f(v.ms,1)+' ms']);
+            const titles={mask:'Maskierung',tone:'Töne und Periodik',attack:'Einsätze',frequency:'Frequenzgewichtung',
+                space:'Stereobild',tail:'Schlechteste Abschnitte',noise:'SNR-Strafe'};
+            for(const [key,part] of Object.entries(v.parts))
+                fields.push([titles[key]+' · '+f(part.weight,1)+' %',f(part.points,3)+' Punkte']);
+            if(v.spec.peakHz!==null)fields.push(['Stärkste schmale Fehlerlinie',f(v.spec.peakHz,0)+' Hz']);
+            if(v.attack.events){
+                const power=x=>x===null?'–':f(10*Math.log10(Math.max(1e-20,x/32768**2)),2)+' dBFS';
+                v.attack.mean.forEach((x,i)=>fields.push([['Vorher · 5 ms','Einsatz · 4 ms','Nachher · 20 ms'][i],power(x)]));
+                fields.push(['Bass unter '+f(v.windows.bass,0)+' Hz',power(v.attack.spectra[3])],
+                    ['Höhen ab '+f(v.windows.high,0)+' Hz',power(v.attack.spectra[2])]);
+            }
+        }
+        el('psy-values').replaceChildren(...fields.map(([name,value])=>{
+            const item=document.createElement('div'), label=document.createElement('small');
+            label.textContent=name;item.append(label,document.createTextNode(value));return item;
+        }));
+        const edge=i=>Math.round(600*Math.sinh(Math.asinh(sampleRate/1200)*i/32));
+        el('psy-bands').replaceChildren(...p.bands.map((v,i)=>{
+            const bar=document.createElement('span');
+            bar.style.height=Math.max(2,Math.min(100,(v+35)*100/70))+'%';
+            const title=edge(i)+'–'+edge(i+1)+' Hz · '+f(v,1)+' dB';
+            bar.title=title;bar.tabIndex=0;bar.setAttribute('aria-label',title);
+            bar.onmouseenter=bar.onfocus=()=>el('psy-hover').textContent=title;
+            if(v>=1.5)bar.className='over';
+            return bar;
+        }));
+        el('psy-hover').textContent='32 Bänder · 0 bis '+f(sampleRate/2,0)+' Hz';
+        el('jump').textContent='ABX um '+f(p.at,3)+' s starten';
+        el('jump').onclick=()=>{
+            el('abx-start').value=Math.max(0,p.at-2).toFixed(3);
+            beginBlind(0);
+        };
+        el('psy').hidden=false;
+    }
+    function triggerReprocess(){
+        const bps=+el('cfg-bps').value, auto=channels===2&&el('auto').checked;
+        el('cfg-two').disabled=![2,32,42].includes(bps)&&!(auto&&bps===3);
+        el('cfg-three').disabled=![3,32,53].includes(bps)&&!(auto&&[4,42].includes(bps));
+        const twoBit=el('cfg-two').value,threeBit=el('cfg-three').value;
+        const dnsFlags=+el('cfg-dns').value,choose=dnsFlags>=4096;
+        const modelMode=el('cfg-model').value;
+        el('model-hint').textContent=modelMode==='off'?'Bisherige Auswahl ohne zusätzliche Analyse.':
+            modelMode==='select'&&(choose||auto)?'V31 vergleicht fertige, zulässige Kandidaten. Schutzgrenzen und die Priorität der SNR-Warnung bleiben erhalten.':
+            modelMode==='select'?'Bei festem Profil und festem Format wird nur gemessen. Für die Auswahl eine Automatik aktivieren.':
+            'Misst zusätzlich Tonstörungen, Einsätze und Stereofehler. Die Auswahl bleibt unverändert. Die Analyse kostet Zeit.';
+        const showMix=dnsFlags===256 || dnsFlags===4097 || dnsFlags===8192;
+        const mix=+el('cfg-mix').value;
+        el('mix-row').style.display=showMix?'':'none';
+        el('predict-feedback').disabled=!dnsFlags ||
+            ((el('cfg-two').disabled||twoBit==='classic')&&(el('cfg-three').disabled||threeBit==='classic'));
+        const feedbackLookahead=!el('predict-feedback').disabled&&el('predict-feedback').checked;
+        el('shape-hint').textContent=dnsFlags===8192?
+            '„Aus“ dient nur als Referenz. Nur aktive Profile dürfen gewinnen. Wenn kein Profil die Schutzgrenzen einhält, wird keine Datei ausgegeben.':
+            choose?'Vergleicht alle gewählten Profile pro Stereoformat. Auch „Aus“ kann gewinnen.':
+            dnsFlags===256?'Mischt feste Rückführung und dynamische Neigung. Reduziert den Einfluss vor Einsätzen und in leisen Abschnitten.':
+            [3,4,6,8].includes(dnsFlags)?'Experimentell. Für den Hörvergleich mit Feedback 2. Ordnung dieselbe Passage wählen.':'';
+        el('cfg-depth').disabled=el('cfg-two').disabled||twoBit==='classic';
+        const twoDepth=el('cfg-depth').disabled?2:+el('cfg-depth').value;
+        const requested=el('cfg-lookahead').value==='adaptive';
+        const filterIndex=+el('cfg-filter').value, weightPre=+el('cfg-weight').value;
+        const adaptive=requested && (filterIndex<0||weightPre===1);
+        const beam=requested?12:+el('cfg-lookahead').value;
+        const lowBits=(!el('cfg-two').disabled&&twoBit!=='classic')||
+            (!el('cfg-three').disabled&&threeBit!=='classic');
+        const advanced=adaptive&&lowBits;
+        el('adaptive-search').hidden=!advanced;
+        el('cfg-diverse').disabled=!advanced||!dnsFlags;
+        el('cfg-variable').disabled=!advanced||!!dnsFlags&&!feedbackLookahead;
+        const diversity=!el('cfg-diverse').disabled&&el('cfg-diverse').checked?2:0;
+        const variableDepth=!el('cfg-variable').disabled&&el('cfg-variable').checked;
+        el('search-hint').textContent='Nur für 2- und 3-Bit-Kanäle. Pfadvielfalt gilt für aktive Shaping-Profile. Die variable Vorausschau prüft bei Pegelsprüngen bis zu 32 Samples. Beide Verfahren sind Näherungen.'+
+            (dnsFlags&&!feedbackLookahead?' Für variable Tiefe „Shaping in der Vorausschau“ aktivieren.':'');
+        const windowAvailable=adaptive&&el('targeted').checked;
+        el('cfg-wavelet').disabled=!advanced||!windowAvailable||modelMode==='off';
+        const wavelet=el('cfg-wavelet').disabled?'':el('cfg-wavelet').value;
+        el('wave-hint').textContent=el('cfg-wavelet').disabled?'Benötigt gezielte Nachsuche und V31-Messung.':
+            'Zusätzlich 6 % der Abschnitte mit 2 oder 3 Bit untersuchen. Der Quellton bleibt unverändert. Mehr Rechenzeit.';
+        el('window-row').style.display=windowAvailable?'flex':'none';
+        el('window-row').hidden=!windowAvailable;
+        const windowMode=windowAvailable?el('cfg-window').value:'0';
+        const windowBack=windowMode==='auto'?'auto':Number(windowMode);
+        el('window-hint').hidden=!windowBack;
+        const tryJoins=windowAvailable&&(dnsFlags!==0||windowBack);
+        el('join-row').style.display=tryJoins?'flex':'none';
+        el('join-row').hidden=!tryJoins;
+        const joins=tryJoins?+el('cfg-joins').value:1;
+        el('adaptive-hint').hidden=!requested;
+        el('adaptive-hint').textContent=adaptive?
+            'Erster Durchlauf mit 5–8 Pfaden je Kanal, bei Pegelsprüngen mehr. Die Nachsuche prüft die auffälligsten 6 % mit 16 Pfaden.':
+            'Adaptiv pausiert. Mit Post-Gewichtung läuft die reguläre Suche mit 12 Pfaden.';
+        el('cfg-refine').parentElement.style.display=adaptive?'none':'';
+        el('target-hint').textContent=adaptive?'Zum Vergleich ausschalten, um nur den schnellen Durchlauf zu hören.':
+            'Zusätzlich die nach dem Hörmodell auffälligsten Abschnitte prüfen.';
+        if(!originalL.length) return;
+        cancel();stopAudio();
+        const useMS=channels===2&&(bps>6||el('cfg-ms').checked);
+        el('cfg-ms').disabled=channels===1||bps>6||auto;
+        el('cfg-weight').disabled=filterIndex<0;
+        el('cfg-refine').disabled=adaptive || (dnsFlags!==0 && !choose) || beam>=64 ||
+            (filterIndex>=0 && weightPre<1);
+        const refine=adaptive?(el('targeted').checked?6:0):el('cfg-refine').disabled?0:+el('cfg-refine').value;
+        el('targeted').disabled=!adaptive&&!refine;
+        const targeted=!!refine && el('targeted').checked;
+        el('psy').hidden=true;
+        el('btn-start-encode').disabled=true; el('cancel').disabled=false;
+        el('suggest').disabled=true;el('progress-bar').style.width='0%';
+        el('progress-container').style.display='block';
+        el('report').textContent='Kodierung läuft …';
+        const start=performance.now(),count=originalL.length;
+        const toPCM=x=>Math.max(-32768,Math.min(32767,Math.round(x*32768)));
+        const arrL=Int16Array.from(originalL,toPCM),arrR=channels===2?Int16Array.from(originalR,toPCM):new Int16Array(0);
+        const url=URL.createObjectURL(new Blob([el('worker-script').textContent],{type:'text/javascript'}));
+        const w=activeWorker=new Worker(url); URL.revokeObjectURL(url);
+        w.onerror=e=>{if(w===activeWorker){cancel();el('report').textContent='Fehler: '+e.message}};
+        w.onmessage=({data:d})=>{
+            if(w!==activeWorker) return;
+            if(d.type==='progress'){el('progress-bar').style.width=d.percent+'%';return}
+            if(d.type==='rejected'){
+                cancel();el('suggest').disabled=true;
+                const reasons=[...new Set(d.results.flatMap(r=>r.reasons))].filter(r=>r!=='nur Referenz');
+                el('report').textContent=[d.message,...reasons].join(' · ');
+                log.push({version:32,revision:'32.1',modelMode,wavelet,diversity,variableDepth,windowBack,joins,event:'rejected',file:originalFileName,dnsFlags,bps,mix,feedbackLookahead,
+                    ms:performance.now()-start,candidates:d.results});
+                return;
+            }
+            const ms=performance.now()-start, m=d.metrics;
+            cancel();
+            fpgaL_raw=d.fpgaL_raw; fpgaR_raw=d.fpgaR_raw;el('suggest').disabled=false;
+            const mode=d.adpxFile[9], stereo=channels===1?'Mono':d.adpxFile[10]?'M/S':'L/R';
+            const usesTwo=[2,32,42].includes(mode), usesThree=[3,32,53].includes(mode);
+            const profile=(id,classic)=>({music:'Klang',snr:'Neutral',classic})[id];
+            const depth=usesTwo&&twoBit!=='classic'?twoDepth:null;
+            const labels=[], pass=m.adaptive;
+            if(pass)labels.push(targeted?'Schnell + gezielt':'Schneller Durchlauf');
+            if(usesThree)labels.push((mode>6?'3 Bit ':'')+profile(threeBit,'V25'));
+            if(usesTwo)labels.push((mode>6?'2 Bit ':'')+profile(twoBit,'V24')+(depth===4?' · 4 Schritte bei Einsätzen':''));
+            if(d.shape&&((usesThree&&threeBit==='music')||(usesTwo&&twoBit==='music')))labels.push('ohne Zusatzgewichtung');
+            const predicted=!!(d.shape && feedbackLookahead &&
+                ((usesTwo&&twoBit!=='classic')||(usesThree&&threeBit!=='classic')));
+            if(predicted)labels.push('Vorausschau mit Shaping');
+            const lowActive=!!pass&&((usesThree&&threeBit!=='classic')||(usesTwo&&twoBit!=='classic'));
+            if(lowActive&&pass.diversity)labels.push('Pfadvielfalt');
+            if(lowActive&&variableDepth)labels.push('variable Tiefe');
+            if(pass?.windowBack)labels.push(pass.windowBack==='auto'?'Fenster adaptiv':'Fenster −16');
+            if(pass?.wavelet)labels.push('Wavelet '+pass.wavelet.filter+(pass.wavelet.accepted?' ✓':' · bisherige Ausgabe'));
+            if(modelMode==='select'&&(choose||auto))labels.push('V31-Auswahl');
+            const name=[(mode>6?Math.floor(mode/10)+'/'+mode%10:mode)+' Bit '+stereo,...labels].join(' · ');
+            const row={timestamp:new Date().toISOString(),version:32,revision:'32.1',modelMode,wavelet,diversity,variableDepth,windowBack,joins,id:encodeCounter++,file:originalFileName,frames:count,sampleRate,channels,bps,auto,
+                twoBit:usesTwo?twoBit:null,threeBit:usesThree?threeBit:null,twoDepth:depth,adaptive,beam:pass?pass.widths.join("/"):beam,horizon:256,refine,targeted,dnsFlags,actualShape:d.shape,mix:showMix?mix:null,feedbackLookahead,predicted,filterIndex,weightPre,name,bytes:d.adpxFile.length,ms,
+                realtime:1000*count/sampleRate/ms,metrics:m,candidates:d.results};
+            log.push(row);
+            for(const [id,value] of [['mse-pre',m.mseTotalPre],['mse-post',m.mseTotalPost],['maxerr',m.maxErr]])
+                el('metric-'+id).textContent=value.toLocaleString('de-DE');
+            el('report').textContent=[name+' · '+row.bytes.toLocaleString('de-DE')+' Byte · '+ms.toFixed(0)+' ms · '+row.realtime.toFixed(2)+'× Echtzeit',
+                'SNR '+m.snr.toFixed(2)+' dB · segmental '+m.segment.toFixed(2)+' dB · Tiefpass-SNR '+m.lpSNR.toFixed(2)+' dB',
+                'Bandabweichung '+m.bandDistance.toFixed(2)+' dB · M/S-Clips '+m.clipped+' · MSE nach Laufzeitausgleich '+m.aligned,
+                channels===2?'L/R-Korrelation '+m.referenceCorrelation.toFixed(3)+' → '+m.correlation.toFixed(3):'',
+                'Shaping '+(choose?shapingNames[dnsFlags]+' → ':'')+shapingNames[d.shape]+
+                    (d.shape===256?' ('+Math.round(100*mix)+' % dynamisch)':'')+
+                    (d.results.some(r=>r.winner&&r.warning)?' · SNR-Grenze überschritten':'')+
+                    (m.masked===undefined?'':' · geschätzter Maskierungsfehler '+m.masked.toFixed(3)+' dB (kleiner ist besser)'),
+                pass?'Schnell · '+pass.widths.join('/')+' Pfade · '+pass.fastMs.toFixed(0)+' ms · SNR '+pass.snr.toFixed(2)+' dB · Modellwert '+pass.score.toFixed(3):'',
+                pass?.wavelet?'Wavelet · '+pass.wavelet.tested+' geprüft · '+pass.wavelet.accepted+' übernommen · '+pass.wavelet.ms.toFixed(0)+' ms':'',
+                pass&&targeted?'Nachsuche · '+pass.polishMs.toFixed(0)+' ms · '+pass.tested+' Kanalabschnitte geprüft, '+pass.accepted+' übernommen · Modellwert '+m.psy.score.toFixed(3)+
+                    (pass.proposed&&!pass.accepted?' · erster Durchlauf beibehalten':''):'',
+                lowActive&&pass.diversity?'Pfadvielfalt · '+pass.duplicates+' identische und '+pass.grouped+' ähnliche Zustände zusammengefasst':'',
+                lowActive&&variableDepth?'Vorausschau · Aufrufe je Tiefe (Samples) · '+Object.entries(pass.depths).map(([k,v])=>k+' → '+v).join(' · '):'',
+                pass&&pass.windowBack?'Fenstersuche · '+(pass.windowBack==='auto'?'adaptiv':'16 Samples zurück')+' · '+pass.extended+' verlängert, '+pass.extensionWon+' zusätzliche Vorschläge, '+pass.otherEnd+' andere Endpfade, '+pass.overlaps+' überlappend':'',
+                pass&&targeted&&pass.maxJoins>1?'Bis zu '+pass.maxJoins+' Anschlüsse · '+pass.recovered+' zusätzliche Vorschläge, '+pass.noJoin+' ohne besseren Anschluss, '+pass.noValidJoin+' vom Filter verworfen':'',
+                pass&&targeted&&d.shape?'Shaping · '+pass.feedbackChecks+' Änderungen geprüft, '+
+                    pass.feedbackRejected+' wegen Filterzustand und '+pass.shapeRejected+' wegen höherem Fehler verworfen':'',
+                !pass&&refine&&!d.shape?'Zweiter Durchlauf · '+m.refined+' Kanalabschnitte verbessert':'',
+                auto||choose?'Vergleich · '+d.results.map(x=>
+                    (x.bps>6?Math.floor(x.bps/10)+'/'+x.bps%10:x.bps)+(channels===1?' Mono ':x.ms?' MS ':' LR ')+
+                    shapingNames[x.shape]+' '+x.snr.toFixed(2)+' dB'+
+                    (x.model31?' · V31 '+x.model31.score.toFixed(3):'')+(x.winner?' ✓':x.allowed?'':' ('+x.reasons.join(', ')+')')).join(' · '):''].filter(Boolean).join('\n');
+            el('bands').replaceChildren(...m.errorBands.map((db,i)=>{
+                const bar=document.createElement('span');
+                bar.style.height=Math.max(2,Math.min(100,100+db))+'%';
+                bar.title='Band '+(i+1)+' · '+db.toFixed(1)+' dB rel.';return bar;
+            }));
+            showAnalysis(m.psy,m.model31);
+            addToHistory(row,fpgaL_raw,fpgaR_raw,d.adpxFile);
+        };
+        w.postMessage({arrL,arrR,count,bps,modelMode,wavelet,diversity,variableDepth,windowBack,joins,twoBit,threeBit,twoDepth,dnsFlags,mix,feedbackLookahead,beam,refine,adaptive,targeted,filterIndex,useMS,sampleRate,channels,weightPre,auto},[arrL.buffer,arrR.buffer]);
+    }
+    function addToHistory(row,lRaw,rRaw,adpxFile){
+        encodeHistory.unshift({...row,lRaw,rRaw,adpxFile,setStr:row.name});
+        if(encodeHistory.length>5) encodeHistory.pop();
+        blind=null; el('abx').hidden=true;el('blind').disabled=el('preference').disabled=encodeHistory.length<2;
+        const tbody=document.querySelector('#history-table tbody');
+        tbody.replaceChildren();
+        encodeHistory.forEach((h,i)=>{
+            const tr=tbody.insertRow();
+            for(const value of ['#'+h.id+' · '+h.name,h.beam+' / 256'+(h.adaptive?(h.targeted?' → 16 · 6 %':''):(h.refine&&!h.actualShape?' + '+h.refine+' %'+(h.targeted?' + gezielt':''):'')),
+                (h.dnsFlags>=4096?shapingNames[h.dnsFlags]+' → ':'')+shapingNames[h.actualShape]+(h.actualShape===256?' '+Math.round(100*h.mix)+'%':'')+' / F'+h.filterIndex+' / '+Math.round(100*h.weightPre)+'% Pre',
+                h.metrics.snr.toFixed(2)+' dB',h.ms.toFixed(0)+' ms']){
+                tr.insertCell().textContent=value;
+            }
+            const cell=tr.insertCell();
+            for(const [label,action] of [['Raw',()=>playHistory(i,'raw')],['Filter',()=>playHistory(i,'filt')],['ABX Quelle',()=>beginBlind(i)],['ADPX ↓',()=>saveHistory(i)]]){
+                const b=document.createElement('button');b.textContent=label;b.className='btn';b.onclick=action;cell.append(b);
+            }
+        });
+    }
+    function saveLog(){
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(new Blob([JSON.stringify(log,null,2)],{type:'application/json'}));
+        a.download='ADPX-V32.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    }
+    // idx selects a stored ADPX run. Without it, compare the two latest runs.
+    function beginBlind(idx=-1,preference=false){
+        for(const node of document.querySelectorAll('.abx-only'))node.hidden=preference;
+        for(const node of document.querySelectorAll('.pref-only'))node.hidden=!preference;
+        el('question').textContent=preference?
+            'Original, A und B bei gleichem RMS-Pegel anhören. Welche Fassung klingt der Quelle ähnlicher?':
+            'Vergleiche A, B und X ohne Filter bei angeglichenem RMS-Pegel. Ist X gleich A oder B?';
+        stopAudio();
+        blind=null;
+        const sourceTest=idx>=0;
+        const ref=[originalL,originalR];
+        const ids=sourceTest?[-1,idx]:[0,1];
+        if(Math.random()<.5) ids.reverse();
+        const buffers=[ref,...ids.map(i=>i<0?ref:[encodeHistory[i].lRaw,encodeHistory[i].rRaw])];
+        const labels=ids.map(i=>i<0?'Quelle':'#'+encodeHistory[i].id);
+        const len=Math.min(originalL.length,10*sampleRate);
+        const start=Math.min(originalL.length-len,Math.max(0,Math.round((+el('abx-start').value||0)*sampleRate)));
+        el('abx-start').value=(start/sampleRate).toFixed(2);
+        const rms=buffers.map(pair=>{
+            let sum=0;
+            for(let c=0;c<channels;c++) for(let i=start;i<start+len;i++) sum+=pair[c][i]**2;
+            return Math.sqrt(sum/(len*channels));
+        });
+        el('abx').hidden=false;
+        if(Math.min(...rms)===0){el('verdict').textContent='Kein Pegelabgleich bei Stille möglich.';return}
+        blind={buffers,len,start,labels,preference,heard:new Set(),gains:rms.map(v=>Math.min(...rms)/v),
+            total:sourceTest?12:1,answers:[],x:Math.random()<.5?1:2};
+        el('verdict').textContent=(sourceTest?'Quelle gegen #'+encodeHistory[idx].id+' · Runde 1 von 12':preference?'Verdeckter Vergleich der letzten zwei Läufe':'Letzte zwei Läufe · eine Runde')+
+            ' · ab '+(start/sampleRate).toFixed(2)+' s';
+        el('abx').scrollIntoView({block:'nearest'});
+    }
+    function listen(index){
+        if(!blind)return;
+        stopAudio();audioContext.resume();
+        blind.heard.add(index);
+        if(index===3){blind.heardX=true;index=blind.x}
+        const buf=audioContext.createBuffer(channels,blind.len,sampleRate);
+        for(let c=0;c<channels;c++)
+            buf.copyToChannel(blind.buffers[index][c].subarray(blind.start,blind.start+blind.len),c);
+        liveSource=audioContext.createBufferSource();liveSource.buffer=buf;
+        const gain=audioContext.createGain();gain.gain.value=blind.gains[index];
+        liveSource.connect(gain);gain.connect(audioContext.destination);liveSource.start();
+    }
+    function prefer(index){
+        if(!blind?.preference)return;
+        if(![0,1,2].every(k=>blind.heard.has(k))){
+            el('verdict').textContent='Bitte zuerst Original, A und B anhören.';return;
+        }
+        stopAudio();
+        const {labels:[a,b],start,len}=blind;
+        const selection=[null,a,b][index];
+        log.push({test:'AB',file:originalFileName,a,b,start,len,sampleRate,selection});
+        el('verdict').textContent=(selection?'Näher an der Quelle nach deinem Urteil · '+selection:'Kein Unterschied gewählt')+
+            ' · A = '+a+', B = '+b;
+        blind=null;
+    }
+    function guess(index){
+        if(!blind)return;
+        if(!blind.heardX){el('verdict').textContent='Bitte zuerst X anhören.';return}
+        stopAudio();
+        const {answers,total,labels,start,len}=blind;
+        answers.push({x:blind.x,answer:index});
+        if(answers.length<total){
+            blind.x=Math.random()<.5?1:2;
+            blind.heardX=false;
+            el('verdict').textContent='Runde '+(answers.length+1)+' von '+total+' · X neu zugelost';
+            return;
+        }
+        const correct=answers.filter(r=>r.x===r.answer).length;
+        const [a,b]=labels;
+        el('verdict').textContent=correct+' von '+total+' richtig. A = '+a+', B = '+b+'. '+
+            (total===1?'X war '+(blind.x===1?'A':'B')+'.':'Der Test bewertet Unterscheidbarkeit, keine Klangpräferenz.');
+        log.push({test:'ABX',file:originalFileName,a,b,start,len,sampleRate,correct,total,answers});
+        blind=null;
+    }
+    function playHistory(idx, mode) {
+        let h = encodeHistory[idx];
+        // Use the saved filter only for this playback, leaving controls intact.
+        const current=el('cfg-filter').value;
+        el('cfg-filter').value=h.filterIndex;
+        updateFilterCanvas();
+        fpgaL_raw = h.lRaw; fpgaR_raw = h.rRaw;
+        streamAudio(mode === 'raw' ? 'fpga_raw' : 'fpga_filt', false);
+        el('cfg-filter').value=current;
+    }
+
+    function saveHistory(idx) {
+        let h = encodeHistory[idx];
+        let safeSet = h.setStr.replace(/[\/\\]/g, '_').replace(/[: ]/g, '');
+        let blob = new Blob([h.adpxFile], {type: "application/octet-stream"});
+        let url = window.URL.createObjectURL(blob);
+        let a = document.createElement("a"); a.href = url;
+        a.download = `${originalFileName}_Run${h.id}_${safeSet}.adpx`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); window.URL.revokeObjectURL(url);
+    }
+
+    function clip(v) { return v > 32767 ? 32767 : (v < -32768 ? -32768 : v); }
+
+    function filterBufferLive(inputFloatArray, filterIdx) {
+        if (filterIdx < 0) return inputFloatArray;
+        let out = new Float32Array(inputFloatArray.length);
+        let st = { actual:0, prev1:0, prev2:0, prev3:0, prev4:0, prev5:0, prev6:0, y_prev1:0, y_prev2:0 };
+
+        let isFIR = filterIdx <= 9;
+        let c = isFIR ? fir_coeffs[filterIdx] : [];
+        let b0 = 0, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
+        if (!isFIR) {
+            let idx = filterIdx - 10;
+            b0 = iir_coeffs_f[idx][0]; b1 = iir_coeffs_f[idx][1]; b2 = iir_coeffs_f[idx][2];
+            a1 = iir_coeffs_f[idx][3]; a2 = iir_coeffs_f[idx][4];
+        }
+
+        for (let i = 0; i < inputFloatArray.length; i++) {
+            let pcm = Math.round(inputFloatArray[i] * 32768.0);
+            st.prev6 = st.prev5; st.prev5 = st.prev4; st.prev4 = st.prev3; st.prev3 = st.prev2; st.prev2 = st.prev1; st.prev1 = st.actual; st.actual = pcm;
+
+            if (isFIR) {
+                let p = 0;
+                if (filterIdx === 0) p = (st.actual+st.prev2)*c[0]+st.prev1*c[1];
+                else if (filterIdx === 1) p = (st.actual+st.prev2)*c[0]+st.prev1*c[1];
+                else if (filterIdx === 2) p = (st.actual+st.prev2)*c[0]+st.prev1*c[1];
+                else if (filterIdx === 3) p = (st.actual+st.prev2)*c[0]+st.prev1*c[1];
+                else if (filterIdx === 4) p = (st.actual+st.prev2)*c[0]+st.prev1*c[1];
+                else if (filterIdx === 5) p = (st.actual+st.prev6)*c[3]+(st.prev1+st.prev5)*c[2]+(st.prev2+st.prev4)*c[1]+st.prev3*c[0];
+                else if (filterIdx === 6) p = (st.actual+st.prev6)*c[3]+(st.prev1+st.prev5)*c[2]+(st.prev2+st.prev4)*c[1]+st.prev3*c[0];
+                else if (filterIdx === 7) p = (st.actual+st.prev6)*c[3]+(st.prev1+st.prev5)*c[2]+(st.prev2+st.prev4)*c[1]+st.prev3*c[0];
+                else if (filterIdx === 8) p = (st.actual+st.prev6)*c[3]+(st.prev1+st.prev5)*c[2]+(st.prev2+st.prev4)*c[1]+st.prev3*c[0];
+                else if (filterIdx === 9) p = (st.actual+st.prev6)*c[3]+(st.prev1+st.prev5)*c[2]+(st.prev2+st.prev4)*c[1]+st.prev3*c[0];
+                out[i] = clip(Math.trunc(p)) / 32768.0;
+            } else {
+                let yM = b0 * st.actual + b1 * st.prev1 + b2 * st.prev2 - a1 * st.y_prev1 - a2 * st.y_prev2;
+                let out_clamped = clip(Math.trunc(yM));
+                st.y_prev2 = st.y_prev1; st.y_prev1 = Math.fround(yM);
+                out[i] = out_clamped / 32768.0;
+            }
+        }
+        return out;
+    }
+
+    function streamAudio(type, keepPosition = false) {
+        if(!originalL.length||(type!=='original'&&!fpgaL_raw.length)) return;
+        if (audioContext && audioContext.state === 'suspended') { audioContext.resume(); }
+
+        let offset = 0;
+        if (keepPosition && liveSource) {
+            offset = audioContext.currentTime - playbackStartTime;
+        }
+
+        if(preSource){preSource.stop();preSource=null}
+        lastPlayedType = type;
+        if (liveSource) { liveSource.onended = null; liveSource.stop(); liveSource=null; }
+        if (originalL.length === 0) return;
+
+        let srcL, srcR;
+        if (type === 'original') { srcL = originalL; srcR = originalR; }
+        else if (type === 'fpga_raw') { srcL = fpgaL_raw; srcR = fpgaR_raw; }
+        else {
+            let fIdx = parseInt(document.getElementById('cfg-filter').value);
+            srcL = filterBufferLive(fpgaL_raw, fIdx);
+            srcR = channels > 1 ? filterBufferLive(fpgaR_raw, fIdx) : new Float32Array(0);
+        }
+
+        let buffer = audioContext.createBuffer(channels, srcL.length, sampleRate);
+        buffer.getChannelData(0).set(srcL);
+        if(channels > 1) buffer.getChannelData(1).set(srcR);
+
+        let rawSrcL = (type === 'original') ? originalL : fpgaL_raw;
+        let rawSrcR = (type === 'original') ? originalR : fpgaR_raw;
+        let preBuffer = audioContext.createBuffer(channels, rawSrcL.length, sampleRate);
+        preBuffer.getChannelData(0).set(rawSrcL);
+        if(channels > 1) preBuffer.getChannelData(1).set(rawSrcR);
+
+        if (offset >= buffer.duration) { offset = 0; }
+
+        liveSource = audioContext.createBufferSource();
+        liveSource.buffer = buffer;
+        liveSource.connect(analyserNode);
+        analyserNode.connect(audioContext.destination);
+
+        preSource = audioContext.createBufferSource();
+        preSource.buffer = preBuffer;
+        const muteNode = audioContext.createGain();
+        muteNode.gain.value = 0;
+        preSource.connect(preAnalyzerNode);
+        preAnalyzerNode.disconnect();preAnalyzerNode.connect(muteNode);
+        muteNode.connect(audioContext.destination);
+
+        if (!animationId) drawAnalyzer();
+
+        playbackStartTime = audioContext.currentTime - offset;
+
+        liveSource.onended = function() {
+            lastPlayedType = null;
+            cancelAnimationFrame(animationId); animationId = null;
+            updateFilterCanvas();
+        };
+
+        liveSource.start(0, offset);
+        preSource.start(0, offset);
+    }
+
+    function stopAudio() {
+        if(preSource){preSource.stop();preSource=null}
+        lastPlayedType = null;
+        if (liveSource) { liveSource.onended = null; liveSource.stop(); liveSource=null; }
+        if (animationId) { cancelAnimationFrame(animationId); animationId = null; updateFilterCanvas(); }
+    }
+</script>
+</body>
+</html>

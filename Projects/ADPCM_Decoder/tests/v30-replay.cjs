@@ -3,8 +3,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {source,digest}=require('./adpx-bench.cjs');
 const version=process.argv[2]||'30b';
-assert(['30b','30c'].includes(version));
-const current=version==='30c',output=current?'tests/v30-adaptive-replay':'tests/v30-replay';
+assert(['30b','30c','32'].includes(version));
+const wave=version==='32',current=wave||version==='30c',output=wave?'tests/v32-replay':current?'tests/v30-adaptive-replay':'tests/v30-replay';
 const original=source(version);
 const tested=original
     .replace('path.codes.set(proposal,start);','audit(false,ch,other,side,start,stop,boundary,seed,item,opt);path.codes.set(proposal,start);')
@@ -91,9 +91,9 @@ for(const mode of [0,1,2,3,4,6,8,256,512,1024,2048]){
     for(let i=255;i<n;i+=997){L[i]=32767;R[i]=-32768}
     const mid=Int16Array.from(L,(x,i)=>(x+R[i])>>1),side=Int16Array.from(L,(x,i)=>(x-R[i])>>1);
     const prev=verified;
-    for(const [l,r,windowBack] of [[3,2,'auto'],[5,3,64],[6,4,256]]){
-        const stats={duplicates:0,grouped:0,depths:{2:0,4:0,6:0,8:0,12:0,16:0,32:0},span:256,percent:100,secondBeam:16,tested:0,feedbackChecks:0,feedbackRejected:0,shapeRejected:0};
-        const opt={sampleRate:44100,arrL:L,arrR:R,channels:2,count:n,joint:true,adaptive:true,targeted:true,
+    for(const [l,r,windowBack] of (wave?[[3,2,16],[2,2,16],[3,3,16],[5,3,16]]:[[3,2,'auto'],[5,3,64],[6,4,256]])){
+        const stats={channels:0,reanalyzed:0,analysisMs:0,duplicates:0,grouped:0,depths:{2:0,4:0,6:0,8:0,12:0,16:0,32:0},span:256,percent:100,secondBeam:16,tested:0,feedbackChecks:0,feedbackRejected:0,shapeRejected:0};
+        const opt={wavePass:wave?(l===2?'db1':'coif1'):null,sampleRate:44100,arrL:L,arrR:R,channels:2,count:n,joint:true,adaptive:true,targeted:true,
             weightPre:1,filterIndex:-1,beam:6,dnsFlags:mode,twoDepth:4,stats,joins:4,windowBack,diversity:current?2:0,variableDepth:current};
         const t=performance.now();
         const m=search(mid,n,l,{...opt,partner:side},()=>{}),s=search(side,n,r,{...opt,partner:mid,side:true},()=>{});

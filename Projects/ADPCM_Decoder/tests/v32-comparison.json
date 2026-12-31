@@ -1,0 +1,25 @@
+{
+  "sha": "3bef61bf1859f0deae03fef492e16dd946f4aadbb5547eb3edda16daad2abd43",
+  "worker": "fd969d21b60f52a5439397dedfa6e2d2367a1f93d34bb978dabc13bcaa8a0006",
+  "code": [
+    "f2367cd8ef5e0ee26d69ede25e694dcbb4ec70472547de93b2626d8f6bef48c5",
+    "81ae0d4557e32cad95e8063f7caa7d7c5dd3a8275b12614957e8b6600643518a",
+    "330e3a78c8335bcb834c445e0f0b1b5f9719220f9254dc8a554280fde3eb9ea4"
+  ],
+  "rows": 225,
+  "ids": [
+    "db1",
+    "db2",
+    "db3",
+    "db4",
+    "db6",
+    "db8",
+    "sym4",
+    "sym6",
+    "coif1",
+    "coif2",
+    "bior2.2"
+  ],
+  "node": "v24.19.0",
+  "timing": "median 5 x 8 warmed calls. Includes FFT for combined method"
+}

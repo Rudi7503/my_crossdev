@@ -2,6 +2,8 @@
 
 [Masterplan](Masterplan_V29_V40.md#v32) · [Testskript](v32-haar.cjs) · [Messwerte](v32-haar.csv) · [Konfiguration](v32-haar.json) · [Vorversuch](v32-haar-pilot.csv)
 
+**Fortsetzung** · Der [V32-Bericht über elf Filter](Quality_V32_Wavelets.md) behandelt die zusätzliche Nachsuche, die Rücktransformation und den getrennten Versuch mit schwachen Koeffizienten. Dieser Bericht hält den ersten Haar-Vergleich fest.
+
 **Erstes Ergebnis.** Bei 640 künstlichen Störungen erkennt die Kombination aus FFT und stationärer Haar-Transformation 530 Fälle. Die FFT allein erkennt 493. Bei einer Verschiebung um ein Sample ändert die stationäre Haar-Transformation allein keine ihrer Entscheidungen. Der Test läuft vollständig außerhalb des [V31-Encoders](../Encoder_V31.html). Er verändert keine Audiodateien. Ein Nutzen für den Klang ist damit noch nicht nachgewiesen.
 
 ## Was der Versuch misst

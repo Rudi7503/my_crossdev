@@ -1,6 +1,6 @@
 # ADPX Studio – Masterplan V29 bis V40
 
-**Stand** · Alle 45 Entscheidungen sind bestätigt. [V31](../Encoder_V31.html) ist die aktuelle technisch geprüfte Fassung. Sie zeigt die neue [Bewertung ADPX-31.1](Quality_V31_Final.md) und behält standardmäßig die Auswahl von [V30](../Encoder_V30.html) bei. [V32](Quality_V32.md) beginnt mit einem Wavelet-Vergleich für kurze Störungen. Die Kennungen E01–E45 beziehen sich auf die Entscheidungsrunden. Offene Kästchen kennzeichnen ausstehende Arbeiten, keine offenen Grundsatzfragen.
+**Stand** · Alle 45 Entscheidungen sind bestätigt. [V32](../Encoder_V32.html) ergänzt die [V31-Bewertung](Quality_V31_Final.md) um eine optionale Wavelet-Nachsuche. Die [V32-Messungen](Quality_V32_Wavelets.md) zeigen geringe Änderungen bei 3 Bit und keinen verlässlichen Vorteil bei 2 Bit. Die Bandbreiten- und Spitzenversuche in V32 stehen noch aus. Die Kennungen E01–E45 beziehen sich auf die Entscheidungsrunden. Offene Kästchen kennzeichnen ausstehende Arbeiten, keine offenen Grundsatzfragen.
 
 **Ziel** · Die wahrgenommene Qualität bei gleicher Dateigröße verbessern, besonders bei 2 und 3 Bit. Zuerst wird die Suche verbessert. Danach folgen Wahrnehmungsmodell, Signalverarbeitung, Beschleunigung, Lernen und Bedienung. Der vorhandene Player muss die Dateien ohne Änderung dekodieren können.
 
@@ -151,11 +151,11 @@ Vor der Parameterabstimmung pro Format die V28-Referenz und Einstellungen festha
 
 ### Wavelets und optionale Signalvorverarbeitung
 
-**Zwischenstand** · Die [ersten Haar-Tests](Quality_V32.md) vergleichen FFT, DWT, SWT, Wavelet-Pakete und FFT kombiniert mit SWT an 640 künstlichen Störungen sowie 320 Kontrollblöcken. [Messwerte](v32-haar.csv). Die Audioausgabe bleibt unverändert.
+**Zwischenstand** · Nach dem [Haar-Versuch](Quality_V32.md) wurden [elf Filter](v32-comparison.csv), [924 Rücktransformationen](v32-roundtrip.csv) und [beide Titel in allen Formaten](v32-deltas.csv) geprüft. Die [Nachsuche](../Encoder_V32.html) lässt sich zuschalten. Die [Vorverarbeitung](v32-soften.csv) bleibt nach gemischten Ergebnissen im Testskript. [Bericht und Reproduktion](Quality_V32_Wavelets.md).
 
-- [ ] **E21** · Erst die reine Fehleranalyse testen. FFT allein gegen DWT, stationäre Wavelet-Transformation (SWT), Wavelet-Pakete und Kombinationen vergleichen. Haar, Daubechies 4/6/8, Symlets, Coiflets und biorthogonale Filter mit eindeutiger Filterkennung prüfen. Messgrößen sind Treffer bei Einsätzen, Fehlalarme, Empfindlichkeit gegenüber einer Verschiebung um ein Sample, Zeit und Speicher. Grundlagen liefern [adaptive Wavelet-Pakete für Audio](https://www.sciencedirect.com/science/article/abs/pii/S0165168402004899) und die [SWT-Dokumentation](https://pywavelets.readthedocs.io/en/stable/ref/swt-stationary-wavelet-transform.html). Die Umsetzung erfolgt lokal im Encoder.
-- [ ] **E07** · Original-PCM unverändert halten. Jede Vorverarbeitung separat abschaltbar machen und als eigenen Kandidaten gegen die unverarbeitete Kodierung antreten lassen. Für die Qualitätsprüfung immer dieselbe ursprüngliche Quelle, Kanalzahl und Zeitachse verwenden.
-- [ ] **E22** · Hin- und Rücktransformation zunächst ohne Veränderung prüfen. Randbehandlung, Laufzeitversatz und Pegel dokumentieren. Danach ausschließlich ausgewählte schwache, maskierte Koeffizienten graduell abschwächen. Auf verlorene Obertöne, Vor- und Nachschwingen kontrollieren.
+- [x] **E21** · Erst die reine Fehleranalyse testen. FFT allein gegen DWT, stationäre Wavelet-Transformation (SWT), Wavelet-Pakete und Kombinationen vergleichen. Haar, Daubechies 4/6/8, Symlets, Coiflets und biorthogonale Filter mit eindeutiger Filterkennung prüfen. Messgrößen sind Treffer bei Einsätzen, Fehlalarme, Empfindlichkeit gegenüber einer Verschiebung um ein Sample, Zeit und Speicher. Grundlagen liefern [adaptive Wavelet-Pakete für Audio](https://www.sciencedirect.com/science/article/abs/pii/S0165168402004899) und die [SWT-Dokumentation](https://pywavelets.readthedocs.io/en/stable/ref/swt-stationary-wavelet-transform.html). Die Umsetzung erfolgt lokal im Encoder.
+- [x] **E07** · Original-PCM unverändert halten. Jede Vorverarbeitung separat abschaltbar machen und als eigenen Kandidaten gegen die unverarbeitete Kodierung antreten lassen. Für die Qualitätsprüfung immer dieselbe ursprüngliche Quelle, Kanalzahl und Zeitachse verwenden.
+- [x] **E22** · Hin- und Rücktransformation zunächst ohne Veränderung prüfen. Randbehandlung, Laufzeitversatz und Pegel dokumentieren. Danach ausschließlich ausgewählte schwache, maskierte Koeffizienten graduell abschwächen. Auf verlorene Obertöne, Vor- und Nachschwingen kontrollieren.
 - [ ] **E23** · Die volle Bandbreite bleibt Vergleichskandidat. Bei 44,1 kHz für 2 Bit 8/10/12/14/16/18 kHz, für 3 Bit 12/14/16/18/20 kHz, für 4 Bit 16/18/20 kHz und für 5 Bit 18/20 kHz testen. Für 6 Bit volle Bandbreite bevorzugen. Nur realisierbare Grenzfrequenzen unterhalb der halben Abtastrate mit ausreichendem Übergangsband zulassen. Änderungen weich überblenden.
 - [ ] **E24** · Extreme Spitzen mit und ohne minimale Abschwächung oder Umverteilung über wenige Samples vergleichen. Zuerst die Vorbereitung der Schrittweite aus V30 testen. Lokale Energie, Impulshöhe, Zeitpunkt und Vorgeräusch kontrollieren. Keine pauschale Dynamikkompression.
 
@@ -291,7 +291,7 @@ Der [Player](../ADPCM_Decoder.c#L424-L454) liest die Rate und bildet die Periode
 | V29 | [✓ Encoder](../Encoder_V29.html) | [✓ 18 Formate](v29-summary.csv) | [✓ Browser](v24-ui.cjs) | [✓ Bericht](Quality_V29.md) |
 | V30 | [✓ Encoder](../Encoder_V30.html) | [✓ 18 Formate](v30-adaptive-summary.csv) | [✓ Browser](v30-release-ui.json) | [✓ Bericht](Quality_V30_Final.md) |
 | V31 | [✓ Encoder](../Encoder_V31.html) | [✓ 18 Formate](v31-summary.csv) | [✓ Browser](v31-ui.json) | [✓ Bericht](Quality_V31_Final.md) |
-| V32 | [Haar-Analyse](v32-haar.cjs) | [Synthetische Versuche](v32-haar.csv) | ☐ | [Zwischenbericht](Quality_V32.md) |
+| V32 | [Encoder mit Wavelet-Nachsuche](../Encoder_V32.html) | [18 Formate](v32-summary.csv) | [Browser](v32-ui.json) | [E07, E21 und E22](Quality_V32_Wavelets.md) |
 | V33 | ☐ | ☐ | ☐ | ☐ |
 | V34 | ☐ | ☐ | ☐ | ☐ |
 | V35 | ☐ | ☐ | ☐ | ☐ |
