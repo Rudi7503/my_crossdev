@@ -2,8 +2,9 @@
 const assert=require('node:assert/strict');
 const {source,worker,base:defaults}=require('./v29-bench.cjs');
 const version=process.argv[2]||'29';
-assert(['29','30b','30c','30r','31','32'].includes(version));
-const base=['30c','30r','31','32'].includes(version)?{...defaults,wavelet:version==='32'?'coif1':'',windowBack:16,joins:4,variableDepth:true,diversity:2}:version==='30b'?{...defaults,windowBack:'auto',joins:4}:defaults;
+assert(['29','30b','30c','30r','31','32','32b'].includes(version));
+const wave=version==='32'||version==='32b';
+const base=['30c','30r','31','32','32b'].includes(version)?{...defaults,wavelet:wave?'coif1':'',windowBack:16,joins:4,variableDepth:true,diversity:2}:version==='30b'?{...defaults,windowBack:'auto',joins:4}:defaults;
 const {modes}=require('./all-modes.cjs');
 const {verify}=require('./verify-adpx.cjs');
 const encode=worker(source(version)),profiles=[0,1,2,3,4,6,8,256,512,1024,2048];
@@ -16,7 +17,7 @@ let countCases=0;
 function check(o,repeat=false){
     const d=encode(o);
     verify(o,d);
-    if(version==='31'||version==='32'){
+    if(version==='31'||wave){
         const t=d.metrics.model31;
         assert.equal(t.version,'ADPX-31.1');
         assert.equal(t.attack.events,d.metrics.psy.onset.count);
@@ -72,8 +73,8 @@ if(version!=='29'){
             assert.equal(r.noJoin+r.noValidJoin+r.proposed,r.tested);
         }
     }
-    if(['30c','30r','31','32'].includes(version))assert.throws(()=>encode({...o,diversity:3}),/Ungültige/);
-    if(version==='32'){
+    if(['30c','30r','31','32','32b'].includes(version))assert.throws(()=>encode({...o,diversity:3}),/Ungültige/);
+    if(wave){
         assert.throws(()=>encode({...o,wavelet:'invalid'}),/Ungültiger/);
         for(const extra of [{modelMode:'off'},{targeted:false},{adaptive:false}]){
             const data={...o,...extra};
@@ -82,7 +83,7 @@ if(version!=='29'){
             assert(!a.metrics.adaptive?.wavelet);
         }
     }
-    if(version==='31'||version==='32')assert.throws(()=>encode({...o,modelMode:'invalid'}),/Ungültige/);
+    if(version==='31'||wave)assert.throws(()=>encode({...o,modelMode:'invalid'}),/Ungültige/);
     for(const patch of [{windowBack:8},{windowBack:-1},{windowEnds:3},{joins:3}])
         assert.throws(()=>encode({...o,...patch}),/Ungültige/);
 }

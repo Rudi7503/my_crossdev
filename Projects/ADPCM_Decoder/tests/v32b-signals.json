@@ -1,0 +1,56 @@
+{
+  "tested": [
+    {
+      "method": "careful",
+      "bps": 3,
+      "snr": 19.22508693303159,
+      "prior": 19.188905904624903,
+      "ms": 156.4356000000007,
+      "sha256": "55f2bd759389189246f5fe4cb5627ffe3d54588fc754743896a03012dd1f7fa9"
+    },
+    {
+      "method": "trim",
+      "bps": 2,
+      "snr": 10.323088276345963,
+      "prior": 10.288932223448997,
+      "ms": 203.3110000000015,
+      "sha256": "c6d310e6126a7446008bf52511794ad76e0a9a62b97aca28b181fdc637123175"
+    },
+    {
+      "method": "spread",
+      "bps": 6,
+      "snr": 28.65409557670548,
+      "prior": 28.40310018085761,
+      "ms": 53.35610000000088,
+      "sha256": "0257b5cb0d4e0ff7f113b5f3eaf5a463cfd0a95bd0b519bd430289a0ca52e2dd"
+    }
+  ],
+  "cases": 10,
+  "checks": 1980,
+  "rates": [
+    16000,
+    22050,
+    32000,
+    44100,
+    48000
+  ],
+  "lengths": [
+    1,
+    2,
+    31,
+    32,
+    33,
+    255,
+    256,
+    257,
+    511,
+    512,
+    513,
+    4097
+  ],
+  "worker": "da42f884560c3c7419c75865efcbffd03172e425a750ff4bf2833051549f56df",
+  "test": "61f8cf47dfe3746941b68e7443f03cd340cbbe3413ec9b0f2e23b2cb7fcca71d",
+  "node": "v24.19.0",
+  "timing": "4097 samples, mono impulse, one warmup, median of four",
+  "csvSHA256": "817bc9eb53a607e6a8108d49ad852fc52108a71d27c49bbae75d5633a67d6ed6"
+}

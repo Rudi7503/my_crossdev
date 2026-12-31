@@ -147,4 +147,4 @@ node tests/v32-results.cjs --write
 node tests/v32-results.cjs
 ```
 
-**Noch offen** sind die Bandbreitenversuche E23, die Behandlung extremer Spitzen E24 und unabhängige Hörvergleiche. Die Auswertung gilt für die beiden vorhandenen Titel und die genannten Einstellungen.
+**Fortsetzung** · [V32b](Quality_V32b.md) dokumentiert die Bandbreitenversuche E23 und die Behandlung extremer Spitzen E24. Unabhängige Hörvergleiche sind noch offen. Die Auswertung gilt für die beiden vorhandenen Titel und die genannten Einstellungen.

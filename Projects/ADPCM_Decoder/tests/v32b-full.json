@@ -1,0 +1,56 @@
+{
+  "stage": "full",
+  "dependencies": [
+    "bba544230c8a6f267a09af3f2fff85cfaf41c8c57040b4687a53bf1059f4312f",
+    "5594c0535570b7720363c614ed7d4a4562c5ba06f9e478b44f6b352b0a2df3b0",
+    "19018085aaae7f78afe4ce0b2076b17621c1d9ba43106a31519e41e2eb0fb2b5",
+    "df350f881f8f28c42c95a713c7b805393c02c39a22190fdf909a00b55e5bb66f",
+    "198677e41010da7d92ed691f66985d5315ccb27be85b8f49e9dd1ca006375753"
+  ],
+  "params": {
+    "sampleRate": 44100,
+    "weightPre": 1,
+    "filterIndex": -1,
+    "auto": false,
+    "adaptive": true,
+    "targeted": true,
+    "beam": 12,
+    "refine": 3,
+    "feedbackLookahead": true,
+    "mix": 0.5,
+    "joins": 4,
+    "windowBack": 16,
+    "windowEnds": 4,
+    "extendWindow": true,
+    "diversity": 2,
+    "variableDepth": true,
+    "dnsFlags": 2,
+    "modelMode": "report"
+  },
+  "sources": {
+    "Kakao_bei_Lotte": {
+      "importMs": 910.5774999999999,
+      "frames": 1357056,
+      "mp3SHA256": "b4023cdc71014025dd967f1ad3ecd59fb07e63100eaa547af75910988f609ec0"
+    },
+    "Satt_und_stolz": {
+      "importMs": 702.5677000000142,
+      "frames": 1357056,
+      "mp3SHA256": "14a0f4e9bd99bbf8371f97d0ae2c2db347876b77ac97e1726d672f99bbca58fb"
+    }
+  },
+  "node": "v24.19.0",
+  "browser": "159.0.8154.113",
+  "rows": 150,
+  "jobs": 7,
+  "timing": "parallel, one warmup per mode and excerpt, single pass, analysis separate",
+  "csvSHA256": "cc15f46c86667f2c66a8c39515e68da32245c03aa7d4af6b0b95efb69d095ec6",
+  "recordedDependencies": [
+    "bba544230c8a6f267a09af3f2fff85cfaf41c8c57040b4687a53bf1059f4312f",
+    "c4eedfb881dd0e73668e7c0d84e4f03ebfc6f5f3f901bb4cda22902e03d0400e",
+    "ec6001a6c1fc3d0d734c820e0cce13f5577b3ad1184ecc571e089d2ba7b4a37c",
+    "df350f881f8f28c42c95a713c7b805393c02c39a22190fdf909a00b55e5bb66f",
+    "198677e41010da7d92ed691f66985d5315ccb27be85b8f49e9dd1ca006375753"
+  ],
+  "normalization": "Removed one empty final line from lab and signal source files after recording. Dependencies updated for the normalized sources and dependent steps manifest. CSV unchanged."
+}

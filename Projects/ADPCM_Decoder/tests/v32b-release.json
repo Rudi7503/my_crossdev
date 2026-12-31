@@ -1,0 +1,52 @@
+{
+  "stage": "release",
+  "dependencies": [
+    "da42f884560c3c7419c75865efcbffd03172e425a750ff4bf2833051549f56df",
+    "b6d3303a69c1d7e4c1d1f037f6c058b46a6d50292996821e64b8c2ac430507e6",
+    "9a74486bdf015097289b7b9ecebcd5f2d064b085e049f1e9b1d99a7ea9a5db6d"
+  ],
+  "params": {
+    "sampleRate": 44100,
+    "weightPre": 1,
+    "filterIndex": -1,
+    "auto": false,
+    "adaptive": true,
+    "targeted": true,
+    "beam": 12,
+    "refine": 3,
+    "feedbackLookahead": true,
+    "mix": 0.5,
+    "joins": 4,
+    "windowBack": 16,
+    "windowEnds": 4,
+    "extendWindow": true,
+    "diversity": 2,
+    "variableDepth": true,
+    "dnsFlags": 2,
+    "modelMode": "report"
+  },
+  "sources": {
+    "Kakao_bei_Lotte": {
+      "importMs": 958.5231000000001,
+      "frames": 1357056,
+      "mp3SHA256": "b4023cdc71014025dd967f1ad3ecd59fb07e63100eaa547af75910988f609ec0"
+    },
+    "Satt_und_stolz": {
+      "importMs": 822.0822000000044,
+      "frames": 1357056,
+      "mp3SHA256": "14a0f4e9bd99bbf8371f97d0ae2c2db347876b77ac97e1726d672f99bbca58fb"
+    }
+  },
+  "node": "v24.19.0",
+  "browser": "159.0.8154.113",
+  "rows": 78,
+  "jobs": 7,
+  "timing": "warm 44100 per variant, parallel, single run",
+  "csvSHA256": "c2a47542dff0250f56d8e057649572dbca35dc805dba9192b6085bc8ae3970aa",
+  "recordedDependencies": [
+    "da42f884560c3c7419c75865efcbffd03172e425a750ff4bf2833051549f56df",
+    "b6d3303a69c1d7e4c1d1f037f6c058b46a6d50292996821e64b8c2ac430507e6",
+    "7223897a120e066a5b954447e8151201c20c219d5afcfda0502280a37677ef2c"
+  ],
+  "normalization": "Removed one empty final line from lab and signal source files after recording. Dependencies updated for the normalized sources and dependent steps manifest. CSV unchanged."
+}

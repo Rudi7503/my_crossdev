@@ -22,8 +22,8 @@ function diagnostic(){
     return {name:'probe.wav',mimeType:'audio/wav',buffer};
 }
 async function main(){
-    const tag=process.env.ADPX_VERSION||'24',wave=tag==='32',model=wave||tag==='31',latest=model||tag==='30',windows=latest||tag==='30b';
-    const version=model?Number(tag):windows||tag==='30a'?30:Number(tag);
+    const tag=process.env.ADPX_VERSION||'24',prep=tag==='32b',wave=prep||tag==='32',model=wave||tag==='31',latest=model||tag==='30',windows=latest||tag==='30b';
+    const version=prep?32:model?Number(tag):windows||tag==='30a'?30:Number(tag);
     assert([24,25,26,27,28,29,30,31,32].includes(version));
     const browser=await chromium.launch({channel:'chrome',headless:true});
     try{
@@ -55,6 +55,10 @@ async function main(){
         assert(await page.isChecked('#targeted'));
         await page.click('#jump');
         assert(await page.isVisible('#abx'));
+        if(prep){
+            assert(await page.isDisabled('#cfg-bandwidth'));
+            assert.equal(await page.inputValue('#cfg-peaks'),'');
+        }
         assert.equal(neutral.channels,2);
         assert.equal(neutral.refine,3);
         assert.equal(neutral.shape,0);
@@ -99,6 +103,15 @@ async function main(){
             assert(await page.isEnabled('#cfg-two'));
             const music=await read(5);
             assert.equal(music.twoBit,'music');
+            if(prep){
+                assert.equal(await page.inputValue('#cfg-bandwidth'),'');
+                await page.selectOption('#cfg-bandwidth','14');
+                const fixed=await read(5);
+                assert.match(await page.innerText('#report'),/Vorverarbeitung · .*14 kHz/);
+                if(!fixed.candidates.some(r=>r.method&&r.winner))assert.deepEqual(fixed.adpxFile,music.adpxFile);
+                await page.selectOption('#cfg-bandwidth','');
+                assert.deepEqual((await read(5)).adpxFile,music.adpxFile);
+            }
             assert.match(music.name,/Klang/);
             if(version>=26){
                 assert(await page.isDisabled('#cfg-three'));
@@ -203,6 +216,18 @@ async function main(){
                             assert(advanced.pass.variableDepth);
                             assert(advanced.pass.depths[2]>0);
                             assert.match(advanced.name,/Pfadvielfalt.*variable Tiefe/);
+                            if(prep){
+                                await page.selectOption('#cfg-bandwidth','careful');
+                                await page.selectOption('#cfg-peaks','both');
+                                const test=await read(5);
+                                assert.equal(test.shape,advanced.shape);
+                                assert.equal(test.candidates.filter(r=>r.winner).length,1);
+                                assert.match(await page.innerText('#report'),/adaptive Bandbreite.*Spitzen abgesenkt.*Spitzen verteilt/);
+                                if(!test.candidates.some(r=>r.winner&&r.method))assert.deepEqual(test.adpxFile,advanced.adpxFile);
+                                await page.selectOption('#cfg-peaks','');
+                                await page.selectOption('#cfg-bandwidth','');
+                                assert.deepEqual((await read(5)).adpxFile,advanced.adpxFile);
+                            }
                             if(wave){
                                 assert.equal(await page.inputValue('#cfg-wavelet'),'');
                                 for(const id of ['coif1','db1']){
@@ -275,6 +300,10 @@ async function main(){
                         const legacy=await read(5);
                         assert(legacy.candidates.every(c=>!c.model31));
                         if(wave)assert(await page.isDisabled('#cfg-wavelet'));
+                        if(prep){
+                            assert(await page.isDisabled('#cfg-bandwidth'));
+                            assert(await page.isDisabled('#cfg-peaks'));
+                        }
                         assert.deepEqual(legacy.adpxFile,active.adpxFile);
                         assert.doesNotMatch(await page.innerText('#psy-values'),/ADPX-31.1/);
                         await page.selectOption('#cfg-model','report');
@@ -336,7 +365,7 @@ async function main(){
             assert(runs.some(r=>r.actualShape===256&&r.mix===.25&&r.predicted));
         }
         if(windows){
-            assert(runs.every(r=>r.revision===(wave?'32.1':model?'31.1':latest?'final':'b')));
+            assert(runs.every(r=>r.revision===(prep?'32.2':wave?'32.1':model?'31.1':latest?'final':'b')));
             if(latest)assert(runs.some(r=>r.diversity===2&&r.variableDepth&&r.metrics.adaptive.depths[2]>0));
             assert(runs.some(r=>r.windowBack===16&&r.metrics.adaptive?.windowBack===16));
             assert(runs.some(r=>r.windowBack==='auto'&&r.metrics.adaptive?.windowBack==='auto'));
@@ -349,6 +378,11 @@ async function main(){
                 const v=r.metrics.model31;
                 return v.version==='ADPX-31.1'&&v.ms>=0&&v.score===r.candidates.find(c=>c.winner).model31.score;
             }));
+        }
+        if(prep){
+            assert(runs.some(r=>r.bandwidth==='14'&&r.metrics.preparation.trials.length===1));
+            assert(runs.some(r=>r.bandwidth==='careful'&&r.peakMode==='both'&&r.metrics.preparation.trials.length===3));
+            assert(runs.filter(r=>!r.bandwidth&&!r.peakMode).every(r=>!r.metrics.preparation));
         }
         if(wave)for(const id of ['db1','coif1'])
             assert(runs.some(r=>r.wavelet===id&&r.metrics.adaptive?.wavelet?.filter===id));
@@ -368,11 +402,12 @@ async function main(){
             const {source,digest}=require('./adpx-bench.cjs');
             const history=runs.filter(r=>r.adaptive&&r.targeted&&r.metrics.adaptive).map(r=>({
                 bps:r.bps,shape:r.actualShape,back:r.windowBack,joins:r.joins,candidates:r.candidates.length,
+                bandwidth:r.bandwidth,peakMode:r.peakMode,selected:r.metrics.preparation?.selected,
                 wavelet:r.wavelet,waveReason:r.metrics.adaptive.wavelet?.reason,modelMode:r.modelMode,score31:r.metrics.model31?.score,diversity:r.diversity,variableDepth:r.variableDepth,ms:r.ms,snr:r.metrics.snr,model:r.metrics.psy.score,bytes:r.bytes
             }));
-            const data={version:tag,browser:browser.version(),workerSHA256:digest(source(model?Number(tag):latest?'30r':tag)),
+            const data={version:tag,browser:browser.version(),workerSHA256:digest(source(prep?tag:model?Number(tag):latest?'30r':tag)),
                 timing:'browser functional test with synthetic audio',history,errors};
-            require('node:fs').writeFileSync(wave?'tests/v32-ui.json':model?'tests/v31-ui.json':latest?'tests/v30-release-ui.json':'tests/v30-window-ui.json',JSON.stringify(data,null,2)+'\n');
+            require('node:fs').writeFileSync(prep?'tests/v32b-ui.json':wave?'tests/v32-ui.json':model?'tests/v31-ui.json':latest?'tests/v30-release-ui.json':'tests/v30-window-ui.json',JSON.stringify(data,null,2)+'\n');
         }
         console.log('PASS browser controls, bitstreams, ABX logic and JSON');
     }finally{await browser.close()}
