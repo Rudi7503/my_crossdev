@@ -1,0 +1,24 @@
+{
+  "version": "ADPX-31.1",
+  "anchors": {
+    "mask": 6.058350262,
+    "tone": 62927.83144,
+    "attack": 66943.60859,
+    "frequency": 49319.45237,
+    "space": 0.02687593044,
+    "tail": 673.7352236,
+    "noise": 0.005126739373
+  },
+  "workerSHA256": "fd969d21b60f52a5439397dedfa6e2d2367a1f93d34bb978dabc13bcaa8a0006",
+  "scripts": [
+    "051af72699854b0a918747307595430c42185238e883db95050542ab218207d8",
+    "65ec11c421ebe6a29ac9c38b17afd4828c06695bafd1e9285386a43b7724df65",
+    "f7255a0f6a06fbd7e499cccc710c0f67e6071f454f37e9fb5634db24a895191e"
+  ],
+  "rows": 100,
+  "higherOverall": 15,
+  "tonalComparisons": 20,
+  "csvSHA256": "007daafa50bf16b9c43c3be1ab30ab0c4ada6f39fdefbb9257d54f1112ba7a74",
+  "node": "v24.19.0",
+  "timing": "single evaluation after reference measurement, excludes legacy model"
+}

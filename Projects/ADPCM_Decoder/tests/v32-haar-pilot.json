@@ -1,0 +1,31 @@
+{
+  "rows": 25,
+  "filter": "haar/db1",
+  "pilot": true,
+  "calibration": 64,
+  "n": 4096,
+  "N": 64,
+  "hop": 8,
+  "rates": [
+    16000,
+    22050,
+    32000,
+    44100,
+    48000
+  ],
+  "names": [
+    "FFT",
+    "DWT",
+    "SWT",
+    "WPT",
+    "FFT+SWT"
+  ],
+  "seedCalibration": 4001,
+  "seedTest": 7229,
+  "workerSHA256": "fd969d21b60f52a5439397dedfa6e2d2367a1f93d34bb978dabc13bcaa8a0006",
+  "scriptSHA256": "81ae0d4557e32cad95e8063f7caa7d7c5dd3a8275b12614957e8b6600643518a",
+  "noiseSHA256": "d7d959bd17dea248b5ad41ecf58f32c5a7fe701bbef8149464650edfb14f99aa",
+  "csvSHA256": "77045eadd510f02f2a46a740303bb24ede9da55dcc0e5555e7b3832265519ef9",
+  "node": "v24.19.0",
+  "timing": "median of 5 batches of 8 blocks after analysis, kernel only"
+}

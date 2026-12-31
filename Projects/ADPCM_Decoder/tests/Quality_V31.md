@@ -2,6 +2,8 @@
 
 [Masterplan](Masterplan_V29_V40.md#v31) · [V30 und Testeinstellungen](Quality_V30_Final.md) · [FFT-Vergleich](v31-resolution.csv) · [Einsatztests](v31-attacks.csv) · [Vollständige Titel](v31-probe.csv) · [Vergleiche je Titel und Format](v31-probe-deltas.csv)
 
+**Fortsetzung** · Der [V31-Bericht zu E18 und E20](Quality_V31_Final.md) beschreibt das fertige Modell, die Browserfassung und den Vergleich der automatischen Auswahl. Dieser Bericht hält die vorangegangene Diagnose fest.
+
 **Zwischenstand** · Die neue JavaScript-Analyse arbeitet getrennt vom [Encoder V30](../Encoder_V30.html). Für die Versuche bleiben dessen Kandidatenwahl, Noise Shaping und bisherige Qualitätswerte unverändert. Die neuen Gewichte sind Versuchswerte. Ein normierter Hörtest und eine Kalibrierung an unabhängigen Titeln stehen aus.
 
 ## E16 · Zeitliche und spektrale Auflösung

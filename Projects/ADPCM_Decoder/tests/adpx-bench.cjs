@@ -32,8 +32,8 @@ function worker(script){
 }
 const base={sampleRate:44100,weightPre:1,filterIndex:-1,auto:false,adaptive:true,targeted:true,beam:12,refine:3};
 const windowColumns='window_back,ends,no_gain,extended,extension_won,other_end,overlaps,refreshed,back16,back32,back64,back128,back256,verify_ms';
-const isAdvanced=configs=>configs.some(([v])=>(v==='30c'||v==='30r'));
-const hasWindows=configs=>configs.some(([v])=>v==='30b'||(v==='30c'||v==='30r'));
+const isAdvanced=configs=>configs.some(([v])=>(v==='30c'||v==='30r'||v===31));
+const hasWindows=configs=>configs.some(([v])=>v==='30b'||(v==='30c'||v==='30r'||v===31));
 function columns(version){
     const {psyHeader}=require('./all-modes.cjs');
     const header='source,mode,start,frames,variant,requested,shape,bytes,ms,realtime,snr_db,segment_db,lp_snr_db,band_distance_db,peak,ms_clips,verify'+psyHeader+
@@ -81,7 +81,31 @@ function run({a,b,name,stage,configs,scripts,part,jobs,full,version,screen},writ
                     assert.equal(d.metrics.adaptive.score,out[0].metrics.adaptive.score);
                 }
             }
-            if(isAdvanced(configs)){
+            if(version===31){
+                assert.equal(out.length,2);
+                for(const [i,d] of out.entries()){
+                    if(configs[i][0]!==31)continue;
+                    assert.equal(d.modelMode,opts[i].modelMode);
+                    const w=d.results.filter(r=>r.winner);
+                    assert.equal(w.length,1);assert(w[0].allowed);
+                    assert.equal(w[0].model31.score,d.metrics.model31.score);
+                    assert.equal(w[0].shape,d.shape);
+                    const use31=d.modelMode==='select';
+                    for(const r of d.results){
+                        assert(Number.isFinite(r.model31.score));
+                        assert.equal(r.model31.version,'ADPX-31.1');
+                        assert.equal(r.selectionRating,use31?r.model31.score:r.rating);
+                    }
+                    const eligible=d.results.filter(r=>r.allowed);
+                    assert(eligible.every(r=>!w[0].warning||r.warning));
+                    assert(eligible.every(r=>r.warning!==w[0].warning||w[0].selectionRating<=r.selectionRating));
+                }
+                if(stage==='choice'){
+                    const facts=d=>d.results.map(r=>[r.shape,r.allowed,r.warning,r.psy.score,r.model31.score]);
+                    assert.deepEqual(facts(out[0]),facts(out[1]));
+                    if(out[0].shape===out[1].shape)assert.deepEqual(out[0].adpxFile,out[1].adpxFile);
+                }else assert.deepEqual(out[0].adpxFile,out[1].adpxFile);
+            }else if(isAdvanced(configs)){
                 if(stage==='10-states')assert.deepEqual(out[0].adpxFile,out[1].adpxFile);
                 if([4,5,6].includes(bps))for(const d of out.slice(1))assert.deepEqual(d.adpxFile,out[0].adpxFile);
             }else if(hasWindows(configs)){
@@ -129,6 +153,11 @@ function run({a,b,name,stage,configs,scripts,part,jobs,full,version,screen},writ
                     const depths=[2,4,6,8,12,16,32].map(h=>s.depths?.[h]||0);
                     row.push(s.diversity||0,s.duplicates||0,s.grouped||0,+!!s.variableDepth,...depths);
                 }
+                if(version===31){
+                    const v=m.model31;
+                    row.push(d.modelMode??'off',v?.score??'',v?.ms??'',d.results.length,d.results.filter(r=>r.allowed).length,
+                        v?.parts.tone.points??'',v?.parts.attack?.points??'',v?.parts.space?.points??'');
+                }
                 return row.map(v=>typeof v==='number'?+v.toFixed(7):v).join(',');
             });
             write({index:starts.indexOf(start)*modes.length+index,lines});
@@ -140,7 +169,8 @@ async function main(version,variants,screens=[],prepare=null){
     const stage=process.argv[2]||Object.keys(variants)[0],configs=variants[stage];
     assert(Object.hasOwn(variants,stage),'Unknown stage');
     const header=columns(version)+(hasWindows(configs)?','+windowColumns:'')+
-        (isAdvanced(configs)?',diversity,duplicates,grouped,variable_depth,d2,d4,d6,d8,d12,d16,d32':'');
+        (isAdvanced(configs)?',diversity,duplicates,grouped,variable_depth,d2,d4,d6,d8,d12,d16,d32':'')+
+        (version===31?',model_mode,score31,winner_model_ms,candidates,eligible,tone_points,attack_points,space_points':'');
     const full=stage.endsWith('-full'),jobs=full?Number(process.env.ADPX_JOBS||4):1;
     assert(Number.isInteger(jobs)&&jobs>=1&&jobs<=8);
     const scripts=Object.fromEntries(configs.map(([v])=>[v,source(v)]));

@@ -1,6 +1,6 @@
 # ADPX Studio – Masterplan V29 bis V40
 
-**Stand** · Alle 45 Entscheidungen sind bestätigt. [V30](../Encoder_V30.html) ist die aktuelle technisch geprüfte Fassung. [V29](../Encoder_V29.html) bleibt als Referenz verfügbar. Der [V30-Bericht](Quality_V30_Final.md) enthält Messwerte, Nachteile und Bedienung. Die [V31-Analyse](Quality_V31.md) trennt Vorgeräusche, Einsätze und Nachlauf und untersucht Höhen und Bass mit unterschiedlichen FFT-Fenstern. Die Kennungen E01–E45 beziehen sich auf die Entscheidungsrunden. Offene Kästchen kennzeichnen ausstehende Arbeiten, keine offenen Grundsatzfragen.
+**Stand** · Alle 45 Entscheidungen sind bestätigt. [V31](../Encoder_V31.html) ist die aktuelle technisch geprüfte Fassung. Sie zeigt die neue [Bewertung ADPX-31.1](Quality_V31_Final.md) und behält standardmäßig die Auswahl von [V30](../Encoder_V30.html) bei. [V32](Quality_V32.md) beginnt mit einem Wavelet-Vergleich für kurze Störungen. Die Kennungen E01–E45 beziehen sich auf die Entscheidungsrunden. Offene Kästchen kennzeichnen ausstehende Arbeiten, keine offenen Grundsatzfragen.
 
 **Ziel** · Die wahrgenommene Qualität bei gleicher Dateigröße verbessern, besonders bei 2 und 3 Bit. Zuerst wird die Suche verbessert. Danach folgen Wahrnehmungsmodell, Signalverarbeitung, Beschleunigung, Lernen und Bedienung. Der vorhandene Player muss die Dateien ohne Änderung dekodieren können.
 
@@ -127,12 +127,13 @@ Vor der Parameterabstimmung pro Format die V28-Referenz und Einstellungen festha
 
 ### Psychoakustik und gemeinsame Bewertung
 
-**Zwischenstand** · Die [FFT-Analyse](v31-resolution.cjs) vergleicht 90 Kombinationen aus Abtastrate, Fensterlänge und Bandzahl. Die [Einsatzanalyse](v31-attacks.cjs) ist an 80 künstlich eingebrachten Fehlern und Kontrollfällen sowie an [beiden Titeln in allen Formaten](v31-probe-deltas.csv) erprobt. E16 und E17 laufen als getrennte Diagnose. Die [Versuchsgewichte](Quality_V31.md) sind noch nicht kalibriert. Die Auswahl im Encoder bleibt bis zur gemeinsamen Bewertung unverändert.
+**Technischer Stand** · [ADPX Studio V31](../Encoder_V31.html) verbindet [FFT- und Einsatzanalyse](Quality_V31.md) mit der [Bewertung rekonstruierter Kandidaten](Quality_V31_Final.md). Die Auswahl nach ADPX-31.1 bleibt ein zuschaltbarer Versuch. Im Vergleich der Shaping-Profile ist der unabhängige gewichtete Fehler in 13 Ausschnitten niedriger und in 13 höher. [Serielle Messung](v31-timing.csv) · [Vollständige Titel](v31-score-deltas.csv).
 
 - [x] **E16** · FFT-Fenster mit 128, 256, 512, 1.024, 2.048 und 4.096 Samples sowie 32, 48 und 64 Bändern vergleichen. Kurze Fenster für Einsätze, lange für Bass und stationäre Töne. Die zeitlichen Mittelpunkte ausrichten und die Auswertung an die tatsächliche Abtastrate anpassen.
 - [x] **E17** · Vor, während und nach einem Einsatz getrennt bewerten. Vorgeräusche stark gewichten, den eigentlichen Impuls erhalten und nach dem Einsatz die zulässige Maskierung kontrolliert abklingen lassen. Die Zeitfenster in Millisekunden definieren und je Abtastrate in Samples umrechnen.
-- [ ] **E18** · Periodische Fehlermuster, stabile Pfeiftöne und Harmonische gegen breitbandige Fehler gleicher Energie testen. Zunächst zur Bewertung vollständig rekonstruierter Kandidaten nutzen. Erst danach eine kostengünstige Näherung in die Pfadauswahl einbauen.
-- [ ] **E20** · Ein versioniertes ADPX-Modell aufbauen. Die Einzelmaße anhand fester Testsignale auf eine vergleichbare Skala bringen. Fehlende Größen auslassen und die verbleibenden Gewichte auf 100 % normieren. Vergleichswerte aus V28 mit unveränderter alter Bewertungsfunktion weiterführen.
+- [x] **E18 · Messung** · Periodische Fehlermuster, stabile Pfeiftöne und Harmonische gegen breitbandige Fehler gleicher Energie testen. Vollständig rekonstruierte Kandidaten vergleichen. [100 synthetische Fälle](v31-cases.csv).
+- [ ] **E18 · Pfadsuche** · Eine kostengünstige Näherung erst nach Prüfung der widersprüchlichen Profilvergleiche und der Hörbarkeit in die Pfadauswahl einbauen.
+- [x] **E20** · Ein versioniertes ADPX-Modell aufbauen. Die Einzelmaße anhand fester Testsignale auf eine vergleichbare Skala bringen. Fehlende Größen auslassen und die verbleibenden Gewichte auf 100 % normieren. Vergleichswerte aus V28 mit unveränderter alter Bewertungsfunktion weiterführen.
 
 | Anteil | Startgewicht |
 | --- | ---: |
@@ -149,6 +150,8 @@ Vor der Parameterabstimmung pro Format die V28-Referenz und Einstellungen festha
 ## V32
 
 ### Wavelets und optionale Signalvorverarbeitung
+
+**Zwischenstand** · Die [ersten Haar-Tests](Quality_V32.md) vergleichen FFT, DWT, SWT, Wavelet-Pakete und FFT kombiniert mit SWT an 640 künstlichen Störungen sowie 320 Kontrollblöcken. [Messwerte](v32-haar.csv). Die Audioausgabe bleibt unverändert.
 
 - [ ] **E21** · Erst die reine Fehleranalyse testen. FFT allein gegen DWT, stationäre Wavelet-Transformation (SWT), Wavelet-Pakete und Kombinationen vergleichen. Haar, Daubechies 4/6/8, Symlets, Coiflets und biorthogonale Filter mit eindeutiger Filterkennung prüfen. Messgrößen sind Treffer bei Einsätzen, Fehlalarme, Empfindlichkeit gegenüber einer Verschiebung um ein Sample, Zeit und Speicher. Grundlagen liefern [adaptive Wavelet-Pakete für Audio](https://www.sciencedirect.com/science/article/abs/pii/S0165168402004899) und die [SWT-Dokumentation](https://pywavelets.readthedocs.io/en/stable/ref/swt-stationary-wavelet-transform.html). Die Umsetzung erfolgt lokal im Encoder.
 - [ ] **E07** · Original-PCM unverändert halten. Jede Vorverarbeitung separat abschaltbar machen und als eigenen Kandidaten gegen die unverarbeitete Kodierung antreten lassen. Für die Qualitätsprüfung immer dieselbe ursprüngliche Quelle, Kanalzahl und Zeitachse verwenden.
@@ -287,8 +290,8 @@ Der [Player](../ADPCM_Decoder.c#L424-L454) liest die Rate und bildet die Periode
 | --- | :---: | :---: | :---: | :---: |
 | V29 | [✓ Encoder](../Encoder_V29.html) | [✓ 18 Formate](v29-summary.csv) | [✓ Browser](v24-ui.cjs) | [✓ Bericht](Quality_V29.md) |
 | V30 | [✓ Encoder](../Encoder_V30.html) | [✓ 18 Formate](v30-adaptive-summary.csv) | [✓ Browser](v30-release-ui.json) | [✓ Bericht](Quality_V30_Final.md) |
-| V31 | [E16 und E17](v31-attacks.cjs) | [Diagnose in 18 Formaten](v31-probe-deltas.csv) | ☐ | [Zwischenbericht](Quality_V31.md) |
-| V32 | ☐ | ☐ | ☐ | ☐ |
+| V31 | [✓ Encoder](../Encoder_V31.html) | [✓ 18 Formate](v31-summary.csv) | [✓ Browser](v31-ui.json) | [✓ Bericht](Quality_V31_Final.md) |
+| V32 | [Haar-Analyse](v32-haar.cjs) | [Synthetische Versuche](v32-haar.csv) | ☐ | [Zwischenbericht](Quality_V32.md) |
 | V33 | ☐ | ☐ | ☐ | ☐ |
 | V34 | ☐ | ☐ | ☐ | ☐ |
 | V35 | ☐ | ☐ | ☐ | ☐ |
