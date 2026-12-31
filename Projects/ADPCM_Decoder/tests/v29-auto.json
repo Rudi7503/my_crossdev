@@ -1,0 +1,9 @@
+{
+  "decoded": 744,
+  "probes": 252,
+  "cases": 108,
+  "workerSHA256": "19ad81435ca016e02e92b481138cd6ab8fd59bdaa38777cccaf83b7833a5fde4",
+  "csvSHA256": "0064eb4339695837879229d1ef12fe5ef58eca8a731c8d58e5ef2cbb239f67ab",
+  "browser": "159.0.8154.113",
+  "timing": "functional test including independent verification, not benchmark"
+}

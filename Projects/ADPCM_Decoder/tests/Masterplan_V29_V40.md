@@ -1,10 +1,10 @@
 # ADPX Studio – Masterplan V29 bis V40
 
-**Stand** · Alle 45 Entscheidungen sind bestätigt. [V28](../Encoder_V28.html) ist die letzte implementierte Referenz dieses Plans. V29 bis V40 sind geplante, einzeln nutzbare Versionen. Die Kennungen E01–E45 beziehen sich auf die Entscheidungsrunden. Offene Kästchen kennzeichnen ausstehende Arbeiten, keine offenen Grundsatzfragen.
+**Stand** · Alle 45 Entscheidungen sind bestätigt. [V29](../Encoder_V29.html) ist die aktuelle geprüfte Referenz. Für [V30](Quality_V30.md) gibt es einen ersten Versuch zur Nachsuche. Die weiteren Versionen sind geplant. Die Kennungen E01–E45 beziehen sich auf die Entscheidungsrunden. Offene Kästchen kennzeichnen ausstehende Arbeiten, keine offenen Grundsatzfragen.
 
 **Ziel** · Die wahrgenommene Qualität bei gleicher Dateigröße verbessern, besonders bei 2 und 3 Bit. Zuerst wird die Suche verbessert. Danach folgen Wahrnehmungsmodell, Signalverarbeitung, Beschleunigung, Lernen und Bedienung. Der vorhandene Player muss die Dateien ohne Änderung dekodieren können.
 
-**Erster Arbeitsauftrag** · V28 reproduzieren. Dann in der normalen Zweischritt-Vorausschau die Fehlerrückführung für 2 und 3 Bit korrekt weiterführen. Den Effekt bei sonst unveränderten Parametern messen. Erst danach die Shaping-Koeffizienten ändern.
+**Ausgangspunkt für V29** · V28 reproduzieren. Dann in der normalen Zweischritt-Vorausschau die Fehlerrückführung für 2 und 3 Bit korrekt weiterführen. Den Effekt bei sonst unveränderten Parametern messen. Erst danach die Shaping-Koeffizienten ändern.
 
 [Messplan](#messplan) · [V29](#v29) · [V30](#v30) · [V31](#v31) · [V32](#v32) · [V33](#v33) · [V34](#v34) · [V35](#v35) · [V36](#v36) · [V37](#v37) · [V38](#v38) · [V39](#v39) · [V40](#v40) · [Freigabe](#freigabe)
 
@@ -98,19 +98,23 @@ Vor der Parameterabstimmung pro Format die V28-Referenz und Einstellungen festha
 
 ### Rückgekoppelte Vorausschau und Noise Shaping
 
+**Ergebnis** · [V29 mit Messbericht](Quality_V29.md) und [Vergleich aller 18 Formate](v29-summary.csv). Der Hörvergleich steht aus. Die Vorausschau und die Versuchsfilter sind wählbar. Die Voreinstellungen bleiben unverändert.
+
 **Start** · [V28](../Encoder_V28.html) als Referenz unverändert lassen. Kandidaten in `experiments/` getrennt testen. Die vorhandenen [Profiltests](v28-profiles.cjs), [Zeitmessungen](v27-timing.cjs) und [Volltests](v24-full.cjs) versionsfähig erweitern. Mit deaktivierten Neuerungen muss der Vergleich gegen V28 bytegleich sein.
 
-- [ ] **29.1** · Den [Vorversuch](Plan_V29.md#vorversuch-zur-vorausschau) bei Feedback 2. Ordnung reproduzieren. In `search()` für jeden möglichen ersten Folgecode PCM, Index und Zielfehler fortschreiben. Daraus das zweite Ziel mit den Koeffizienten 0,55 und −0,12 berechnen. Echte Pfadzustände unverändert lassen und Prognosekosten nur zur Rangfolge verwenden. Vorbild ist die rekursive Suche in [ADPCM-XQ](https://github.com/dbry/adpcm-xq/blob/master/adpcm-lib.c).
-- [ ] **29.2** · Eine unabhängige vollständige Rechnung über 16 Codepaare bei 2 Bit und 64 bei 3 Bit aufbauen. Jeden besuchten Pfad gegen diese Rechnung prüfen. Den Verlust durch eingeschränkte Vorauswahl getrennt messen. Anschließend dynamische Gewichte, zweite Verzögerung und FFT-Maske aus der ursprünglichen Zeitposition übernehmen. Andere Bitbreiten einzeln untersuchen.
-- [ ] **E09** · Einen festen Anteil mit einem signalabhängigen Anteil mischen. Zunächst 0, 25, 50, 75 und 100 % dynamischen Anteil vergleichen. Gewichte pro Kanal glätten, bei Stille und plötzlichen Einsätzen vorsichtig absenken. Dieselbe Gewichtskurve bei Hauptsuche, Vorschau und Nachsuche verwenden. Die [DAFx-Arbeit über ADPCM und Fehlerrückführung](https://dafx.de/paper-archive/2008/papers/dafx08_40.pdf) liefert den Forschungsansatz.
-- [ ] **E19** · Ordnungen 1 und 2 als Kontrolle, danach 3 und 4, schließlich 6 und 8 in Master und Extrem testen. Alle benötigten Restfehler im Pfad und an der Blockgrenze sichern. Zunächst konservative Koeffizientenbegrenzung, Impuls- und Dauertontests, Überlauf- und Schwingungserkennung einsetzen. Bei instabilem Profil die Variante verwerfen und ein geprüftes aktives Profil anbieten. Die tatsächlich verwendete Ordnung im Log ausweisen.
-- [ ] **E03** · Feste Profilwahl, bestehende Automatik einschließlich „Aus“ und neue „Automatik mit Shaping“ getrennt anbieten. Letztere darf nur aktive Profile ausgeben. Beide Feedback-Profile in den Vergleich aufnehmen. Die neutrale Fassung bleibt interne Messreferenz. Erst Kandidatenliste, dann SNR-Grenze, danach Rangformel einzeln testen. Für 4 und 5 Bit die bisherige 1-dB-Grenze gegen 1,25 und 1,5 dB vergleichen. Keine pauschale Lockerung für 6 Bit. Scheitern alle aktiven Kandidaten an harten Prüfungen, den Grund anzeigen und keinen ungültigen Stream freigeben.
+- [x] **29.1** · Den [Vorversuch](Plan_V29.md#vorversuch-zur-vorausschau) bei Feedback 2. Ordnung reproduzieren. In `search()` für jeden möglichen ersten Folgecode PCM, Index und Zielfehler fortschreiben. Daraus das zweite Ziel mit den Koeffizienten 0,55 und −0,12 berechnen. Echte Pfadzustände unverändert lassen und Prognosekosten nur zur Rangfolge verwenden. Vorbild ist die rekursive Suche in [ADPCM-XQ](https://github.com/dbry/adpcm-xq/blob/master/adpcm-lib.c).
+- [x] **29.2** · Eine unabhängige vollständige Rechnung über 16 Codepaare bei 2 Bit und 64 bei 3 Bit aufbauen. Jeden besuchten Pfad gegen diese Rechnung prüfen. Den Verlust durch eingeschränkte Vorauswahl getrennt messen. Anschließend dynamische Gewichte, zweite Verzögerung und FFT-Maske aus der ursprünglichen Zeitposition übernehmen. Andere Bitbreiten einzeln untersuchen.
+- [x] **E09** · Einen festen Anteil mit einem signalabhängigen Anteil mischen. Zunächst 0, 25, 50, 75 und 100 % dynamischen Anteil vergleichen. Gewichte pro Kanal glätten, bei Stille und plötzlichen Einsätzen vorsichtig absenken. Dieselbe Gewichtskurve bei Hauptsuche, Vorschau und Nachsuche verwenden. Die [DAFx-Arbeit über ADPCM und Fehlerrückführung](https://dafx.de/paper-archive/2008/papers/dafx08_40.pdf) liefert den Forschungsansatz.
+- [x] **E19** · Ordnungen 1 und 2 als Kontrolle, danach 3 und 4, schließlich 6 und 8 in Master und Extrem testen. Alle benötigten Restfehler im Pfad und an der Blockgrenze sichern. Zunächst konservative Koeffizientenbegrenzung, Impuls- und Dauertontests, Überlauf- und Schwingungserkennung einsetzen. Bei instabilem Profil die Variante verwerfen und ein geprüftes aktives Profil anbieten. Die tatsächlich verwendete Ordnung im Log ausweisen.
+- [x] **E03** · Feste Profilwahl, bestehende Automatik einschließlich „Aus“ und neue „Automatik mit Shaping“ getrennt anbieten. Letztere darf nur aktive Profile ausgeben. Beide Feedback-Profile in den Vergleich aufnehmen. Die neutrale Fassung bleibt interne Messreferenz. Erst Kandidatenliste, dann SNR-Grenze, danach Rangformel einzeln testen. Für 4 und 5 Bit die bisherige 1-dB-Grenze gegen 1,25 und 1,5 dB vergleichen. Keine pauschale Lockerung für 6 Bit. Scheitern alle aktiven Kandidaten an harten Prüfungen, den Grund anzeigen und keinen ungültigen Stream freigeben.
 
 **Abnahme** · In den [36 Volltests mit Feedback 2. Ordnung](all-modes-v28-feedback2.csv) fällt der SNR für alle zwölf 4- und 5-Bit-Fälle gegenüber der [neutralen Referenz](all-modes-v27-final.csv) um mehr als 1 dB. Für jeden dieser Fälle muss das neue Protokoll zeigen, welcher Kandidat gewinnt und warum. Bei 3 Bit bleibt die interne Klanggewichtung Pflichtvergleich. Die Option mit garantiert aktivem Shaping muss auch in Kombination mit Stereo-Automatik aktiv bleiben. Bei Post-Gewichtung den bisherigen Rückfall auf die reguläre Suche kenntlich machen.
 
 ## V30
 
 ### Adaptive Trellis-Suche und gezielte Nachoptimierung
+
+**Zwischenstand** · Die [Versuchsversion](../experiments/Encoder_V30.html) prüft 1, 2 oder 4 mögliche Anschlüsse. [Erste Ergebnisse](Quality_V30.md) zu E13, der 3-Bit-Vorauswahl und den Elternindizes bis 2.048. Die größeren Suchbreiten bleiben im Testskript. Überlappungen und mehrere Endpfade stehen noch aus.
 
 - [ ] **E11** · Je nach Schwierigkeit 2, 4, 6, 8, 12, 16 und bis zu 32 Folgesamples betrachten. Zuerst gute Pfade finden. Nur mit nachweisbarer Kostenschranke endgültig verwerfen, ansonsten die besten Pfade innerhalb des Budgets weiterverfolgen. Die begrenzte Suche als Näherung kennzeichnen. Kurze Folgen gegen vollständige Suche prüfen.
 - [ ] **Verschiedene Pfade erhalten** · Gleiche PCM-Werte mit unterschiedlichen Schrittindizes oder Fehlerhistorien können unterschiedliche Fortsetzungen haben. Den verfügbaren Platz nach E12 auf unterschiedliche Zustände verteilen. Bei mehr als 256 Pfaden ausreichend breite Elternindizes verwenden. Grenzfälle 255, 256, 257, 512 und 2.048 sowie Speicherverbrauch testen.
@@ -279,8 +283,8 @@ Der [Player](../ADPCM_Decoder.c#L424-L454) liest die Rate und bildet die Periode
 
 | Version | Implementiert | Formate und Qualität geprüft | Browser geprüft | Bericht und Veröffentlichung |
 | --- | :---: | :---: | :---: | :---: |
-| V29 | ☐ | ☐ | ☐ | ☐ |
-| V30 | ☐ | ☐ | ☐ | ☐ |
+| V29 | [✓ Encoder](../Encoder_V29.html) | [✓ 18 Formate](v29-summary.csv) | [✓ Browser](v24-ui.cjs) | [✓ Bericht](Quality_V29.md) |
+| V30 | [Teilversuch](../experiments/Encoder_V30.html) | [Anschlüsse](v30-01-4-full.csv) | [Teilversuch](v24-ui.cjs) | [Zwischenbericht](Quality_V30.md) |
 | V31 | ☐ | ☐ | ☐ | ☐ |
 | V32 | ☐ | ☐ | ☐ | ☐ |
 | V33 | ☐ | ☐ | ☐ | ☐ |

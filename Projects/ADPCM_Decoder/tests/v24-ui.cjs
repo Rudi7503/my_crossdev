@@ -23,13 +23,15 @@ function diagnostic(){
 }
 async function main(){
     const version=Number(process.env.ADPX_VERSION||24);
-    assert([24,25,26,27,28].includes(version));
+    assert([24,25,26,27,28,29,30].includes(version));
     const browser=await chromium.launch({channel:'chrome',headless:true});
     try{
         const page=await browser.newPage(), errors=[];
         page.on('pageerror',err=>errors.push(err.message));
         page.setDefaultTimeout(120000);
-        await page.goto(pathToFileURL(path.resolve('Encoder_V'+version+'.html')).href);
+        const filename='Encoder_V'+version+'.html';
+        const candidate=path.resolve('experiments',filename);
+        await page.goto(pathToFileURL(version>=29&&require('node:fs').existsSync(candidate)?candidate:path.resolve(filename)).href);
         await page.selectOption('#cfg-bps','6');
         await page.setInputFiles('#audio-upload',process.argv[2]||diagnostic());
         async function read(count){
@@ -39,7 +41,7 @@ async function main(){
                 const pcm=a=>Array.from(a,x=>Math.max(-32768,Math.min(32767,Math.round(x*32768))));
                 return {bps:h.bps,channels,arrL:pcm(originalL),arrR:pcm(originalR),sampleRate,count:h.frames,
                     adpxFile:Array.from(h.adpxFile),fpgaL_raw:Array.from(h.lRaw),fpgaR_raw:Array.from(h.rRaw),
-                    name:h.name,pass:h.metrics.adaptive,adaptive:h.adaptive,targeted:h.targeted,twoBit:h.twoBit,threeBit:h.threeBit,twoDepth:h.twoDepth,shape:h.actualShape,refine:h.refine,candidates:h.candidates,ms:h.ms,snr:h.metrics.snr};
+                    name:h.name,predicted:h.predicted,mix:h.mix,pass:h.metrics.adaptive,adaptive:h.adaptive,targeted:h.targeted,twoBit:h.twoBit,threeBit:h.threeBit,twoDepth:h.twoDepth,shape:h.actualShape,refine:h.refine,candidates:h.candidates,ms:h.ms,snr:h.metrics.snr};
             });
             row.adpxFile=Uint8Array.from(row.adpxFile);
             verify(row,row);
@@ -172,6 +174,46 @@ async function main(){
                 await page.uncheck('#auto');
                 await page.selectOption('#cfg-bps','53');
                 await page.selectOption('#cfg-dns','1024');
+                if(version>=29){
+                    assert(await page.isEnabled('#predict-feedback'));
+                    await page.check('#predict-feedback');
+                    if(version>=30){
+                        assert(await page.isVisible('#join-row'));
+                        await page.selectOption('#cfg-joins','4');
+                    }
+                    for(const shape of [256,3,4,6,8,4097,8192]){
+                        await page.selectOption('#cfg-dns',String(shape));
+                        if(shape===256){
+                            await page.selectOption('#cfg-mix','0.25');
+                            assert(await page.isVisible('#mix-row'));
+                        }
+                        const r=await read(5);
+                        assert(r.adaptive&&r.candidates.filter(c=>c.winner).length===1);
+                        if(version>=30&&r.shape){
+                            assert.equal(r.pass.maxJoins,4);
+                            assert.equal(r.pass.tested,r.pass.noJoin+r.pass.noValidJoin+r.pass.proposed);
+                        }
+                        if(shape<4096){
+                            assert.equal(r.shape,shape);
+                            assert(r.predicted);
+                        }else{
+                            assert.equal(r.candidates.length,7);
+                            assert(r.candidates.every(c=>Array.isArray(c.reasons)&&c.timeMs>0));
+                            if(shape===8192)assert(r.shape>0&&r.predicted);
+                        }
+                        if(shape===256)assert.equal(r.mix,.25);
+                    }
+                    await page.selectOption('#cfg-bps','4');
+                    await page.check('#auto');
+                    const active=await read(5);
+                    assert.equal(active.candidates.length,21);
+                    assert(active.shape>0&&active.candidates.every(c=>c.shape||!c.allowed));
+                    await page.uncheck('#auto');
+                    await page.selectOption('#cfg-bps','53');
+                    await page.uncheck('#predict-feedback');
+                    await page.selectOption('#cfg-dns','1024');
+                    assert(await page.isHidden('#mix-row'));
+                }
                 await page.selectOption('#cfg-filter','0');
                 await page.selectOption('#cfg-weight','0.7');
                 const post=await read(5);
@@ -213,6 +255,10 @@ async function main(){
         if(version>=28){
             assert(runs.some(r=>r.adaptive&&r.actualShape===2048&&r.metrics.adaptive.shape===2048));
             assert(runs.some(r=>r.adaptive&&r.candidates.length===12&&r.candidates.every(c=>c.adaptive)));
+        }
+        if(version>=29){
+            assert(runs.some(r=>r.dnsFlags===8192&&r.actualShape>0&&r.candidates.length===21));
+            assert(runs.some(r=>r.actualShape===256&&r.mix===.25&&r.predicted));
         }
         if(version===24)assert.equal(runs.length,4);
         else if(version===25)assert.deepEqual(runs.filter(r=>r.bps===2).map(r=>r.twoBit),['music','snr','classic']);

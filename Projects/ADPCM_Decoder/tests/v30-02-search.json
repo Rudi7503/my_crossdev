@@ -1,0 +1,88 @@
+{
+  "stage": "02-search",
+  "base": {
+    "sampleRate": 44100,
+    "weightPre": 1,
+    "filterIndex": -1,
+    "auto": false,
+    "adaptive": true,
+    "targeted": true,
+    "beam": 12,
+    "refine": 3
+  },
+  "configs": [
+    [
+      30,
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4
+      }
+    ],
+    [
+      30,
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "allLevels": true
+      }
+    ],
+    [
+      30,
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "secondBeam": 32
+      }
+    ],
+    [
+      30,
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "secondBeam": 64
+      }
+    ],
+    [
+      30,
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "secondBeam": 128
+      }
+    ]
+  ],
+  "jobs": 1,
+  "seed": null,
+  "node": "v24.19.0",
+  "browser": "159.0.8154.113",
+  "platform": "win32",
+  "backend": "JavaScript",
+  "workerSHA256": {
+    "30": "112c4b55ae687acd96d9c76c29876c448183d55777783837764f9bc8df440380"
+  },
+  "configSHA256": "2b3e7715a13c00dd754aac22bd1e3fcf97304fd3ab86ae43a64fc60099e0299c",
+  "timing": "screen, warm 1x, single run",
+  "memory": "process RSS after verification, shared across parallel jobs",
+  "sources": {
+    "Kakao_bei_Lotte": {
+      "frames": 1357056,
+      "mp3SHA256": "b4023cdc71014025dd967f1ad3ecd59fb07e63100eaa547af75910988f609ec0"
+    },
+    "Satt_und_stolz": {
+      "frames": 1357056,
+      "mp3SHA256": "14a0f4e9bd99bbf8371f97d0ae2c2db347876b77ac97e1726d672f99bbca58fb"
+    }
+  },
+  "rows": 540,
+  "csvSHA256": "b7c2047819f415aba38dceae51fa78a76d974373967f019119e062963af8585e"
+}

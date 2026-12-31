@@ -1,0 +1,9 @@
+{
+  "workerSHA256": "112c4b55ae687acd96d9c76c29876c448183d55777783837764f9bc8df440380",
+  "frames": 48,
+  "bits": 2,
+  "inputSHA256": "897d2be92b7cb984cc9843ee73938422a3a0aed06e5180f6fa521eb1efa1c429",
+  "csvSHA256": "7dc4f922a5ac46a1155709892217e4f4f46ed241a84ca8f15b9deb1da9a9dbee",
+  "timing": "synthetic, instrumented, single run",
+  "memory": "parent and code trace arrays for one channel"
+}

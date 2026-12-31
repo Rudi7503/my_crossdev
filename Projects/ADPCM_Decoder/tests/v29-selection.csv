@@ -1,0 +1,217 @@
+source,mode,policy,snr_limit,penalty,shape,snr_db,weighted_dbfs,psy_score,warning,feedback2_reasons
+Kakao_bei_Lotte,2Mono,old,1,0.08,0,21.0907978,-29.8988668,7.1294992,0,excluded
+Kakao_bei_Lotte,2LR,old,1,0.08,0,21.2095043,-29.7019635,7.1521639,0,excluded
+Kakao_bei_Lotte,2MS,old,1,0.08,0,21.2232944,-29.6803968,7.1268314,0,excluded
+Kakao_bei_Lotte,3Mono,old,1,0.08,0,26.6031252,-37.013911,4.1608608,0,excluded
+Kakao_bei_Lotte,3LR,old,1,0.08,0,26.71698,-36.803237,4.1724517,0,excluded
+Kakao_bei_Lotte,3MS,old,1,0.08,0,26.7402537,-36.7742494,4.1646392,0,excluded
+Kakao_bei_Lotte,4Mono,old,1,0.08,0,32.2172817,-40.1226345,2.6936753,0,excluded
+Kakao_bei_Lotte,4LR,old,1,0.08,0,32.3399905,-39.8798827,2.7034184,0,excluded
+Kakao_bei_Lotte,4MS,old,1,0.08,0,32.3475885,-39.9247812,2.6912743,0,excluded
+Kakao_bei_Lotte,5Mono,old,1,0.08,0,37.1868963,-45.376065,1.351704,0,excluded
+Kakao_bei_Lotte,5LR,old,1,0.08,0,37.3032146,-45.1910156,1.3687098,0,excluded
+Kakao_bei_Lotte,5MS,old,1,0.08,0,37.3076979,-45.1903644,1.3611804,0,excluded
+Kakao_bei_Lotte,6Mono,old,1,0.08,0,41.4150616,-49.9191873,0.6830382,0,excluded
+Kakao_bei_Lotte,6LR,old,1,0.08,0,41.5110923,-49.696734,0.6865137,0,excluded
+Kakao_bei_Lotte,6MS,old,1,0.08,0,41.4581638,-49.6772701,0.6765691,0,excluded
+Kakao_bei_Lotte,32MS,old,1,0.08,0,26.2327954,-35.9929215,4.5679601,0,excluded
+Kakao_bei_Lotte,42MS,old,1,0.08,0,30.359511,-38.2601114,3.5534985,0,excluded
+Kakao_bei_Lotte,53MS,old,1,0.08,0,35.5506997,-44.0405453,1.8183921,0,excluded
+Satt_und_stolz,2Mono,old,1,0.08,0,20.5610936,-29.3483185,6.7728856,0,excluded
+Satt_und_stolz,2LR,old,1,0.08,0,20.5962815,-28.9765956,6.8480473,0,excluded
+Satt_und_stolz,2MS,old,1,0.08,0,20.5914437,-28.9418191,6.8188747,0,excluded
+Satt_und_stolz,3Mono,old,1,0.08,0,26.133007,-36.4601382,3.8691453,0,excluded
+Satt_und_stolz,3LR,old,1,0.08,0,26.1276211,-36.0510362,3.9368923,0,excluded
+Satt_und_stolz,3MS,old,1,0.08,0,26.1541713,-36.0485679,3.8972738,0,excluded
+Satt_und_stolz,4Mono,old,1,0.08,0,31.7604813,-39.6960316,2.4288894,0,excluded
+Satt_und_stolz,4LR,old,1,0.08,0,31.7649162,-39.2895307,2.4628832,0,excluded
+Satt_und_stolz,4MS,old,1,0.08,0,31.7823626,-39.3279352,2.4474501,0,excluded
+Satt_und_stolz,5Mono,old,1,0.08,0,36.7074694,-44.993285,1.1805835,0,excluded
+Satt_und_stolz,5LR,old,1,0.08,0,36.7241395,-44.6132866,1.2226322,0,excluded
+Satt_und_stolz,5MS,old,1,0.08,0,36.7283915,-44.5879071,1.1995318,0,excluded
+Satt_und_stolz,6Mono,old,1,0.08,0,40.8798199,-49.4993242,0.5672409,0,excluded
+Satt_und_stolz,6LR,old,1,0.08,0,40.8900992,-49.0866148,0.615212,0,excluded
+Satt_und_stolz,6MS,old,1,0.08,0,40.8844718,-49.1050584,0.5978612,0,excluded
+Satt_und_stolz,32MS,old,1,0.08,0,25.2946266,-34.7343629,4.5284413,0,excluded
+Satt_und_stolz,42MS,old,1,0.08,0,28.7091316,-36.6457963,3.7109103,0,excluded
+Satt_und_stolz,53MS,old,1,0.08,0,33.9655227,-42.7200927,1.8814774,0,excluded
+Kakao_bei_Lotte,2Mono,profiles,1,0.08,0,21.0907978,-29.8988668,7.1294992,0,Spitzenfehler
+Kakao_bei_Lotte,2LR,profiles,1,0.08,0,21.2095043,-29.7019635,7.1521639,0,
+Kakao_bei_Lotte,2MS,profiles,1,0.08,0,21.2232944,-29.6803968,7.1268314,0,Spitzenfehler
+Kakao_bei_Lotte,3Mono,profiles,1,0.08,0,26.6031252,-37.013911,4.1608608,0,Spitzenfehler
+Kakao_bei_Lotte,3LR,profiles,1,0.08,0,26.71698,-36.803237,4.1724517,0,
+Kakao_bei_Lotte,3MS,profiles,1,0.08,0,26.7402537,-36.7742494,4.1646392,0,Spitzenfehler
+Kakao_bei_Lotte,4Mono,profiles,1,0.08,1,31.4418678,-41.4715501,2.5495305,0,Spitzenfehler|SNR
+Kakao_bei_Lotte,4LR,profiles,1,0.08,1,31.5774813,-41.254186,2.6147137,0,Spitzenfehler|SNR
+Kakao_bei_Lotte,4MS,profiles,1,0.08,1,31.5885952,-41.2313167,2.5783553,0,Spitzenfehler|SNR
+Kakao_bei_Lotte,5Mono,profiles,1,0.08,1,36.3525337,-46.8234434,1.2832328,0,SNR
+Kakao_bei_Lotte,5LR,profiles,1,0.08,0,37.3032146,-45.1910156,1.3687098,0,Vorgeräusch|SNR
+Kakao_bei_Lotte,5MS,profiles,1,0.08,0,37.3076979,-45.1903644,1.3611804,0,Spitzenfehler|Vorgeräusch|SNR
+Kakao_bei_Lotte,6Mono,profiles,1,0.08,0,41.4150616,-49.9191873,0.6830382,0,Spitzenfehler|segmentaler SNR|Vorgeräusch|SNR
+Kakao_bei_Lotte,6LR,profiles,1,0.08,0,41.5110923,-49.696734,0.6865137,0,segmentaler SNR|Vorgeräusch|SNR
+Kakao_bei_Lotte,6MS,profiles,1,0.08,0,41.4581638,-49.6772701,0.6765691,0,segmentaler SNR|Vorgeräusch|SNR
+Kakao_bei_Lotte,32MS,profiles,1,0.08,0,26.2327954,-35.9929215,4.5679601,0,Spitzenfehler
+Kakao_bei_Lotte,42MS,profiles,1,0.08,0,30.359511,-38.2601114,3.5534985,0,
+Kakao_bei_Lotte,53MS,profiles,1,0.08,0,35.5506997,-44.0405453,1.8183921,0,
+Satt_und_stolz,2Mono,profiles,1,0.08,0,20.5610936,-29.3483185,6.7728856,0,
+Satt_und_stolz,2LR,profiles,1,0.08,0,20.5962815,-28.9765956,6.8480473,0,
+Satt_und_stolz,2MS,profiles,1,0.08,0,20.5914437,-28.9418191,6.8188747,0,
+Satt_und_stolz,3Mono,profiles,1,0.08,0,26.133007,-36.4601382,3.8691453,0,
+Satt_und_stolz,3LR,profiles,1,0.08,0,26.1276211,-36.0510362,3.9368923,0,schlechtestes Prozent
+Satt_und_stolz,3MS,profiles,1,0.08,0,26.1541713,-36.0485679,3.8972738,0,schlechtestes Prozent
+Satt_und_stolz,4Mono,profiles,1,0.08,256,31.0444222,-41.2013311,2.3580515,0,SNR
+Satt_und_stolz,4LR,profiles,1,0.08,0,31.7649162,-39.2895307,2.4628832,0,Vorgeräusch|SNR
+Satt_und_stolz,4MS,profiles,1,0.08,0,31.7823626,-39.3279352,2.4474501,0,SNR
+Satt_und_stolz,5Mono,profiles,1,0.08,0,36.7074694,-44.993285,1.1805835,0,Vorgeräusch|SNR
+Satt_und_stolz,5LR,profiles,1,0.08,0,36.7241395,-44.6132866,1.2226322,0,Vorgeräusch|SNR
+Satt_und_stolz,5MS,profiles,1,0.08,0,36.7283915,-44.5879071,1.1995318,0,Vorgeräusch|SNR
+Satt_und_stolz,6Mono,profiles,1,0.08,0,40.8798199,-49.4993242,0.5672409,0,segmentaler SNR|Vorgeräusch|SNR
+Satt_und_stolz,6LR,profiles,1,0.08,0,40.8900992,-49.0866148,0.615212,0,Spitzenfehler|segmentaler SNR|Vorgeräusch|SNR
+Satt_und_stolz,6MS,profiles,1,0.08,0,40.8844718,-49.1050584,0.5978612,0,segmentaler SNR|Vorgeräusch|SNR
+Satt_und_stolz,32MS,profiles,1,0.08,0,25.2946266,-34.7343629,4.5284413,0,
+Satt_und_stolz,42MS,profiles,1,0.08,0,28.7091316,-36.6457963,3.7109103,0,
+Satt_und_stolz,53MS,profiles,1,0.08,0,33.9655227,-42.7200927,1.8814774,0,schlechtestes Prozent
+Kakao_bei_Lotte,2Mono,limit125,1.25,0.08,0,21.0907978,-29.8988668,7.1294992,0,Spitzenfehler
+Kakao_bei_Lotte,2LR,limit125,1.25,0.08,0,21.2095043,-29.7019635,7.1521639,0,
+Kakao_bei_Lotte,2MS,limit125,1.25,0.08,0,21.2232944,-29.6803968,7.1268314,0,Spitzenfehler
+Kakao_bei_Lotte,3Mono,limit125,1.25,0.08,0,26.6031252,-37.013911,4.1608608,0,Spitzenfehler
+Kakao_bei_Lotte,3LR,limit125,1.25,0.08,0,26.71698,-36.803237,4.1724517,0,
+Kakao_bei_Lotte,3MS,limit125,1.25,0.08,0,26.7402537,-36.7742494,4.1646392,0,Spitzenfehler
+Kakao_bei_Lotte,4Mono,limit125,1.25,0.08,1,31.4418678,-41.4715501,2.5495305,0,Spitzenfehler
+Kakao_bei_Lotte,4LR,limit125,1.25,0.08,1,31.5774813,-41.254186,2.6147137,0,Spitzenfehler
+Kakao_bei_Lotte,4MS,limit125,1.25,0.08,1,31.5885952,-41.2313167,2.5783553,0,Spitzenfehler
+Kakao_bei_Lotte,5Mono,limit125,1.25,0.08,2,36.040184,-47.6666421,1.2186472,0,
+Kakao_bei_Lotte,5LR,limit125,1.25,0.08,0,37.3032146,-45.1910156,1.3687098,0,Vorgeräusch
+Kakao_bei_Lotte,5MS,limit125,1.25,0.08,0,37.3076979,-45.1903644,1.3611804,0,Spitzenfehler|Vorgeräusch
+Kakao_bei_Lotte,6Mono,limit125,1.25,0.08,0,41.4150616,-49.9191873,0.6830382,0,Spitzenfehler|segmentaler SNR|Vorgeräusch|SNR
+Kakao_bei_Lotte,6LR,limit125,1.25,0.08,0,41.5110923,-49.696734,0.6865137,0,segmentaler SNR|Vorgeräusch|SNR
+Kakao_bei_Lotte,6MS,limit125,1.25,0.08,0,41.4581638,-49.6772701,0.6765691,0,segmentaler SNR|Vorgeräusch|SNR
+Kakao_bei_Lotte,32MS,limit125,1.25,0.08,0,26.2327954,-35.9929215,4.5679601,0,Spitzenfehler
+Kakao_bei_Lotte,42MS,limit125,1.25,0.08,0,30.359511,-38.2601114,3.5534985,0,
+Kakao_bei_Lotte,53MS,limit125,1.25,0.08,0,35.5506997,-44.0405453,1.8183921,0,
+Satt_und_stolz,2Mono,limit125,1.25,0.08,0,20.5610936,-29.3483185,6.7728856,0,
+Satt_und_stolz,2LR,limit125,1.25,0.08,0,20.5962815,-28.9765956,6.8480473,0,
+Satt_und_stolz,2MS,limit125,1.25,0.08,0,20.5914437,-28.9418191,6.8188747,0,
+Satt_und_stolz,3Mono,limit125,1.25,0.08,0,26.133007,-36.4601382,3.8691453,0,
+Satt_und_stolz,3LR,limit125,1.25,0.08,0,26.1276211,-36.0510362,3.9368923,0,schlechtestes Prozent
+Satt_und_stolz,3MS,limit125,1.25,0.08,0,26.1541713,-36.0485679,3.8972738,0,schlechtestes Prozent
+Satt_und_stolz,4Mono,limit125,1.25,0.08,2,30.6875942,-41.8029615,2.2806822,0,
+Satt_und_stolz,4LR,limit125,1.25,0.08,0,31.7649162,-39.2895307,2.4628832,0,Vorgeräusch
+Satt_und_stolz,4MS,limit125,1.25,0.08,2,30.7272294,-41.3973691,2.3365435,0,
+Satt_und_stolz,5Mono,limit125,1.25,0.08,0,36.7074694,-44.993285,1.1805835,0,Vorgeräusch
+Satt_und_stolz,5LR,limit125,1.25,0.08,0,36.7241395,-44.6132866,1.2226322,0,Vorgeräusch
+Satt_und_stolz,5MS,limit125,1.25,0.08,0,36.7283915,-44.5879071,1.1995318,0,Vorgeräusch
+Satt_und_stolz,6Mono,limit125,1.25,0.08,0,40.8798199,-49.4993242,0.5672409,0,segmentaler SNR|Vorgeräusch|SNR
+Satt_und_stolz,6LR,limit125,1.25,0.08,0,40.8900992,-49.0866148,0.615212,0,Spitzenfehler|segmentaler SNR|Vorgeräusch|SNR
+Satt_und_stolz,6MS,limit125,1.25,0.08,0,40.8844718,-49.1050584,0.5978612,0,segmentaler SNR|Vorgeräusch|SNR
+Satt_und_stolz,32MS,limit125,1.25,0.08,0,25.2946266,-34.7343629,4.5284413,0,
+Satt_und_stolz,42MS,limit125,1.25,0.08,0,28.7091316,-36.6457963,3.7109103,0,
+Satt_und_stolz,53MS,limit125,1.25,0.08,0,33.9655227,-42.7200927,1.8814774,0,schlechtestes Prozent
+Kakao_bei_Lotte,2Mono,limit150,1.5,0.08,0,21.0907978,-29.8988668,7.1294992,0,Spitzenfehler
+Kakao_bei_Lotte,2LR,limit150,1.5,0.08,0,21.2095043,-29.7019635,7.1521639,0,
+Kakao_bei_Lotte,2MS,limit150,1.5,0.08,0,21.2232944,-29.6803968,7.1268314,0,Spitzenfehler
+Kakao_bei_Lotte,3Mono,limit150,1.5,0.08,0,26.6031252,-37.013911,4.1608608,0,Spitzenfehler
+Kakao_bei_Lotte,3LR,limit150,1.5,0.08,0,26.71698,-36.803237,4.1724517,0,
+Kakao_bei_Lotte,3MS,limit150,1.5,0.08,0,26.7402537,-36.7742494,4.1646392,0,Spitzenfehler
+Kakao_bei_Lotte,4Mono,limit150,1.5,0.08,1,31.4418678,-41.4715501,2.5495305,0,Spitzenfehler
+Kakao_bei_Lotte,4LR,limit150,1.5,0.08,1,31.5774813,-41.254186,2.6147137,0,Spitzenfehler
+Kakao_bei_Lotte,4MS,limit150,1.5,0.08,1,31.5885952,-41.2313167,2.5783553,0,Spitzenfehler
+Kakao_bei_Lotte,5Mono,limit150,1.5,0.08,2,36.040184,-47.6666421,1.2186472,0,
+Kakao_bei_Lotte,5LR,limit150,1.5,0.08,0,37.3032146,-45.1910156,1.3687098,0,Vorgeräusch
+Kakao_bei_Lotte,5MS,limit150,1.5,0.08,0,37.3076979,-45.1903644,1.3611804,0,Spitzenfehler|Vorgeräusch
+Kakao_bei_Lotte,6Mono,limit150,1.5,0.08,0,41.4150616,-49.9191873,0.6830382,0,Spitzenfehler|segmentaler SNR|Vorgeräusch|SNR
+Kakao_bei_Lotte,6LR,limit150,1.5,0.08,0,41.5110923,-49.696734,0.6865137,0,segmentaler SNR|Vorgeräusch|SNR
+Kakao_bei_Lotte,6MS,limit150,1.5,0.08,0,41.4581638,-49.6772701,0.6765691,0,segmentaler SNR|Vorgeräusch|SNR
+Kakao_bei_Lotte,32MS,limit150,1.5,0.08,0,26.2327954,-35.9929215,4.5679601,0,Spitzenfehler
+Kakao_bei_Lotte,42MS,limit150,1.5,0.08,0,30.359511,-38.2601114,3.5534985,0,
+Kakao_bei_Lotte,53MS,limit150,1.5,0.08,0,35.5506997,-44.0405453,1.8183921,0,
+Satt_und_stolz,2Mono,limit150,1.5,0.08,0,20.5610936,-29.3483185,6.7728856,0,
+Satt_und_stolz,2LR,limit150,1.5,0.08,0,20.5962815,-28.9765956,6.8480473,0,
+Satt_und_stolz,2MS,limit150,1.5,0.08,0,20.5914437,-28.9418191,6.8188747,0,
+Satt_und_stolz,3Mono,limit150,1.5,0.08,0,26.133007,-36.4601382,3.8691453,0,
+Satt_und_stolz,3LR,limit150,1.5,0.08,0,26.1276211,-36.0510362,3.9368923,0,schlechtestes Prozent
+Satt_und_stolz,3MS,limit150,1.5,0.08,0,26.1541713,-36.0485679,3.8972738,0,schlechtestes Prozent
+Satt_und_stolz,4Mono,limit150,1.5,0.08,2,30.6875942,-41.8029615,2.2806822,0,
+Satt_und_stolz,4LR,limit150,1.5,0.08,0,31.7649162,-39.2895307,2.4628832,0,Vorgeräusch
+Satt_und_stolz,4MS,limit150,1.5,0.08,2,30.7272294,-41.3973691,2.3365435,0,
+Satt_und_stolz,5Mono,limit150,1.5,0.08,0,36.7074694,-44.993285,1.1805835,0,Vorgeräusch
+Satt_und_stolz,5LR,limit150,1.5,0.08,0,36.7241395,-44.6132866,1.2226322,0,Vorgeräusch
+Satt_und_stolz,5MS,limit150,1.5,0.08,0,36.7283915,-44.5879071,1.1995318,0,Vorgeräusch
+Satt_und_stolz,6Mono,limit150,1.5,0.08,0,40.8798199,-49.4993242,0.5672409,0,segmentaler SNR|Vorgeräusch|SNR
+Satt_und_stolz,6LR,limit150,1.5,0.08,0,40.8900992,-49.0866148,0.615212,0,Spitzenfehler|segmentaler SNR|Vorgeräusch|SNR
+Satt_und_stolz,6MS,limit150,1.5,0.08,0,40.8844718,-49.1050584,0.5978612,0,segmentaler SNR|Vorgeräusch|SNR
+Satt_und_stolz,32MS,limit150,1.5,0.08,0,25.2946266,-34.7343629,4.5284413,0,
+Satt_und_stolz,42MS,limit150,1.5,0.08,0,28.7091316,-36.6457963,3.7109103,0,
+Satt_und_stolz,53MS,limit150,1.5,0.08,0,33.9655227,-42.7200927,1.8814774,0,schlechtestes Prozent
+Kakao_bei_Lotte,2Mono,extended,1.25,0.025,0,21.0907978,-29.8988668,7.1294992,0,Spitzenfehler
+Kakao_bei_Lotte,2LR,extended,1.25,0.025,0,21.2095043,-29.7019635,7.1521639,0,
+Kakao_bei_Lotte,2MS,extended,1.25,0.025,0,21.2232944,-29.6803968,7.1268314,0,Spitzenfehler
+Kakao_bei_Lotte,3Mono,extended,1.25,0.025,0,26.6031252,-37.013911,4.1608608,0,Spitzenfehler
+Kakao_bei_Lotte,3LR,extended,1.25,0.025,0,26.71698,-36.803237,4.1724517,0,
+Kakao_bei_Lotte,3MS,extended,1.25,0.025,0,26.7402537,-36.7742494,4.1646392,0,Spitzenfehler
+Kakao_bei_Lotte,4Mono,extended,1.25,0.025,1,31.4418678,-41.4715501,2.5495305,0,Spitzenfehler
+Kakao_bei_Lotte,4LR,extended,1.25,0.025,1,31.5774813,-41.254186,2.6147137,0,Spitzenfehler
+Kakao_bei_Lotte,4MS,extended,1.25,0.025,1,31.5885952,-41.2313167,2.5783553,0,Spitzenfehler
+Kakao_bei_Lotte,5Mono,extended,1.25,0.025,2,36.040184,-47.6666421,1.2186472,0,
+Kakao_bei_Lotte,5LR,extended,1.25,0.025,1,36.4598168,-46.5974517,1.3415216,0,Vorgeräusch
+Kakao_bei_Lotte,5MS,extended,1.25,0.025,256,36.5421668,-46.6831695,1.3281321,0,Spitzenfehler|Vorgeräusch
+Kakao_bei_Lotte,6Mono,extended,1.25,0.025,0,41.4150616,-49.9191873,0.6830382,0,Spitzenfehler|segmentaler SNR|Vorgeräusch|SNR
+Kakao_bei_Lotte,6LR,extended,1.25,0.025,0,41.5110923,-49.696734,0.6865137,0,segmentaler SNR|Vorgeräusch|SNR
+Kakao_bei_Lotte,6MS,extended,1.25,0.025,0,41.4581638,-49.6772701,0.6765691,0,segmentaler SNR|Vorgeräusch|SNR
+Kakao_bei_Lotte,32MS,extended,1.25,0.025,0,26.2327954,-35.9929215,4.5679601,0,Spitzenfehler
+Kakao_bei_Lotte,42MS,extended,1.25,0.025,2,29.5312168,-39.6118759,3.4915635,0,
+Kakao_bei_Lotte,53MS,extended,1.25,0.025,0,35.5506997,-44.0405453,1.8183921,0,
+Satt_und_stolz,2Mono,extended,1.25,0.025,0,20.5610936,-29.3483185,6.7728856,0,
+Satt_und_stolz,2LR,extended,1.25,0.025,0,20.5962815,-28.9765956,6.8480473,0,
+Satt_und_stolz,2MS,extended,1.25,0.025,0,20.5914437,-28.9418191,6.8188747,0,
+Satt_und_stolz,3Mono,extended,1.25,0.025,0,26.133007,-36.4601382,3.8691453,0,
+Satt_und_stolz,3LR,extended,1.25,0.025,0,26.1276211,-36.0510362,3.9368923,0,schlechtestes Prozent
+Satt_und_stolz,3MS,extended,1.25,0.025,0,26.1541713,-36.0485679,3.8972738,0,schlechtestes Prozent
+Satt_und_stolz,4Mono,extended,1.25,0.025,2,30.6875942,-41.8029615,2.2806822,0,
+Satt_und_stolz,4LR,extended,1.25,0.025,256,31.0570691,-40.83989,2.4206374,0,Vorgeräusch
+Satt_und_stolz,4MS,extended,1.25,0.025,2,30.7272294,-41.3973691,2.3365435,0,
+Satt_und_stolz,5Mono,extended,1.25,0.025,1,35.9056378,-46.4414516,1.1556966,0,Vorgeräusch
+Satt_und_stolz,5LR,extended,1.25,0.025,0,36.7241395,-44.6132866,1.2226322,0,Vorgeräusch
+Satt_und_stolz,5MS,extended,1.25,0.025,0,36.7283915,-44.5879071,1.1995318,0,Vorgeräusch
+Satt_und_stolz,6Mono,extended,1.25,0.025,0,40.8798199,-49.4993242,0.5672409,0,segmentaler SNR|Vorgeräusch|SNR
+Satt_und_stolz,6LR,extended,1.25,0.025,0,40.8900992,-49.0866148,0.615212,0,Spitzenfehler|segmentaler SNR|Vorgeräusch|SNR
+Satt_und_stolz,6MS,extended,1.25,0.025,0,40.8844718,-49.1050584,0.5978612,0,segmentaler SNR|Vorgeräusch|SNR
+Satt_und_stolz,32MS,extended,1.25,0.025,0,25.2946266,-34.7343629,4.5284413,0,
+Satt_und_stolz,42MS,extended,1.25,0.025,0,28.7091316,-36.6457963,3.7109103,0,
+Satt_und_stolz,53MS,extended,1.25,0.025,0,33.9655227,-42.7200927,1.8814774,0,schlechtestes Prozent
+Kakao_bei_Lotte,2Mono,active,1.25,0.025,256,20.8782417,-29.7906803,7.2464739,0,Spitzenfehler
+Kakao_bei_Lotte,2LR,active,1.25,0.025,2,20.683414,-30.0198629,7.1743837,0,
+Kakao_bei_Lotte,2MS,active,1.25,0.025,256,21.0253366,-29.5385585,7.2589618,0,Spitzenfehler
+Kakao_bei_Lotte,3Mono,active,1.25,0.025,none,,,,0,Spitzenfehler
+Kakao_bei_Lotte,3LR,active,1.25,0.025,2,26.4680442,-36.4901366,4.4248875,0,
+Kakao_bei_Lotte,3MS,active,1.25,0.025,none,,,,0,Spitzenfehler
+Kakao_bei_Lotte,4Mono,active,1.25,0.025,1,31.4418678,-41.4715501,2.5495305,0,Spitzenfehler
+Kakao_bei_Lotte,4LR,active,1.25,0.025,1,31.5774813,-41.254186,2.6147137,0,Spitzenfehler
+Kakao_bei_Lotte,4MS,active,1.25,0.025,1,31.5885952,-41.2313167,2.5783553,0,Spitzenfehler
+Kakao_bei_Lotte,5Mono,active,1.25,0.025,2,36.040184,-47.6666421,1.2186472,0,
+Kakao_bei_Lotte,5LR,active,1.25,0.025,1,36.4598168,-46.5974517,1.3415216,0,Vorgeräusch
+Kakao_bei_Lotte,5MS,active,1.25,0.025,256,36.5421668,-46.6831695,1.3281321,0,Spitzenfehler|Vorgeräusch
+Kakao_bei_Lotte,6Mono,active,1.25,0.025,1024,40.4214749,-49.6550489,0.7786363,0,Spitzenfehler|segmentaler SNR|Vorgeräusch
+Kakao_bei_Lotte,6LR,active,1.25,0.025,none,,,,0,segmentaler SNR|Vorgeräusch
+Kakao_bei_Lotte,6MS,active,1.25,0.025,none,,,,0,segmentaler SNR|Vorgeräusch
+Kakao_bei_Lotte,32MS,active,1.25,0.025,none,,,,0,Spitzenfehler
+Kakao_bei_Lotte,42MS,active,1.25,0.025,2,29.5312168,-39.6118759,3.4915635,0,
+Kakao_bei_Lotte,53MS,active,1.25,0.025,2,34.7295209,-45.3856086,1.8709523,0,
+Satt_und_stolz,2Mono,active,1.25,0.025,2,20.0264915,-29.6372294,6.7734029,0,
+Satt_und_stolz,2LR,active,1.25,0.025,2,20.0625776,-29.2753778,6.8758454,0,
+Satt_und_stolz,2MS,active,1.25,0.025,2,20.0923474,-29.213254,6.8541335,0,
+Satt_und_stolz,3Mono,active,1.25,0.025,2,25.8965703,-36.1873887,4.0508053,0,
+Satt_und_stolz,3LR,active,1.25,0.025,none,,,,0,schlechtestes Prozent
+Satt_und_stolz,3MS,active,1.25,0.025,none,,,,0,schlechtestes Prozent
+Satt_und_stolz,4Mono,active,1.25,0.025,2,30.6875942,-41.8029615,2.2806822,0,
+Satt_und_stolz,4LR,active,1.25,0.025,256,31.0570691,-40.83989,2.4206374,0,Vorgeräusch
+Satt_und_stolz,4MS,active,1.25,0.025,2,30.7272294,-41.3973691,2.3365435,0,
+Satt_und_stolz,5Mono,active,1.25,0.025,1,35.9056378,-46.4414516,1.1556966,0,Vorgeräusch
+Satt_und_stolz,5LR,active,1.25,0.025,256,35.9300729,-46.2283262,1.2270613,0,Vorgeräusch
+Satt_und_stolz,5MS,active,1.25,0.025,256,35.9644777,-46.178568,1.1945998,0,Vorgeräusch
+Satt_und_stolz,6Mono,active,1.25,0.025,none,,,,0,segmentaler SNR|Vorgeräusch
+Satt_und_stolz,6LR,active,1.25,0.025,none,,,,0,Spitzenfehler|segmentaler SNR|Vorgeräusch
+Satt_und_stolz,6MS,active,1.25,0.025,none,,,,0,segmentaler SNR|Vorgeräusch
+Satt_und_stolz,32MS,active,1.25,0.025,2,25.0042508,-34.6344209,4.6733001,0,
+Satt_und_stolz,42MS,active,1.25,0.025,2,27.9475759,-37.7226644,3.7104057,0,
+Satt_und_stolz,53MS,active,1.25,0.025,none,,,,0,schlechtestes Prozent

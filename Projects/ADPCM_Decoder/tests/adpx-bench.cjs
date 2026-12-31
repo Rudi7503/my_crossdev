@@ -1,0 +1,137 @@
+// Run from Projects/ADPCM_Decoder. The sources are snapshotted once per run.
+const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
+const {isMainThread,Worker,workerData,parentPort}=require('node:worker_threads');
+
+const {verify}=require('./verify-adpx.cjs'),{weighted}=require('./weighted24.cjs');
+const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
+function source(v=29){
+    const name='Encoder_V'+v+'.html';
+    const candidate='experiments/'+name;
+    return fs.readFileSync(v>=29&&fs.existsSync(candidate)?candidate:name,'utf8')
+        .replace(/\r/g,'').split('type="javascript/worker">')[1].split('</script>')[0];
+}
+function worker(script){
+    let output;
+    const self={postMessage(d){if(d.type==='done')output=d}};
+    new Function('self',script)(self);
+    return data=>{
+        output=null;self.onmessage({data});
+        assert(output,'no encoder output');
+        return output;
+    };
+}
+const base={sampleRate:44100,weightPre:1,filterIndex:-1,auto:false,adaptive:true,targeted:true,beam:12,refine:3};
+function columns(version){
+    const {psyHeader}=require('./all-modes.cjs');
+    const header='source,mode,start,frames,variant,requested,shape,bytes,ms,realtime,snr_db,segment_db,lp_snr_db,band_distance_db,peak,ms_clips,verify'+psyHeader+
+    ',weighted_dbfs,fast_ms,polish_ms,fast_snr,fast_score,tested,proposed,accepted,feedback_checks,feedback_rejected,shape_rejected,adpx_sha256,pcm_sha256,rss_mib';
+    return header+(version>=30?',max_joins,recovered,no_join,no_valid_join,whole_rejected':'');
+}
+function run({a,b,name,stage,configs,scripts,part,jobs,full,version,screen},write){
+    const {modes,psychoFields}=require('./all-modes.cjs');
+    const enc=configs.map(([v])=>worker(scripts[v]));
+    const count=full?a.length:8192;
+    const starts=full?[0]:[0,Math.floor((a.length-count)/3),Math.floor((a.length-count)*2/3)];
+    for(const start of starts){
+        const left=a.slice(start,start+count),right=b.slice(start,start+count);
+        const mono=Int16Array.from(left,(v,i)=>Math.round((v+right[i])/2));
+        for(let index=part;index<modes.length;index+=jobs){
+            const [bps,type]=modes[index],channels=type==='Mono'?1:2;
+            const o={...base,arrL:channels===1?mono:left,arrR:channels===2?right:new Int16Array(0),
+                count,channels,bps,useMS:type==='MS'};
+            const pcm=digest(Buffer.concat([o.arrL,o.arrR].map(x=>Buffer.from(x.buffer,x.byteOffset,x.byteLength))));
+            const opts=configs.map(([,dnsFlags,extra])=>({...o,dnsFlags,...extra}));
+            const times=enc.map(()=>[]),out=[];
+            const warm=full||screen?1:index===0&&start===0?4:1;
+            for(let w=0;w<warm;w++)enc.forEach((f,i)=>f({...opts[i],count:Math.min(count,44100)}));
+            for(let j=0;j<(full||screen?1:4);j++)for(let k=0;k<enc.length;k++){
+                const i=(j+k)%enc.length,t=performance.now();
+                const d=enc[i](opts[i]),ms=performance.now()-t;
+                times[i].push(ms);
+                if(out[i])assert.deepEqual(d.adpxFile,out[i].adpxFile);
+                out[i]=d;
+            }
+            if(['01-feedback2','02-inline','04-release'].includes(stage)&&bps>=4&&bps<=6)assert.deepEqual(out[0].adpxFile,out[1].adpxFile);
+            if(version===30&&configs[0][0]===29){
+                assert.deepEqual(out[0].adpxFile,out[1].adpxFile);
+                for(const d of out.slice(1)){
+                    const a=out[0].metrics.adaptive,b=d.metrics.adaptive;
+                    assert.equal(a.snr,b.snr);assert.equal(a.score,b.score);
+                }
+            }
+            if(stage==='02-search'){
+                // Candidate 1 changes just the 3-bit forecast. Beam settings
+                // affect the second pass only.
+                if(bps!==3&&bps!==32&&bps!==53)assert.deepEqual(out[0].adpxFile,out[1].adpxFile);
+                for(const d of out.slice(2)){
+                    assert.equal(d.metrics.adaptive.snr,out[0].metrics.adaptive.snr);
+                    assert.equal(d.metrics.adaptive.score,out[0].metrics.adaptive.score);
+                }
+            }
+            const lines=out.map((d,i)=>{
+                verify(opts[i],d);
+                assert.equal(d.adpxFile[9],bps);
+                assert.equal(d.adpxFile[10],+o.useMS);
+                const m=d.metrics,s=m.adaptive;
+                assert(s&&Number.isFinite(m.psy.score));
+                assert(m.snr>=s.snr&&m.psy.score<=s.score&&m.clipped<=s.clips);
+                assert.equal(m.psy.repaired,s.accepted);
+                if(d.shape)assert.equal(s.feedbackChecks,s.feedbackRejected+s.shapeRejected+s.proposed);
+                if(opts[i].dnsFlags<4096)assert.equal(d.shape,opts[i].dnsFlags);
+                const t=times[i].sort((a,b)=>a-b),ms=t.length===1?t[0]:(t[1]+t[2])/2;
+                if(configs[i][0]===30){
+                    assert.equal(s.maxJoins,opts[i].joins);
+                    assert.equal(s.noJoin+s.noValidJoin+s.proposed,s.tested);
+                    assert(s.recovered<=s.proposed);
+                }
+                const row=[name,bps+type,start,count,configs[i][0]+'-'+i,opts[i].dnsFlags,d.shape,d.adpxFile.length,
+                    ms,count/44.1/ms,m.snr,m.segment,m.lpSNR,m.bandDistance,m.maxErr,m.clipped,'PASS',
+                    ...psychoFields(m.psy),weighted(o,d),s.fastMs,s.polishMs,s.snr,s.score,s.tested,s.proposed,
+                    s.accepted,s.feedbackChecks,s.feedbackRejected,s.shapeRejected,digest(d.adpxFile),pcm,
+                    process.memoryUsage.rss()/1048576];
+                if(version>=30)row.push(s.maxJoins??1,s.recovered??0,s.noJoin??'',s.noValidJoin??'',s.proposed-s.accepted);
+                return row.map(v=>typeof v==='number'?+v.toFixed(7):v).join(',');
+            });
+            write({index:starts.indexOf(start)*modes.length+index,lines});
+        }
+    }
+}
+async function main(version,variants,screens=[],prepare=null){
+    const {decode}=require('./all-modes.cjs');
+    const header=columns(version);
+    const stage=process.argv[2]||Object.keys(variants)[0],configs=variants[stage];
+    assert(Object.hasOwn(variants,stage),'Unknown stage');
+    const full=stage.endsWith('-full'),jobs=full?Number(process.env.ADPX_JOBS||4):1;
+    assert(Number.isInteger(jobs)&&jobs>=1&&jobs<=8);
+    const scripts=Object.fromEntries(configs.map(([v])=>[v,source(v)]));
+    if(prepare)prepare(scripts,stage);
+    const browser=await require('playwright').chromium.launch({channel:'chrome',headless:true});
+    const rows=[],log='tests/v'+version+'-'+stage,details={stage,base,configs,jobs,seed:null,
+        node:process.version,browser:browser.version(),platform:process.platform,backend:'JavaScript',
+        workerSHA256:Object.fromEntries(Object.entries(scripts).map(([v,s])=>[v,digest(s)])),
+        configSHA256:digest(JSON.stringify([base,configs])),timing:full?'warm 44100 frames, single run':screens.includes(stage)?'screen, warm 1x, single run':'warm 4x first, 1x each, median 4 rotated',
+        memory:'process RSS after verification, shared across parallel jobs',sources:{}};
+    try{
+        const page=await browser.newPage();
+        for(const name of ['Kakao_bei_Lotte','Satt_und_stolz']){
+            const [a,b]=await decode(page,name+'.mp3');
+            details.sources[name]={frames:a.length,mp3SHA256:digest(fs.readFileSync(name+'.mp3'))};
+            const offset=rows.length;
+            function receive({index,lines}){rows[offset+index]=lines}
+            const args={a,b,name,stage,configs,scripts,jobs,full,version,screen:screens.includes(stage)};
+            if(jobs===1)run({...args,part:0},receive);
+            else await Promise.all(Array.from({length:jobs},(_,part)=>new Promise((resolve,reject)=>{
+                const w=new Worker(__filename,{workerData:{...args,part}});
+                w.on('message',receive);w.on('error',reject);w.on('exit',c=>c?reject(Error('worker '+c)):resolve());
+            })));
+            console.log(name,stage,rows.flat().length,'verified');
+        }
+        const data=rows.flat();
+        assert.equal(data.length,36*(full?1:3)*configs.length);
+        const csv=[header,...data].join('\n')+'\n';
+        fs.writeFileSync(log+'.csv',csv);
+        fs.writeFileSync(log+'.json',JSON.stringify({...details,rows:data.length,csvSHA256:digest(csv)},null,2)+'\n');
+    }finally{await browser.close()}
+}
+module.exports={worker,source,digest,base,main};
+if(!isMainThread)run(workerData,r=>parentPort.postMessage(r));
