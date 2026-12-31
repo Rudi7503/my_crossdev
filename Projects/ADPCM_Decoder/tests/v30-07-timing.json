@@ -1,0 +1,75 @@
+{
+  "stage": "07-timing",
+  "base": {
+    "sampleRate": 44100,
+    "weightPre": 1,
+    "filterIndex": -1,
+    "auto": false,
+    "adaptive": true,
+    "targeted": true,
+    "beam": 12,
+    "refine": 3
+  },
+  "configs": [
+    [
+      30,
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4
+      }
+    ],
+    [
+      "30b",
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": "auto",
+        "windowEnds": 4,
+        "extendWindow": true
+      }
+    ],
+    [
+      "30b",
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true
+      }
+    ]
+  ],
+  "jobs": 1,
+  "seed": null,
+  "node": "v24.19.0",
+  "browser": "159.0.8154.113",
+  "platform": "win32",
+  "backend": "JavaScript",
+  "workerSHA256": {
+    "30": "29b2570f681f4cfad821c877dc0056ce0661d8f1a4c07fc7499d1c1576e5c71b",
+    "30b": "6b9ff536c5dafb1010d709f4868119e46bbc7b0f0ae8258bb337f68e806a07ae"
+  },
+  "configSHA256": "991d7decf2380773ee55a10cef9ee808317aae7ce6dfc5720e8f519df3bb45c9",
+  "timing": "warm 4x first, 1x each, median 4 rotated",
+  "memory": "process RSS after verification, shared across parallel jobs",
+  "sources": {
+    "Kakao_bei_Lotte": {
+      "frames": 1357056,
+      "importMs": 845.1656999999999,
+      "mp3SHA256": "b4023cdc71014025dd967f1ad3ecd59fb07e63100eaa547af75910988f609ec0"
+    },
+    "Satt_und_stolz": {
+      "frames": 1357056,
+      "importMs": 722.5866000000024,
+      "mp3SHA256": "14a0f4e9bd99bbf8371f97d0ae2c2db347876b77ac97e1726d672f99bbca58fb"
+    }
+  },
+  "rows": 324,
+  "csvSHA256": "7bdf25a10b4735ce21ac0cdb8ab9581bce1e6f083377719fe9e1d5d952d20cfa"
+}

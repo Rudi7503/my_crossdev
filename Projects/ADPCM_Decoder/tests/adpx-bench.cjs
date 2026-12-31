@@ -7,7 +7,7 @@ const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
 function source(v=29){
     const name='Encoder_V'+v+'.html';
     const candidate='experiments/'+name;
-    return fs.readFileSync(v>=29&&fs.existsSync(candidate)?candidate:name,'utf8')
+    return fs.readFileSync((v>=29||v==='30b')&&fs.existsSync(candidate)?candidate:name,'utf8')
         .replace(/\r/g,'').split('type="javascript/worker">')[1].split('</script>')[0];
 }
 function worker(script){
@@ -21,6 +21,8 @@ function worker(script){
     };
 }
 const base={sampleRate:44100,weightPre:1,filterIndex:-1,auto:false,adaptive:true,targeted:true,beam:12,refine:3};
+const windowColumns='window_back,ends,no_gain,extended,extension_won,other_end,overlaps,refreshed,back16,back32,back64,back128,back256,verify_ms';
+const hasWindows=configs=>configs.some(([v])=>v==='30b');
 function columns(version){
     const {psyHeader}=require('./all-modes.cjs');
     const header='source,mode,start,frames,variant,requested,shape,bytes,ms,realtime,snr_db,segment_db,lp_snr_db,band_distance_db,peak,ms_clips,verify'+psyHeader+
@@ -68,8 +70,17 @@ function run({a,b,name,stage,configs,scripts,part,jobs,full,version,screen},writ
                     assert.equal(d.metrics.adaptive.score,out[0].metrics.adaptive.score);
                 }
             }
+            if(hasWindows(configs)){
+                for(const d of out.slice(1)){
+                    const a=out[0].metrics.adaptive,b=d.metrics.adaptive;
+                    assert.equal(a.snr,b.snr);assert.equal(a.score,b.score);
+                }
+                if(stage==='04-windows')assert.deepEqual(out[0].adpxFile,out[1].adpxFile);
+            }
             const lines=out.map((d,i)=>{
+                const checkStart=performance.now();
                 verify(opts[i],d);
+                const verifyMs=performance.now()-checkStart;
                 assert.equal(d.adpxFile[9],bps);
                 assert.equal(d.adpxFile[10],+o.useMS);
                 const m=d.metrics,s=m.adaptive;
@@ -79,7 +90,7 @@ function run({a,b,name,stage,configs,scripts,part,jobs,full,version,screen},writ
                 if(d.shape)assert.equal(s.feedbackChecks,s.feedbackRejected+s.shapeRejected+s.proposed);
                 if(opts[i].dnsFlags<4096)assert.equal(d.shape,opts[i].dnsFlags);
                 const t=times[i].sort((a,b)=>a-b),ms=t.length===1?t[0]:(t[1]+t[2])/2;
-                if(configs[i][0]===30){
+                if(configs[i][0]===30||configs[i][0]==='30b'){
                     assert.equal(s.maxJoins,opts[i].joins);
                     assert.equal(s.noJoin+s.noValidJoin+s.proposed,s.tested);
                     assert(s.recovered<=s.proposed);
@@ -90,6 +101,16 @@ function run({a,b,name,stage,configs,scripts,part,jobs,full,version,screen},writ
                     s.accepted,s.feedbackChecks,s.feedbackRejected,s.shapeRejected,digest(d.adpxFile),pcm,
                     process.memoryUsage.rss()/1048576];
                 if(version>=30)row.push(s.maxJoins??1,s.recovered??0,s.noJoin??'',s.noValidJoin??'',s.proposed-s.accepted);
+                if(hasWindows(configs)){
+                    const dist=[16,32,64,128,256].map(n=>s.distances?.[n]||0);
+                    if(s.windowBack){
+                        assert.equal(dist.reduce((x,y)=>x+y),s.tested);
+                        assert(s.noGain<=s.noJoin&&s.extensionWon<=s.extended&&s.otherEnd<=s.proposed);
+                        assert(s.overlaps<=s.proposed);
+                    }
+                    row.push(s.windowBack||0,s.windowEnds||1,s.noGain??'',s.extended||0,s.extensionWon||0,
+                        s.otherEnd||0,s.overlaps||0,s.refreshed||0,...dist,verifyMs);
+                }
                 return row.map(v=>typeof v==='number'?+v.toFixed(7):v).join(',');
             });
             write({index:starts.indexOf(start)*modes.length+index,lines});
@@ -98,7 +119,7 @@ function run({a,b,name,stage,configs,scripts,part,jobs,full,version,screen},writ
 }
 async function main(version,variants,screens=[],prepare=null){
     const {decode}=require('./all-modes.cjs');
-    const header=columns(version);
+    const header=columns(version)+(hasWindows(variants[process.argv[2]||Object.keys(variants)[0]]||[])?','+windowColumns:'');
     const stage=process.argv[2]||Object.keys(variants)[0],configs=variants[stage];
     assert(Object.hasOwn(variants,stage),'Unknown stage');
     const full=stage.endsWith('-full'),jobs=full?Number(process.env.ADPX_JOBS||4):1;
@@ -114,8 +135,10 @@ async function main(version,variants,screens=[],prepare=null){
     try{
         const page=await browser.newPage();
         for(const name of ['Kakao_bei_Lotte','Satt_und_stolz']){
+            const started=performance.now();
             const [a,b]=await decode(page,name+'.mp3');
-            details.sources[name]={frames:a.length,mp3SHA256:digest(fs.readFileSync(name+'.mp3'))};
+            const importMs=performance.now()-started;
+            details.sources[name]={frames:a.length,importMs,mp3SHA256:digest(fs.readFileSync(name+'.mp3'))};
             const offset=rows.length;
             function receive({index,lines}){rows[offset+index]=lines}
             const args={a,b,name,stage,configs,scripts,jobs,full,version,screen:screens.includes(stage)};

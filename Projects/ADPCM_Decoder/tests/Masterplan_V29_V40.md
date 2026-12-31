@@ -1,6 +1,6 @@
 # ADPX Studio – Masterplan V29 bis V40
 
-**Stand** · Alle 45 Entscheidungen sind bestätigt. [V29](../Encoder_V29.html) ist die aktuelle geprüfte Referenz. Für [V30](Quality_V30.md) gibt es einen ersten Versuch zur Nachsuche. Die weiteren Versionen sind geplant. Die Kennungen E01–E45 beziehen sich auf die Entscheidungsrunden. Offene Kästchen kennzeichnen ausstehende Arbeiten, keine offenen Grundsatzfragen.
+**Stand** · Alle 45 Entscheidungen sind bestätigt. [V29](../Encoder_V29.html) ist die aktuelle geprüfte Referenz. Für V30 gibt es [Anschlusstests](Quality_V30.md) und die [Fenstersuche V30b](Quality_V30b.md). Die weiteren Versionen sind geplant. Die Kennungen E01–E45 beziehen sich auf die Entscheidungsrunden. Offene Kästchen kennzeichnen ausstehende Arbeiten, keine offenen Grundsatzfragen.
 
 **Ziel** · Die wahrgenommene Qualität bei gleicher Dateigröße verbessern, besonders bei 2 und 3 Bit. Zuerst wird die Suche verbessert. Danach folgen Wahrnehmungsmodell, Signalverarbeitung, Beschleunigung, Lernen und Bedienung. Der vorhandene Player muss die Dateien ohne Änderung dekodieren können.
 
@@ -114,12 +114,12 @@ Vor der Parameterabstimmung pro Format die V28-Referenz und Einstellungen festha
 
 ### Adaptive Trellis-Suche und gezielte Nachoptimierung
 
-**Zwischenstand** · Die [Versuchsversion](../experiments/Encoder_V30.html) prüft 1, 2 oder 4 mögliche Anschlüsse. [Erste Ergebnisse](Quality_V30.md) zu E13, der 3-Bit-Vorauswahl und den Elternindizes bis 2.048. Die größeren Suchbreiten bleiben im Testskript. Überlappungen und mehrere Endpfade stehen noch aus.
+**Zwischenstand** · Die [erste Versuchsversion](../experiments/Encoder_V30.html) prüft 1, 2 oder 4 mögliche Anschlüsse. [V30b](../experiments/Encoder_V30b.html) ergänzt die Suche um die Fehlerstelle mit mehreren Endpfaden und aktualisiert die Zustände bei Überlappungen. [Erste Ergebnisse](Quality_V30.md) · [Fenstersuche und E11](Quality_V30b.md) · [Vergleiche je Titel und Format](v30-window-deltas.csv). Die zusätzlichen Suchbreiten und die längere Vorausschau bleiben im Testskript. Für eine Freigabe stehen die adaptive Wahl der Vorausschau, die Auswertung verschiedener Pfadzustände in der Hauptsuche und der Hörvergleich aus.
 
 - [ ] **E11** · Je nach Schwierigkeit 2, 4, 6, 8, 12, 16 und bis zu 32 Folgesamples betrachten. Zuerst gute Pfade finden. Nur mit nachweisbarer Kostenschranke endgültig verwerfen, ansonsten die besten Pfade innerhalb des Budgets weiterverfolgen. Die begrenzte Suche als Näherung kennzeichnen. Kurze Folgen gegen vollständige Suche prüfen.
 - [ ] **Verschiedene Pfade erhalten** · Gleiche PCM-Werte mit unterschiedlichen Schrittindizes oder Fehlerhistorien können unterschiedliche Fortsetzungen haben. Den verfügbaren Platz nach E12 auf unterschiedliche Zustände verteilen. Bei mehr als 256 Pfaden ausreichend breite Elternindizes verwenden. Grenzfälle 255, 256, 257, 512 und 2.048 sowie Speicherverbrauch testen.
-- [ ] **E13** · Bei Problemstellen 16, 32, 64, 128 oder 256 Samples zurückgehen. Zunächst zwei und vier mögliche Anschlüsse desselben Pfads prüfen, danach mehrere Endpfade und überlappende Fenster. Nachlauf bei Bedarf bis zum nächsten exakten Anschluss verlängern. Bei erschöpftem Budget ohne gültigen Anschluss die alte Fassung behalten.
-- [ ] **Wiederholung** · Änderungen mit identischer Eingangsposition vollständig nachspielen. PCM, Index und weiterverwendete Filterwerte müssen am nächsten unveränderten Block exakt passen. Am Dateiende entfällt nur der Anschluss. Überlappungen zusammenfassen oder nach Übernahme betroffene Zustände neu bilden. Bei M/S den aktuellen Partnerkanal berücksichtigen. [Opus SILK](https://github.com/xiph/opus/blob/main/silk/NSQ_del_dec.c) dient als Beispiel für die verzögerte Pfadentscheidung.
+- [x] **E13** · Bei Problemstellen 16, 32, 64, 128 oder 256 Samples zurückgehen. Zunächst zwei und vier mögliche Anschlüsse desselben Pfads prüfen, danach mehrere Endpfade und überlappende Fenster. Nachlauf bei Bedarf bis zum nächsten exakten Anschluss verlängern. Bei erschöpftem Budget ohne gültigen Anschluss die alte Fassung behalten.
+- [x] **Wiederholung** · Änderungen mit identischer Eingangsposition vollständig nachspielen. PCM, Index und weiterverwendete Filterwerte müssen am nächsten unveränderten Block exakt passen. Am Dateiende entfällt nur der Anschluss. Überlappungen zusammenfassen oder nach Übernahme betroffene Zustände neu bilden. Bei M/S den aktuellen Partnerkanal berücksichtigen. [Opus SILK](https://github.com/xiph/opus/blob/main/silk/NSQ_del_dec.c) dient als Beispiel für die verzögerte Pfadentscheidung.
 
 **Abnahme** · Den [Anschlusstest](v28-joins.cjs) für alle Fehlerhistorien und Überlappungen erweitern. Unabhängig ab Sample null nachrechnen. Die Nachsuche innerhalb desselben Profils behält zunächst die V28-Schutzregeln. Modellwert besser, SNR mindestens gleich, keine höheren Spitzen oder zusätzlichen Clips. Schlechtestes Prozent höchstens +0,05 dB, Vorgeräusch höchstens +0,1 dB. Eine spätere klangorientierte Alternative separat und verdeckt testen. Protokollieren, wie viele Abschnitte keinen Kandidaten, keinen Anschluss, höhere Filterkosten oder eine Ablehnung im Dateivergleich hatten.
 
@@ -284,7 +284,7 @@ Der [Player](../ADPCM_Decoder.c#L424-L454) liest die Rate und bildet die Periode
 | Version | Implementiert | Formate und Qualität geprüft | Browser geprüft | Bericht und Veröffentlichung |
 | --- | :---: | :---: | :---: | :---: |
 | V29 | [✓ Encoder](../Encoder_V29.html) | [✓ 18 Formate](v29-summary.csv) | [✓ Browser](v24-ui.cjs) | [✓ Bericht](Quality_V29.md) |
-| V30 | [Teilversuch](../experiments/Encoder_V30.html) | [Anschlüsse](v30-01-4-full.csv) | [Teilversuch](v24-ui.cjs) | [Zwischenbericht](Quality_V30.md) |
+| V30 | [V30b, Teilversuch](../experiments/Encoder_V30b.html) | [Fenstersuche](v30-window-deltas.csv) | [V30b](v30-window-ui.json) | [Zwischenbericht](Quality_V30b.md) |
 | V31 | ☐ | ☐ | ☐ | ☐ |
 | V32 | ☐ | ☐ | ☐ | ☐ |
 | V33 | ☐ | ☐ | ☐ | ☐ |

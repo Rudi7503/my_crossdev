@@ -1,0 +1,7 @@
+{
+  "workerSHA256": "479a8387659d5fd5c7223521631c3c51ec5e9caaf0d1f2606e927637068066e3",
+  "csvSHA256": "c29e5f6c8fb22486edb6524ece70f1ec01dc3d5d5ac2c5f2a3e4b01cd6496992",
+  "timing": "synthetic, individual diagnostic runs",
+  "rows": 14,
+  "beam": 4
+}

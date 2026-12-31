@@ -4,6 +4,8 @@
 
 **Stand** · Der Browser kann jetzt bis zu vier Anschlüsse pro Abschnitt prüfen. Die Voreinstellung bleibt bei einem Anschluss. Der zusätzliche Klanggewinn ist im Vergleich der beiden vollständigen Titel sehr klein. V29 bleibt die veröffentlichte Referenz. V30 ist noch in Arbeit.
 
+**Fortsetzung** · [V30b](Quality_V30b.md) untersucht Rücksprünge, überlappende Fenster, mehrere Endpfade und die längere Vorausschau. Dieser erste Bericht bleibt als Vergleich erhalten.
+
 ## So lässt sich der Versuch wiederholen
 
 **Schnell + gezielt · adaptiv** wählen, **Gezielte Nachsuche** aktivieren und ein Shaping-Profil einschalten. Bei **Anschlüsse je Abschnitt** zwischen 1, 2 und 4 wählen. Für die Messungen wurde Feedback 2. Ordnung mit aktivierter Vorausschau und deaktivierter Stereo-Automatik verwendet.

@@ -1,9 +1,12 @@
 // Silence, impulses, saturation, short packets and stereo corner cases.
 const assert=require('node:assert/strict');
-const {source,worker,base}=require('./v29-bench.cjs');
+const {source,worker,base:defaults}=require('./v29-bench.cjs');
+const version=process.argv[2]||'29';
+assert(['29','30b'].includes(version));
+const base=version==='30b'?{...defaults,windowBack:'auto',joins:4}:defaults;
 const {modes}=require('./all-modes.cjs');
 const {verify}=require('./verify-adpx.cjs');
-const encode=worker(source()),profiles=[0,1,2,3,4,6,8,256,512,1024,2048];
+const encode=worker(source(version)),profiles=[0,1,2,3,4,6,8,256,512,1024,2048];
 const L=new Int16Array(1025),R=new Int16Array(1025);
 for(let i=0;i<L.length;i++){
     L[i]=i%256===255?-32768:i%256===0?32767:i<20?i%3-1:Math.round(23000*Math.sin(i*i*.00017));
@@ -51,4 +54,16 @@ for(const mix of [0,.25,.5,.75,1]){
 }
 for(const mix of [NaN,-.01,1.1])
     assert.throws(()=>encode({...base,channels:1,arrL:L,count:L.length,bps:3,dnsFlags:256,mix}));
+if(version==='30b'){
+    const o={...base,channels:2,count:1025,bps:32,useMS:true,arrL:L,arrR:R,dnsFlags:3};
+    for(const windowBack of [16,32,64,128,256,'auto']){
+        for(const windowEnds of [1,2,4]){
+            const {metrics:{adaptive:r}}=check({...o,windowBack,windowEnds},true);
+            assert.equal(r.windowBack,windowBack);assert.equal(r.windowEnds,windowEnds);
+            assert.equal(r.noJoin+r.noValidJoin+r.proposed,r.tested);
+        }
+    }
+    for(const patch of [{windowBack:8},{windowBack:-1},{windowEnds:3},{joins:3}])
+        assert.throws(()=>encode({...o,...patch}),/Ungültige/);
+}
 console.log('PASS',countCases,'independently decoded boundary, stereo, filter and safety cases');

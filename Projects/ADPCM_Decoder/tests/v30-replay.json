@@ -1,0 +1,13 @@
+{
+  "workerSHA256": "6b9ff536c5dafb1010d709f4868119e46bbc7b0f0ae8258bb337f68e806a07ae",
+  "csvSHA256": "2f13e6c1b3e908b6441b1ab9cc3424302129750438b14211d617200148fe9d57",
+  "verified": 234,
+  "interior": 198,
+  "partial": 36,
+  "overlaps": 28,
+  "otherEnds": 96,
+  "extended": 146,
+  "changedBoundaries": 249,
+  "rows": 33,
+  "timing": "instrumented with full replays, stress checks only"
+}
