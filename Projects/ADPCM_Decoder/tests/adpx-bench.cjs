@@ -4,8 +4,18 @@ const {isMainThread,Worker,workerData,parentPort}=require('node:worker_threads')
 
 const {verify}=require('./verify-adpx.cjs'),{weighted}=require('./weighted24.cjs');
 const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
+// Codes in archived CSVs are immutable. 30 = first V30 experiment,
+// 30b = window search, 30c = diversity trial, 30r = published encoder.
+// The sole difference between the trial and the final worker is the
+// guard for neutral candidates. Avoid storing a second copy of the HTML.
 function source(v=29){
-    const name='Encoder_V'+v+'.html';
+    if(v==='30c'){
+        const src=source('30r');
+        const guard='const trial=encode({...data,bps,useMS,dnsFlags:shape,diversity:shape?data.diversity:0},';
+        assert.equal(src.split(guard).length,2);
+        return src.replace(guard,'const trial=encode({...data,bps,useMS,dnsFlags:shape},');
+    }
+    const name='Encoder_V'+(v==='30r'?30:v)+'.html';
     const candidate='experiments/'+name;
     return fs.readFileSync((v>=29||v==='30b')&&fs.existsSync(candidate)?candidate:name,'utf8')
         .replace(/\r/g,'').split('type="javascript/worker">')[1].split('</script>')[0];
@@ -22,7 +32,8 @@ function worker(script){
 }
 const base={sampleRate:44100,weightPre:1,filterIndex:-1,auto:false,adaptive:true,targeted:true,beam:12,refine:3};
 const windowColumns='window_back,ends,no_gain,extended,extension_won,other_end,overlaps,refreshed,back16,back32,back64,back128,back256,verify_ms';
-const hasWindows=configs=>configs.some(([v])=>v==='30b');
+const isAdvanced=configs=>configs.some(([v])=>(v==='30c'||v==='30r'));
+const hasWindows=configs=>configs.some(([v])=>v==='30b'||(v==='30c'||v==='30r'));
 function columns(version){
     const {psyHeader}=require('./all-modes.cjs');
     const header='source,mode,start,frames,variant,requested,shape,bytes,ms,realtime,snr_db,segment_db,lp_snr_db,band_distance_db,peak,ms_clips,verify'+psyHeader+
@@ -70,7 +81,10 @@ function run({a,b,name,stage,configs,scripts,part,jobs,full,version,screen},writ
                     assert.equal(d.metrics.adaptive.score,out[0].metrics.adaptive.score);
                 }
             }
-            if(hasWindows(configs)){
+            if(isAdvanced(configs)){
+                if(stage==='10-states')assert.deepEqual(out[0].adpxFile,out[1].adpxFile);
+                if([4,5,6].includes(bps))for(const d of out.slice(1))assert.deepEqual(d.adpxFile,out[0].adpxFile);
+            }else if(hasWindows(configs)){
                 for(const d of out.slice(1)){
                     const a=out[0].metrics.adaptive,b=d.metrics.adaptive;
                     assert.equal(a.snr,b.snr);assert.equal(a.score,b.score);
@@ -90,7 +104,7 @@ function run({a,b,name,stage,configs,scripts,part,jobs,full,version,screen},writ
                 if(d.shape)assert.equal(s.feedbackChecks,s.feedbackRejected+s.shapeRejected+s.proposed);
                 if(opts[i].dnsFlags<4096)assert.equal(d.shape,opts[i].dnsFlags);
                 const t=times[i].sort((a,b)=>a-b),ms=t.length===1?t[0]:(t[1]+t[2])/2;
-                if(configs[i][0]===30||configs[i][0]==='30b'){
+                if(configs[i][0]===30||configs[i][0]==='30b'||configs[i][0]==='30c'||configs[i][0]==='30r'){
                     assert.equal(s.maxJoins,opts[i].joins);
                     assert.equal(s.noJoin+s.noValidJoin+s.proposed,s.tested);
                     assert(s.recovered<=s.proposed);
@@ -111,6 +125,10 @@ function run({a,b,name,stage,configs,scripts,part,jobs,full,version,screen},writ
                     row.push(s.windowBack||0,s.windowEnds||1,s.noGain??'',s.extended||0,s.extensionWon||0,
                         s.otherEnd||0,s.overlaps||0,s.refreshed||0,...dist,verifyMs);
                 }
+                if(isAdvanced(configs)){
+                    const depths=[2,4,6,8,12,16,32].map(h=>s.depths?.[h]||0);
+                    row.push(s.diversity||0,s.duplicates||0,s.grouped||0,+!!s.variableDepth,...depths);
+                }
                 return row.map(v=>typeof v==='number'?+v.toFixed(7):v).join(',');
             });
             write({index:starts.indexOf(start)*modes.length+index,lines});
@@ -119,9 +137,10 @@ function run({a,b,name,stage,configs,scripts,part,jobs,full,version,screen},writ
 }
 async function main(version,variants,screens=[],prepare=null){
     const {decode}=require('./all-modes.cjs');
-    const header=columns(version)+(hasWindows(variants[process.argv[2]||Object.keys(variants)[0]]||[])?','+windowColumns:'');
     const stage=process.argv[2]||Object.keys(variants)[0],configs=variants[stage];
     assert(Object.hasOwn(variants,stage),'Unknown stage');
+    const header=columns(version)+(hasWindows(configs)?','+windowColumns:'')+
+        (isAdvanced(configs)?',diversity,duplicates,grouped,variable_depth,d2,d4,d6,d8,d12,d16,d32':'');
     const full=stage.endsWith('-full'),jobs=full?Number(process.env.ADPX_JOBS||4):1;
     assert(Number.isInteger(jobs)&&jobs>=1&&jobs<=8);
     const scripts=Object.fromEntries(configs.map(([v])=>[v,source(v)]));
@@ -157,4 +176,4 @@ async function main(version,variants,screens=[],prepare=null){
     }finally{await browser.close()}
 }
 module.exports={worker,source,digest,base,main};
-if(!isMainThread)run(workerData,r=>parentPort.postMessage(r));
+if(!isMainThread&&require.main===module)run(workerData,r=>parentPort.postMessage(r));

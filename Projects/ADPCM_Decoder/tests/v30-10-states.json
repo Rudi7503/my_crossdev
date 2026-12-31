@@ -1,0 +1,96 @@
+{
+  "stage": "10-states",
+  "base": {
+    "sampleRate": 44100,
+    "weightPre": 1,
+    "filterIndex": -1,
+    "auto": false,
+    "adaptive": true,
+    "targeted": true,
+    "beam": 12,
+    "refine": 3
+  },
+  "configs": [
+    [
+      "30b",
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true
+      }
+    ],
+    [
+      "30c",
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true,
+        "diversity": 0,
+        "variableDepth": false
+      }
+    ],
+    [
+      "30c",
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true,
+        "diversity": 1,
+        "variableDepth": false
+      }
+    ],
+    [
+      "30c",
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true,
+        "diversity": 2,
+        "variableDepth": false
+      }
+    ]
+  ],
+  "jobs": 1,
+  "seed": null,
+  "node": "v24.19.0",
+  "browser": "159.0.8154.113",
+  "platform": "win32",
+  "backend": "JavaScript",
+  "workerSHA256": {
+    "30b": "6b9ff536c5dafb1010d709f4868119e46bbc7b0f0ae8258bb337f68e806a07ae",
+    "30c": "4ca100cae73efadf290d7ad6f3266613ec6e90ebb643bf801769c4c99d2202d8"
+  },
+  "configSHA256": "c5c7ebd6c6317bd1056cfa3db96bb3a3ee343dfbe78fd5e3daa4de52b4c3d64c",
+  "timing": "screen, warm 1x, single run",
+  "memory": "process RSS after verification, shared across parallel jobs",
+  "sources": {
+    "Kakao_bei_Lotte": {
+      "frames": 1357056,
+      "importMs": 805.4515,
+      "mp3SHA256": "b4023cdc71014025dd967f1ad3ecd59fb07e63100eaa547af75910988f609ec0"
+    },
+    "Satt_und_stolz": {
+      "frames": 1357056,
+      "importMs": 1038.5979999999981,
+      "mp3SHA256": "14a0f4e9bd99bbf8371f97d0ae2c2db347876b77ac97e1726d672f99bbca58fb"
+    }
+  },
+  "rows": 432,
+  "csvSHA256": "ade0729f6296dfb5e5e2b3244db59ef176f80d2fa5beb32a182df7d68929e964"
+}

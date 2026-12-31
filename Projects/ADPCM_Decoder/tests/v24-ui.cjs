@@ -22,17 +22,17 @@ function diagnostic(){
     return {name:'probe.wav',mimeType:'audio/wav',buffer};
 }
 async function main(){
-    const tag=process.env.ADPX_VERSION||'24',windows=tag==='30b';
-    const version=windows?30:Number(tag);
+    const tag=process.env.ADPX_VERSION||'24',latest=tag==='30',windows=latest||tag==='30b';
+    const version=windows||tag==='30a'?30:Number(tag);
     assert([24,25,26,27,28,29,30].includes(version));
     const browser=await chromium.launch({channel:'chrome',headless:true});
     try{
         const page=await browser.newPage(), errors=[];
         page.on('pageerror',err=>errors.push(err.message));
         page.setDefaultTimeout(120000);
-        const filename='Encoder_V'+tag+'.html';
-        const candidate=path.resolve('experiments',filename);
-        await page.goto(pathToFileURL(version>=29&&require('node:fs').existsSync(candidate)?candidate:path.resolve(filename)).href);
+        const filename='Encoder_V'+(latest?'30':tag)+'.html';
+        const candidate=path.resolve('experiments','Encoder_V'+(tag==='30a'?'30':tag)+'.html');
+        await page.goto(pathToFileURL(!latest&&version>=29&&require('node:fs').existsSync(candidate)?candidate:path.resolve(filename)).href);
         await page.selectOption('#cfg-bps','6');
         await page.setInputFiles('#audio-upload',process.argv[2]||diagnostic());
         async function read(count){
@@ -193,6 +193,22 @@ async function main(){
                         assert.match(short.name,/Fenster −16/);
                         await page.selectOption('#cfg-window','0');
                         assert.deepEqual((await read(5)).adpxFile,control.adpxFile);
+                        if(latest){
+                            assert(await page.isVisible('#adaptive-search'));
+                            assert(await page.isEnabled('#cfg-variable'));
+                            await page.check('#cfg-diverse');
+                            await page.check('#cfg-variable');
+                            const advanced=await read(5);
+                            assert.equal(advanced.pass.diversity,2);
+                            assert(advanced.pass.variableDepth);
+                            assert(advanced.pass.depths[2]>0);
+                            assert.match(advanced.name,/Pfadvielfalt.*variable Tiefe/);
+                            await page.uncheck('#cfg-variable');
+                            await page.uncheck('#cfg-diverse');
+                            assert.deepEqual((await read(5)).adpxFile,control.adpxFile);
+                            await page.check('#cfg-diverse');
+                            await page.check('#cfg-variable');
+                        }
                         await page.selectOption('#cfg-window','auto');
                         assert(await page.isVisible('#window-hint'));
                     }
@@ -226,10 +242,15 @@ async function main(){
                     await page.check('#auto');
                     const active=await read(5);
                     assert.equal(active.candidates.length,21);
+                    if(latest){
+                        assert(active.candidates.every(c=>c.adaptive.diversity===(c.shape?2:0)));
+                        assert(active.candidates.every(c=>c.adaptive.variableDepth));
+                    }
                     assert(active.shape>0&&active.candidates.every(c=>c.shape||!c.allowed));
                     await page.uncheck('#auto');
                     await page.selectOption('#cfg-bps','53');
                     await page.uncheck('#predict-feedback');
+                    if(latest)assert(await page.isDisabled('#cfg-variable'));
                     await page.selectOption('#cfg-dns','1024');
                     assert(await page.isHidden('#mix-row'));
                 }
@@ -237,6 +258,7 @@ async function main(){
                 await page.selectOption('#cfg-weight','0.7');
                 const post=await read(5);
                 assert.equal(post.adaptive,false);
+                if(latest)assert(await page.isHidden('#adaptive-search'));
                 assert.equal(post.shape,1024);
                 assert.match(await page.innerText('#adaptive-hint'),/pausiert/);
                 await page.selectOption('#cfg-weight','1.0');
@@ -265,7 +287,7 @@ async function main(){
         const download=page.waitForEvent('download');
         await page.getByText('Messprotokoll als JSON').click();
         const json=await download;
-        assert.equal(json.suggestedFilename(),'ADPX-V'+tag+'.json');
+        assert.equal(json.suggestedFilename(),'ADPX-V'+(tag==='30a'?'30':tag)+'.json');
         const log=JSON.parse(require('node:fs').readFileSync(await json.path(),'utf8'));
         const runs=log.filter(r=>r.version===version);
         if(version>=27){
@@ -281,7 +303,8 @@ async function main(){
             assert(runs.some(r=>r.actualShape===256&&r.mix===.25&&r.predicted));
         }
         if(windows){
-            assert(runs.every(r=>r.revision==='b'));
+            assert(runs.every(r=>r.revision===(latest?'final':'b')));
+            if(latest)assert(runs.some(r=>r.diversity===2&&r.variableDepth&&r.metrics.adaptive.depths[2]>0));
             assert(runs.some(r=>r.windowBack===16&&r.metrics.adaptive?.windowBack===16));
             assert(runs.some(r=>r.windowBack==='auto'&&r.metrics.adaptive?.windowBack==='auto'));
             assert(runs.some(r=>r.windowBack===0&&!r.adaptive));
@@ -302,11 +325,11 @@ async function main(){
             const {source,digest}=require('./adpx-bench.cjs');
             const history=runs.filter(r=>r.adaptive&&r.targeted&&r.metrics.adaptive).map(r=>({
                 bps:r.bps,shape:r.actualShape,back:r.windowBack,joins:r.joins,candidates:r.candidates.length,
-                ms:r.ms,snr:r.metrics.snr,model:r.metrics.psy.score,bytes:r.bytes
+                diversity:r.diversity,variableDepth:r.variableDepth,ms:r.ms,snr:r.metrics.snr,model:r.metrics.psy.score,bytes:r.bytes
             }));
-            const data={version:tag,browser:browser.version(),workerSHA256:digest(source(tag)),
+            const data={version:tag,browser:browser.version(),workerSHA256:digest(source(latest?'30r':tag)),
                 timing:'browser functional test with synthetic audio',history,errors};
-            require('node:fs').writeFileSync('tests/v30-window-ui.json',JSON.stringify(data,null,2)+'\n');
+            require('node:fs').writeFileSync(latest?'tests/v30-release-ui.json':'tests/v30-window-ui.json',JSON.stringify(data,null,2)+'\n');
         }
         console.log('PASS browser controls, bitstreams, ABX logic and JSON');
     }finally{await browser.close()}

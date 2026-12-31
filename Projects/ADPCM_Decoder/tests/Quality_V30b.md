@@ -2,6 +2,8 @@
 
 [Versuchsversion öffnen](../experiments/Encoder_V30b.html) · [Erster V30-Versuch](Quality_V30.md) · [V29](Quality_V29.md) · [Masterplan](Masterplan_V29_V40.md#v30) · [Alle 180 Einzelvergleiche](v30-window-deltas.csv)
 
+**Fortsetzung** · Die [geprüfte V30-Fassung](Quality_V30_Final.md) erweitert die adaptive Suche für 2 und 3 Bit. Dieser Bericht hält die Ergebnisse der Fenstersuche als Vergleich fest.
+
 ## Was die Messungen zeigen
 
 Bei Feedback 2. Ordnung übernimmt die adaptive Fenstersuche über beide Titel und alle 18 Formate **3.389 Korrekturen**. Die bisherige Suche mit vier Anschlüssen kommt auf 1.662. Der gewichtete Fehler sinkt im Mittel um **0,0069 dB**. 27 Kodierungen schneiden bei dieser Messgröße besser ab, sieben schlechter und zwei bleiben innerhalb der Rundung gleich. Die einzelnen Korrekturen haben im Mittel nur einen kleinen Effekt.

@@ -1,0 +1,10 @@
+{
+  "states": 3234,
+  "proven": 1155,
+  "wins": 997,
+  "rows": 154,
+  "beam": 4,
+  "timing": "synthetic, individual diagnostic runs",
+  "workerSHA256": "4ca100cae73efadf290d7ad6f3266613ec6e90ebb643bf801769c4c99d2202d8",
+  "csvSHA256": "374517e3d08d110eaba8f7c529eaabce0c8395192ea7e634e2c12b2b80482241"
+}

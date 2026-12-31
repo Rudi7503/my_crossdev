@@ -2,8 +2,8 @@
 const assert=require('node:assert/strict');
 const {source,worker,base:defaults}=require('./v29-bench.cjs');
 const version=process.argv[2]||'29';
-assert(['29','30b'].includes(version));
-const base=version==='30b'?{...defaults,windowBack:'auto',joins:4}:defaults;
+assert(['29','30b','30c','30r'].includes(version));
+const base=['30c','30r'].includes(version)?{...defaults,windowBack:16,joins:4,variableDepth:true,diversity:2}:version==='30b'?{...defaults,windowBack:'auto',joins:4}:defaults;
 const {modes}=require('./all-modes.cjs');
 const {verify}=require('./verify-adpx.cjs');
 const encode=worker(source(version)),profiles=[0,1,2,3,4,6,8,256,512,1024,2048];
@@ -54,7 +54,7 @@ for(const mix of [0,.25,.5,.75,1]){
 }
 for(const mix of [NaN,-.01,1.1])
     assert.throws(()=>encode({...base,channels:1,arrL:L,count:L.length,bps:3,dnsFlags:256,mix}));
-if(version==='30b'){
+if(version!=='29'){
     const o={...base,channels:2,count:1025,bps:32,useMS:true,arrL:L,arrR:R,dnsFlags:3};
     for(const windowBack of [16,32,64,128,256,'auto']){
         for(const windowEnds of [1,2,4]){
@@ -63,6 +63,7 @@ if(version==='30b'){
             assert.equal(r.noJoin+r.noValidJoin+r.proposed,r.tested);
         }
     }
+    if(['30c','30r'].includes(version))assert.throws(()=>encode({...o,diversity:3}),/Ungültige/);
     for(const patch of [{windowBack:8},{windowBack:-1},{windowEnds:3},{joins:3}])
         assert.throws(()=>encode({...o,...patch}),/Ungültige/);
 }

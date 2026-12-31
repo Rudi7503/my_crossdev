@@ -20,7 +20,9 @@ function withSearch(src){
 module.exports={withSearch};
 if(require.main===module){
     const fs=require('node:fs');
-    const script=withSearch(source(30));
+    const current=process.argv[2]==='30c';
+    const output=current?'tests/v30-adaptive-parents':'tests/v30-parents';
+    const script=current?source('30c'):withSearch(source(30));
     const marker='parents[offset+k]=to[k].parent;';
     const checked=script.replace(marker,marker+`
                     observe(parents,trace,to[k].parent,parents[offset+k]);`);
@@ -37,6 +39,8 @@ if(require.main===module){
         };
         const {search,tables}=new Function('self','observe',checked+'\nreturn {search,tables}')({},observe);
         const opt={sampleRate:44100,beam,dnsFlags:2,weightPre:1,filterIndex:-1,feedbackLookahead:true,allLevels:true};
+        if(current)Object.assign(opt,{adaptive:true,diversity:1,variableDepth:true,
+            stats:{duplicates:0,grouped:0,depths:{2:0,4:0,6:0,8:0,12:0,16:0,32:0}}});
         const encode=(f,len=n)=>f(x,len,2,opt,()=>{}).next().value;
         encode(search,12);
         const t=performance.now(),a=encode(search),ms=performance.now()-t;
@@ -58,8 +62,8 @@ if(require.main===module){
         console.log(rows.at(-1));
     }
     const csv=rows.join('\n')+'\n';
-    fs.writeFileSync('tests/v30-parents.csv',csv);
-    fs.writeFileSync('tests/v30-parents.json',JSON.stringify({workerSHA256:digest(script),frames:n,bits:2,
+    fs.writeFileSync(output+'.csv',csv);
+    fs.writeFileSync(output+'.json',JSON.stringify({workerSHA256:digest(script),frames:n,bits:2,
         inputSHA256:digest(Buffer.from(x.buffer)),csvSHA256:digest(csv),timing:'synthetic, instrumented, single run',
         memory:'parent and code trace arrays for one channel'},null,2)+'\n');
 }

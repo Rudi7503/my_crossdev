@@ -1,0 +1,35 @@
+{
+  "analysis": {
+    "rate": 44100,
+    "short": 256,
+    "long": 4096,
+    "high": 3824.9858022162225,
+    "bass": 205.24981744267336,
+    "sources": [
+      {
+        "stage": "06-16",
+        "workerSHA256": "6b9ff536c5dafb1010d709f4868119e46bbc7b0f0ae8258bb337f68e806a07ae",
+        "csvSHA256": "63f6afae664d1d3505609bed50493b2db7604c82338982094551fd43d4194716"
+      },
+      {
+        "stage": "19-release",
+        "workerSHA256": "777785499a0c0d6e1c0a0bf2fa7520468b520b1bb0b82beda646dc2c30b4a7ec",
+        "csvSHA256": "b34837cc0e76cb5df55295eb5c0ee9c0f11800827223afd427d89c80ceec54f6"
+      }
+    ],
+    "code": [
+      "904c690da6e2c2160c462086d342aa36fa050a635f55a95b699809e92447912c",
+      "146eb38aed3a3907d2629a9f3cfce45be64cc7ffba6fc4d59d9ad4701fa0e74d",
+      "e28de3311e341ea5439d6270f951ecca5fdc9a86e96f60f384d9b3b62260fa3b"
+    ]
+  },
+  "node": "v24.19.0",
+  "browser": "159.0.8154.113",
+  "jobs": 6,
+  "timing": "warm 44100 frames, parallel single runs, analysis includes PCM conversion",
+  "imports": {
+    "Kakao_bei_Lotte": 825.2717,
+    "Satt_und_stolz": 804.6637000000046
+  },
+  "csvSHA256": "af4f0343d569213ac27a66633852509f95b18a3d4b496aa5caa7a15697337b91"
+}

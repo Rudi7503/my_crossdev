@@ -1,0 +1,35 @@
+{
+  "stage": "E16",
+  "workerSHA256": "777785499a0c0d6e1c0a0bf2fa7520468b520b1bb0b82beda646dc2c30b4a7ec",
+  "scriptSHA256": "e28de3311e341ea5439d6270f951ecca5fdc9a86e96f60f384d9b3b62260fa3b",
+  "csvSHA256": "d62460d7d3a56b9de131fe85cf89e4616c4217cbd5ee9046aa29d3c39b262ded",
+  "rows": 90,
+  "node": "v24.19.0",
+  "rates": [
+    16000,
+    22050,
+    32000,
+    44100,
+    48000
+  ],
+  "sizes": [
+    128,
+    256,
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "counts": [
+    32,
+    48,
+    64
+  ],
+  "center": 6144,
+  "frequencies": [
+    110,
+    165
+  ],
+  "phases": 4,
+  "timing": "synthetic diagnostics, median of 5 batches of 16 frames"
+}

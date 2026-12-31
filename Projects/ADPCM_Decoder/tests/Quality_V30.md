@@ -2,7 +2,7 @@
 
 [Versuchsversion öffnen](../experiments/Encoder_V30.html) · [V29](Quality_V29.md) · [Aufgaben aus dem Masterplan](Masterplan_V29_V40.md#v30)
 
-**Stand** · Der Browser kann jetzt bis zu vier Anschlüsse pro Abschnitt prüfen. Die Voreinstellung bleibt bei einem Anschluss. Der zusätzliche Klanggewinn ist im Vergleich der beiden vollständigen Titel sehr klein. V29 bleibt die veröffentlichte Referenz. V30 ist noch in Arbeit.
+**Stand** · Der Browser kann jetzt bis zu vier Anschlüsse pro Abschnitt prüfen. Die Voreinstellung bleibt bei einem Anschluss. Der zusätzliche Klanggewinn ist im Vergleich der beiden vollständigen Titel sehr klein. Für den damaligen Versuch war V29 die Referenz. Inzwischen liegt die [geprüfte V30-Fassung](Quality_V30_Final.md) vor.
 
 **Fortsetzung** · [V30b](Quality_V30b.md) untersucht Rücksprünge, überlappende Fenster, mehrere Endpfade und die längere Vorausschau. Dieser erste Bericht bleibt als Vergleich erhalten.
 
@@ -67,7 +67,7 @@ node tests/v30-bench.cjs 01-2-full
 node tests/v30-bench.cjs 01-4-full
 node tests/v30-bench.cjs 02-search
 node tests/v30-bench.cjs 03-timing
-$env:ADPX_VERSION="30"
+$env:ADPX_VERSION="30a"
 node tests/v24-ui.cjs
 node tests/v30-results.cjs
 ```

@@ -1,0 +1,110 @@
+{
+  "stage": "12-internal",
+  "base": {
+    "sampleRate": 44100,
+    "weightPre": 1,
+    "filterIndex": -1,
+    "auto": false,
+    "adaptive": true,
+    "targeted": true,
+    "beam": 12,
+    "refine": 3
+  },
+  "configs": [
+    [
+      "30b",
+      0,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true
+      }
+    ],
+    [
+      "30c",
+      0,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true,
+        "diversity": 1,
+        "variableDepth": false
+      }
+    ],
+    [
+      "30c",
+      0,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true,
+        "diversity": 2,
+        "variableDepth": false
+      }
+    ],
+    [
+      "30c",
+      0,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true,
+        "diversity": 0,
+        "variableDepth": true
+      }
+    ],
+    [
+      "30c",
+      0,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true,
+        "diversity": 2,
+        "variableDepth": true
+      }
+    ]
+  ],
+  "jobs": 1,
+  "seed": null,
+  "node": "v24.19.0",
+  "browser": "159.0.8154.113",
+  "platform": "win32",
+  "backend": "JavaScript",
+  "workerSHA256": {
+    "30b": "6b9ff536c5dafb1010d709f4868119e46bbc7b0f0ae8258bb337f68e806a07ae",
+    "30c": "4ca100cae73efadf290d7ad6f3266613ec6e90ebb643bf801769c4c99d2202d8"
+  },
+  "configSHA256": "c4f3b2d5ccb2d33313253c93ef0c83b761327314be55a6ad3ed14eb7ff17b4a2",
+  "timing": "screen, warm 1x, single run",
+  "memory": "process RSS after verification, shared across parallel jobs",
+  "sources": {
+    "Kakao_bei_Lotte": {
+      "frames": 1357056,
+      "importMs": 1221.1572999999999,
+      "mp3SHA256": "b4023cdc71014025dd967f1ad3ecd59fb07e63100eaa547af75910988f609ec0"
+    },
+    "Satt_und_stolz": {
+      "frames": 1357056,
+      "importMs": 1220.0026999999973,
+      "mp3SHA256": "14a0f4e9bd99bbf8371f97d0ae2c2db347876b77ac97e1726d672f99bbca58fb"
+    }
+  },
+  "rows": 540,
+  "csvSHA256": "2a113dab99d6a6b6e5af9dce00619a33d214be7d17bc6e20c0548b969d58409e"
+}

@@ -1,0 +1,17 @@
+{
+  "stage": "E17",
+  "rows": 80,
+  "workerSHA256": "777785499a0c0d6e1c0a0bf2fa7520468b520b1bb0b82beda646dc2c30b4a7ec",
+  "scriptSHA256": "146eb38aed3a3907d2629a9f3cfce45be64cc7ffba6fc4d59d9ad4701fa0e74d",
+  "analysisSHA256": "e28de3311e341ea5439d6270f951ecca5fdc9a86e96f60f384d9b3b62260fa3b",
+  "csvSHA256": "196401bf179e53963f4ee7f798b27e7e47a9f35d2fbf069b173afa98b9ca1504",
+  "rates": [
+    16000,
+    22050,
+    32000,
+    44100,
+    48000
+  ],
+  "node": "v24.19.0",
+  "timing": "synthetic diagnostics, median of 5 batches of 4 evaluations incl. detector and FFT"
+}

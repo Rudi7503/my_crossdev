@@ -2,7 +2,10 @@
 // shapedBlock helper supply the starting state of the reference decoder.
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {source,digest}=require('./adpx-bench.cjs');
-const original=source('30b');
+const version=process.argv[2]||'30b';
+assert(['30b','30c'].includes(version));
+const current=version==='30c',output=current?'tests/v30-adaptive-replay':'tests/v30-replay';
+const original=source(version);
 const tested=original
     .replace('path.codes.set(proposal,start);','audit(false,ch,other,side,start,stop,boundary,seed,item,opt);path.codes.set(proposal,start);')
     .replace('refresh(start,boundary,seed);','refresh(start,boundary,seed);audit(true,ch,other,side,start,stop,boundary,seed,item,opt);');
@@ -89,9 +92,9 @@ for(const mode of [0,1,2,3,4,6,8,256,512,1024,2048]){
     const mid=Int16Array.from(L,(x,i)=>(x+R[i])>>1),side=Int16Array.from(L,(x,i)=>(x-R[i])>>1);
     const prev=verified;
     for(const [l,r,windowBack] of [[3,2,'auto'],[5,3,64],[6,4,256]]){
-        const stats={span:256,percent:100,secondBeam:16,tested:0,feedbackChecks:0,feedbackRejected:0,shapeRejected:0};
+        const stats={duplicates:0,grouped:0,depths:{2:0,4:0,6:0,8:0,12:0,16:0,32:0},span:256,percent:100,secondBeam:16,tested:0,feedbackChecks:0,feedbackRejected:0,shapeRejected:0};
         const opt={sampleRate:44100,arrL:L,arrR:R,channels:2,count:n,joint:true,adaptive:true,targeted:true,
-            weightPre:1,filterIndex:-1,beam:6,dnsFlags:mode,twoDepth:4,stats,joins:4,windowBack};
+            weightPre:1,filterIndex:-1,beam:6,dnsFlags:mode,twoDepth:4,stats,joins:4,windowBack,diversity:current?2:0,variableDepth:current};
         const t=performance.now();
         const m=search(mid,n,l,{...opt,partner:side},()=>{}),s=search(side,n,r,{...opt,partner:mid,side:true},()=>{});
         const [a,b]=jointSearch(m,s,opt);
@@ -111,7 +114,7 @@ for(const mode of [0,1,2,3,4,6,8,256,512,1024,2048]){
 console.log({verified,interior,partial,overlaps,otherEnds,extended,changedBoundaries});
 assert(!before && overlaps && otherEnds && extended && changedBoundaries && interior && partial);
 const csv=rows.join('\n')+'\n';
-fs.writeFileSync('tests/v30-replay.csv',csv);
-fs.writeFileSync('tests/v30-replay.json',JSON.stringify({workerSHA256:digest(original),csvSHA256:digest(csv),
+fs.writeFileSync(output+'.csv',csv);
+fs.writeFileSync(output+'.json',JSON.stringify({workerSHA256:digest(original),csvSHA256:digest(csv),
     verified,interior,partial,overlaps,otherEnds,extended,changedBoundaries,rows:rows.length-1,
     timing:'instrumented with full replays, stress checks only'},null,2)+'\n');

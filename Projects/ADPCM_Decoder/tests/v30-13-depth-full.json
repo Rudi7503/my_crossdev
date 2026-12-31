@@ -1,0 +1,55 @@
+{
+  "stage": "13-depth-full",
+  "base": {
+    "sampleRate": 44100,
+    "weightPre": 1,
+    "filterIndex": -1,
+    "auto": false,
+    "adaptive": true,
+    "targeted": true,
+    "beam": 12,
+    "refine": 3
+  },
+  "configs": [
+    [
+      "30c",
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true,
+        "diversity": 0,
+        "variableDepth": true
+      }
+    ]
+  ],
+  "jobs": 6,
+  "seed": null,
+  "node": "v24.19.0",
+  "browser": "159.0.8154.113",
+  "platform": "win32",
+  "backend": "JavaScript",
+  "workerSHA256": {
+    "30c": "4ca100cae73efadf290d7ad6f3266613ec6e90ebb643bf801769c4c99d2202d8"
+  },
+  "configSHA256": "b59d0e88e7d57c8cea983732ff78bfabc5c5041d6cdc5d32343d0775d1ea74cf",
+  "timing": "warm 44100 frames, single run",
+  "memory": "process RSS after verification, shared across parallel jobs",
+  "sources": {
+    "Kakao_bei_Lotte": {
+      "frames": 1357056,
+      "importMs": 880.8263,
+      "mp3SHA256": "b4023cdc71014025dd967f1ad3ecd59fb07e63100eaa547af75910988f609ec0"
+    },
+    "Satt_und_stolz": {
+      "frames": 1357056,
+      "importMs": 795.7219000000041,
+      "mp3SHA256": "14a0f4e9bd99bbf8371f97d0ae2c2db347876b77ac97e1726d672f99bbca58fb"
+    }
+  },
+  "rows": 36,
+  "csvSHA256": "8c7b7a0921178d7227b01aeef3cecfc20a72260138f705ad40a4e04c7ab0dca1"
+}
