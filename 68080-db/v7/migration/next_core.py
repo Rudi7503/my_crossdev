@@ -1,4 +1,4 @@
-"""Offline, scalar-only bring-up review. Never emits a runnable file."""
+"""Scalar-only bring-up. Optional hash-locked export, never connects to hardware."""
 from pathlib import Path
 import argparse
 import json
@@ -37,8 +37,13 @@ def scalar(k):
     return '; Offline scalar control. Verify PCR/CCC/IEP/OS before any hardware use.\n'+asm
 
 
-def inspect(vasm,cc,out):
+def inspect(vasm,cc,out,export=None):
     load()
+    if export:
+        expected=json.loads((HERE/'scalar.json').read_text())
+        if digest(vasm)!=expected['assembler']:
+            raise ValueError('Unreviewed assembler')
+        export.mkdir(exist_ok=True,parents=True)
     result={}
     ext=DB/'v7/extended'
     uart=DB.parent/'Projects/Matrix_Mul'
@@ -59,6 +64,10 @@ def inspect(vasm,cc,out):
                 # Only export review artifacts. Hardware release is separate.
                 for suffix in ('.asm','.lst'):
                     (out/(k+suffix)).write_bytes((tmp/('probe'+suffix)).read_bytes())
+            if export:
+                if result[k]['image']!=expected['controls'][k]['image']:
+                    raise ValueError(k+' binary changed')
+                (export/('I7-'+k)).write_bytes((tmp/'probe').read_bytes())
             if k=='EMPTY':
                 continue
             ref=(ext/'verify.s').read_text().replace('        ori #$800,sr','')
@@ -71,6 +80,10 @@ def inspect(vasm,cc,out):
                             '-DCASE='+str(CASES.index(k)+1),ext/'verify.c',
                             tmp/'ref.o',tmp/'uart.o','-o',tmp/'oracle'],check=True)
             result[k]['reference']=digest(tmp/'oracle')
+            if export:
+                if result[k]['reference']!=expected['controls'][k]['reference']:
+                    raise ValueError(k+' reference changed')
+                (export/('C7-'+k)).write_bytes((tmp/'oracle').read_bytes())
             if out:
                 (out/(k+'.ref.lst')).write_bytes((tmp/'ref.lst').read_bytes())
     return dict(assembler=digest(vasm),controls=result)
@@ -88,6 +101,12 @@ def summarize(folder):
     for k,item in controls.items():
         if text_hash(scalar(k))!=item['asm'] or manifest['images'][k]!=item['image']:
             raise ValueError(k+' binary mismatch')
+        if k!='EMPTY':
+            expected=f'case={CASES.index(k)+1} cases=1024 diff=0 PASS'
+            ref=folder/f'C7-{k}.txt'
+            if (manifest.get('references',{}).get(k)!=item['reference']
+                    or not ref.is_file() or ref.read_text().strip()!=expected):
+                raise ValueError(k+' missing or failed C reference')
         tag=item['tag']
         medians=[]
         for i in range(1,5):
@@ -96,8 +115,10 @@ def summarize(folder):
             if (name!=tag or not identity or identity[-1]!=str(profile[1])
                 or list(identity[:2])!=manifest['pcr']):
                 raise ValueError('Mixed or missing core: '+str(f))
-            if sum(x.startswith('PERF;100;') for x in f.read_text().splitlines())!=1:
-                raise ValueError('Missing or duplicated PERF')
+            lines=f.read_text().splitlines()
+            for key in ('PERF;100;', 'CORE;', 'BASELINE;', 'SUMMARY;'):
+                if sum(x.startswith(key) for x in lines)!=1:
+                    raise ValueError('Missing or duplicated '+key)
             medians.append(median(data))
         stats[k]=median(medians)
     return profile,stats
@@ -119,12 +140,14 @@ if __name__=='__main__':
     group.add_argument('--compare',nargs=2,type=Path)
     cli.add_argument('--cc',type=Path)
     cli.add_argument('--review',type=Path)
+    cli.add_argument('--export-reviewed',type=Path)
     args=cli.parse_args()
     if args.vasm:
         if not args.cc:
             cli.error('Specify --cc to build independent references')
-        report=inspect(args.vasm.resolve(),args.cc.resolve(),args.review)
-        (HERE/'scalar.json').write_text(json.dumps(report,indent=2)+'\n')
+        report=inspect(args.vasm.resolve(),args.cc.resolve(),args.review,args.export_reviewed)
+        if not args.export_reviewed:
+            (HERE/'scalar.json').write_text(json.dumps(report,indent=2)+'\n')
         print(len(report['controls']),'offline builds')
     else:
         print(json.dumps(compare(*args.compare),indent=2))

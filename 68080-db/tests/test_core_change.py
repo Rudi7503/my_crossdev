@@ -10,7 +10,7 @@ sys.path.insert(0,str(DB/'v7/migration'))
 sys.path.insert(0,str(DB/'mcp'))
 from actions import call
 from catalog import HERE,BASE,load,plan,text_hash
-from next_core import CONTROLS,scalar,compare
+from next_core import CONTROLS,CASES,scalar,compare
 from history import identify
 
 
@@ -62,8 +62,11 @@ class CoreChange(unittest.TestCase):
                 dirs.append(d)
                 profile=dict(board='v4-standalone',core=core,os='test',mhz=92,
                              pcr=['1088','1'],images={k:v['image'] for k,v in controls.items()})
+                profile['references']={k:v['reference'] for k,v in controls.items() if k!='EMPTY'}
                 (d/'target.json').write_text(json.dumps(profile))
                 for k,entry in controls.items():
+                    if k!='EMPTY':
+                        (d/f'C7-{k}.txt').write_text(f'case={CASES.index(k)+1} cases=1024 diff=0 PASS\n')
                     tag=entry['tag']
                     n=core-10000
                     log=[f'BEGIN;{tag}',f'CORE;1088;1;{core}','BASELINE;5']
@@ -74,6 +77,12 @@ class CoreChange(unittest.TestCase):
                     for i in range(1,5):
                         (d/f'{tag}.run{i:02d}.log').write_text('\n'.join(log)+'\n')
             self.assertEqual(set(compare(*dirs)['delta'].values()),{1})
+            reference=d/'C7-ANTI-001.txt'
+            original=reference.read_text()
+            reference.write_text('case=5 cases=1024 diff=1 FAIL')
+            with self.assertRaisesRegex(ValueError,'failed C reference'):
+                compare(*dirs)
+            reference.write_text(original)
             profile['mhz']=99
             (d/'target.json').write_text(json.dumps(profile))
             with self.assertRaises(ValueError):

@@ -89,13 +89,20 @@ python3 -B -X utf8 next_core.py --vasm ../../../Compilers/vasm-2.0f/bin/vasmm68k
 
 Der Katalogbuild erzeugt die Binärdateien temporär. Mit `--out` bleiben
 die 23 geprüften und 36 experimentellen Images in getrennten Verzeichnissen.
-Die skalare Vorprüfung exportiert nur Listings und ASM zur Prüfung.
+Die skalare Vorprüfung exportiert standardmäßig nur Listings und ASM zur Prüfung.
+Nach der Prüfung dient `--export-reviewed <Verzeichnis>` zusammen mit
+`--vasm` und `--cc` zum lokalen Export. Assembler, Messprogramme und
+C-Referenzen müssen den bereits erfassten Prüfsummen entsprechen.
+Der Export verändert die gespeicherten Prüfsummen nicht.
 [scalar.json](scalar.json) enthält erwartete Prüfsummen. Kein Werkzeug
 flasht einen Core, startet ein Programm auf der V4 oder schaltet das Relais.
 
 Für `next_core.py --compare ALT NEU` benötigt jedes Verzeichnis eine
 `target.json` mit board, core (Ganzzahl), os, mhz, pcr (zwei Zeichenketten)
-und images (je Kontroll-ID die tatsächlich geprüfte SHA-256). Dazu kommen
+und images (je Kontroll-ID die tatsächlich geprüfte SHA-256). Für alle
+Kontrollen außer EMPTY enthält references die SHA-256 des zugehörigen
+C-Programms. Die Ausgabe in C7-ID.txt muss 1024 Fälle, diff=0 und PASS
+für die richtige Fallnummer bestätigen. Dazu kommen
 je Tag vier Dateien I7-ID.run01.log bis I7-ID.run04.log. Der Vergleich
 prüft die Identität beider Serien und liefert Änderungen der Rohmediane
 in Takten je Fenster. Abweichende Boards, Takte, OS-Versionen, fehlende
