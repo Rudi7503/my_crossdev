@@ -2,12 +2,11 @@
 
 ## Stand
 
-- **amiagent 0.13.2** (aktuellstes Release, 04.10.2026)
+- **amiagent 0.17.1** auf der V4 Standalone mit Core 11350
 - Agent auf der V4: `C:amiagent.020`, Port **7846**
-- Der 68080-Build liegt als `C:amiagent` daneben, wird aber nicht verwendet;
-  der offizielle 020-Build lauscht zuverlässig.
-- **Autostart aktiv** in `S:Startup-Sequence` (nach `S:Network-Startup`,
-  vor `EndCLI`). Backup: `S:Startup-Sequence.bak2`.
+- **Autostart aktiv** in `S:Startup-Sequence` nach `S:ApolloNetwork`
+  und vor `EndCLI`. Original vor der Installation in `S:Startup-Sequence.preV4`.
+- [Netzwerk, Laufwerksnamen und Dienststart](../68080-db/V4-OPERATIONS.md#einrichtung-unter-apolloos-95)
 - Token: lokal in `~/.config/apollo-agent/env` (mode 600), **nicht im Repo**.
 - Kein Cline, kein DeepSeek-API-Key, kein MCP nötig – der Harness ruft das
   CLI über Bash auf.
@@ -35,8 +34,8 @@
 
 ## Verifiziert
 
-- `probe`: amiagent 0.13.2, CPU **68080**, FPU, RAM, Volumes
-- `shell C:Version`: Kickstart 51.51 / Workbench 40.0
+- `probe`: amiagent 0.17.1, CPU **68080**, FPU, RAM, Volumes
+- `probe` meldet Kickstart 51.3 und dos.library 50 auf diesem System.
 - `list C:`: Dateien/Protection
 - `screenshot`: 1280×720 PNG, korrekte Farben
 - `move` + `pointer`: Pointer bei 200/200

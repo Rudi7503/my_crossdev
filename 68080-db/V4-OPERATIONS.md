@@ -20,6 +20,45 @@ Repository-Stamm aus. Vor einem Eingriff Zielgerät und aktuellen Dialog prüfen
 
 ---
 
+### Einrichtung unter ApolloOS 9.5
+
+Für die Standalone mit Core 11350 zuerst die Volumes mit ACP prüfen.
+Bei den Namen `ApolloOS_System:` und `ApolloOS_Programs:` braucht die
+Startup-Sequence folgende Zuordnungen. Die erste vor `S:ApolloBoard`,
+die zweite vor dem ersten Zugriff auf `Programs:Personal` eintragen.
+
+```text
+Assign >NIL: ApolloOS: SYS:
+Assign >NIL: Programs: ApolloOS_Programs:
+```
+
+Bei „Please insert volume“ zuerst die Zuordnung zum vorhandenen Volume
+prüfen. Nach dem Setzen der fehlenden Zuordnung einmal Retry wählen.
+Auf diesem System startete danach auch WBDock.
+
+Die drei Dateien unter `SYS:System/Network/AROSTCP/db/` vor Änderungen
+sichern. Für dieses LAN wurde die freie Adresse vorab bestätigt.
+
+| Datei | Einstellung |
+|---|---|
+| interfaces | net0 über v4net.device, UNIT=0, IP=192.168.178.50, NETMASK=255.255.255.0, UP |
+| static-routes | `DEFAULT GATEWAY 192.168.178.1` |
+| netdb-myhost | `HOST 192.168.178.1 gateway` und `NAMESERVER 192.168.178.1` auf getrennten Zeilen |
+
+[ApolloExplorer 1.4.0](https://github.com/ronybeck/ApolloExplorer/releases/tag/1.4.0)
+liefert ApolloExplorerSrv und ApolloExplorerTool für C:.
+[amiagent 0.17.1](https://github.com/thomas-luebker/amimcp/releases/tag/v0.17.1)
+läuft als C:amiagent.020. Nach S:ApolloNetwork bei ONLINE=YES die
+Ausführungsrechte prüfen, fünf Sekunden warten und beide Dienste mit
+`Run <>NIL: QUIET` starten. Für amiagent den lokalen Token sowie
+`QUIET WAITNET=60` verwenden. Das Original S:Startup-Sequence.preV4
+enthält die Ergänzungen noch nicht. Keine Startdatei mit Token einchecken.
+
+Zum Verbindungstest ohne sichtbares CLI-Fenster unter Windows
+`acp.exe -d 192.168.178.50:` verwenden. Danach in WSL mit
+`python3 Tools/amiga_tool.py probe` und `ui-tree` prüfen.
+COM4 schaltet das Relais. Den separaten UART vor Messungen identifizieren.
+
 ## 2. Fernsteuerung der GUI & Maus (amiagent)
 
 Auf der V4 läuft `C:amiagent.020` als Hintergrunddienst auf Port **7846**.
