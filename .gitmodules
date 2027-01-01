@@ -1,3 +1,9 @@
 [submodule "ApolloKnowledgeBase"]
 	path = ApolloKnowledgeBase
 	url = https://github.com/ApolloTeam-dev/ApolloKnowledgeBase.git
+[submodule "Projects/ADPCM"]
+	path = Projects/ADPCM
+	url = https://github.com/dbry/adpcm-xq.git
+[submodule "Projects/bgdbserver"]
+	path = Projects/bgdbserver
+	url = https://github.com/WDrijver/bgdbserver.git

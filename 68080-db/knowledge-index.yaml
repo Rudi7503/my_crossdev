@@ -1,5 +1,5 @@
 format: 2
-digest: 01b1af02c2ca6211f83b3c84fb61d2a91001fbee6dbc889404b43bf64c595484
+digest: d916a2b58d4e8c83011d87d662149d2d0a513284458c5b87bfd7e13a1df9f1f6
 articles:
 - id: BP-AMMX-120
   version: 1
@@ -919,6 +919,38 @@ articles:
   verification: documented
   harness: null
   superseded_by: null
+- id: BP-AUDIO-202
+  version: 1
+  path: knowledge/audio/bp-audio-202-v1.md
+  sha256: 10e8d9679661c008f6e2dcc8d0fa47479fb737cd294089d51e01f6cf9165e654
+  selected: true
+  title: AUD15 für Musik reservieren
+  status: draft
+  type: example
+  applies_to:
+    core: any
+    os:
+    - any
+    board:
+    - v4-unicorn
+    mode:
+    - any
+  tags:
+  - AUD15
+  - DMA
+  - SFX
+  sources:
+  - ../Projects/V4_TileShooter/audio16.s
+  components:
+  - saga-audio-arne
+  basis:
+  - source-code
+  in_force: false
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
 - id: BP-EMAC-137
   version: 1
   path: knowledge/emac/bp-emac-137-v1.md
@@ -1805,6 +1837,102 @@ articles:
   basis:
   - other
   in_force: true
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-GRAPHICS-201
+  version: 1
+  path: knowledge/graphics/bp-graphics-201-v1.md
+  sha256: 9de7b52153cf8417eeaf02c270745553db89ccdcd7daf8be69898e0752a51eac
+  selected: true
+  title: RGB888-Kacheln nach Deckkraft trennen
+  status: draft
+  type: example
+  applies_to:
+    core: any
+    os:
+    - any
+    board:
+    - v4-unicorn
+    mode:
+    - any
+  tags:
+  - PRX2
+  - MOVE16
+  - STOREILM
+  sources:
+  - ../Projects/V4_TileShooter/parallax24.s
+  components:
+  - saga-video-isabelle
+  basis:
+  - source-code
+  in_force: false
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-IO-203
+  version: 1
+  path: knowledge/hardware/bp-io-203-v1.md
+  sha256: 143204cf06dda44eb70127e213f93c90b6abee375c76faac9a515776b72992c1
+  selected: true
+  title: I2C-Wartezeit für den ESP32 anpassen
+  status: draft
+  type: example
+  applies_to:
+    core: any
+    os:
+    - any
+    board:
+    - any
+    mode:
+    - any
+  tags:
+  - I2C
+  - ESP32
+  - backoff
+  sources:
+  - ../Projects/I2C-test/v4_master/v4_master.h
+  components:
+  - hardware
+  basis:
+  - source-code
+  in_force: false
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-IO-204
+  version: 1
+  path: knowledge/hardware/bp-io-204-v1.md
+  sha256: f6f6441398a70d0f47e291fd7f5445ae6ce495a0c3d7fad983035444a6c82ccb
+  selected: true
+  title: BT-Joy protokolliert Tastenwechsel
+  status: draft
+  type: example
+  applies_to:
+    core: any
+    os:
+    - any
+    board:
+    - any
+    mode:
+    - any
+  tags:
+  - BT-Joy
+  - joystick
+  - debug
+  sources:
+  - ../Projects/BT-Joy/v4_master/v4_debug.c
+  components:
+  - hardware
+  basis:
+  - source-code
+  in_force: false
   disputed: false
   safety: normal
   verification: documented

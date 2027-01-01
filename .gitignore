@@ -61,12 +61,36 @@ Projects/ApolloExplorer/AmigaIconReader/AmigaIconReader
 # Das Repo liefert unter Compilers/_archives/ vorkompilierte Bibliotheken
 # mit (z. B. libSDL_image.a, libvorbis.a), die versioniert bleiben muessen.
 
-# --- Fremdprojekt, das nur lokal liegt ---
-# Projects/ADPCM ist ein lokaler Klon von https://github.com/dbry/adpcm-xq
-# (MIT-Lizenz) und bewusst NICHT Teil dieses Repos. Der Ordner enthaelt ein
-# eigenes .git und wuerde ohne diese Regel erneut als gitlink (Modus 160000)
-# im Index landen - dann fehlt beim Klon der Inhalt und es gibt keine
-# .gitmodules, die die Herkunft dokumentiert.
-Projects/ADPCM/
 __pycache__/
 *.pyc
+
+
+# Local test inputs, build outputs and machine-specific files
+/Projects/MPEGA_Harness/test_mp3.h
+/Projects/MPEGA_Harness/MPEGAHarness
+/Projects/MPEGA_Harness/mac_probe
+/Projects/V4_TileShooter/tools/inputs/
+/Projects/V4_TileShooter/assets/letsfight_tts.wav
+/Projects/V4_TileShooter/assets/sfx_letsfight.wav
+/Projects/V4_TileShooter/assets/finale/stage2_boss_finale.mp4
+/Projects/ADPCM_Decoder/*.mp3
+/68080-db/cores/**/*.jic
+/68080-db/cores/core-12900/decoder_cpu.ods
+/Projects/V4_TileShooter/assets/finale/stage2_finale.raw
+/Projects/V4_TileShooter/assets/finale/stage2_zoom4.raw
+/Projects/V4_TileShooter/assets/finale/stage2_zoom6.raw
+/Projects/V4_TileShooter/assets/finale/stage2_zoom8.raw
+/Projects/V4_TileShooter/assets/level3_bg10.raw
+/Projects/V4_TileShooter/assets/level3_enemies10.raw
+/Projects/V4_TileShooter/assets/level3_gut_tex.raw
+/Projects/V4_TileShooter/assets/level3_hd_bright.raw
+/Projects/V4_TileShooter/assets/level3_hd_dark.raw
+/Projects/V4_TileShooter/assets/level3_lut_320.bin
+/Projects/V4_TileShooter/assets/level3_lut_640.bin
+/Projects/V4_TileShooter/assets/level3_oct_spans.bin
+/Projects/V4_TileShooter/assets/level3_ring_720.raw
+/Projects/V4_TileShooter/assets/level3_ship16.raw
+/Projects/V4_TileShooter/assets/level3_ship3.raw
+/Projects/V4_TileShooter/assets/level3_ship8.raw
+/Projects/V4_TileShooter/assets/pilot_cockpit.raw
+/Projects/V4_TileShooter/assets/sfx_letsfight.raw

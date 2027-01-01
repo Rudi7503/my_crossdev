@@ -1,7 +1,7 @@
 <!-- 68080-db markdown v1 -->
 # 68080 Best Practices
 
-**113 Wissens-IDs · 113 Fassungen**
+**117 Wissens-IDs · 117 Fassungen**
 
 Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pflegen. Dokumentierte Messwerte gelten für den jeweiligen Versuchsaufbau. Bei Konflikten haben die [Sicherheitsregeln](../AGENTS.md) Vorrang.
 
@@ -13,7 +13,7 @@ Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pfle
 
 - [Offene Widersprüche](#gruppe-1) · 5
 
-- [Entwürfe](#gruppe-2) · 7
+- [Entwürfe](#gruppe-2) · 11
 
 - [Historische und ersetzte Fassungen](#gruppe-3) · 0
 
@@ -1505,6 +1505,20 @@ Quelle ist der lokale Nachtrag vom 24.–25.12.2026 zu Kapitel 46. Er ist im bis
 
 Quellen · [46-a6000-audio.md](46-a6000-audio.md) · [KNOWLEDGE-MAP.md](KNOWLEDGE-MAP.md)
 
+<a id="bp-audio-202-v1"></a>
+
+#### AUD15 für Musik reservieren
+
+[BP-AUDIO-202 v1](knowledge/audio/bp-audio-202-v1.md) · **v4-unicorn · documented**
+
+Der TileShooter legt die Musikschleife auf AUD15 und vergibt AUD0 bis AUD14 zyklisch an kurze Effekte. Eine Effekt-ID bezeichnet einen Tabelleneintrag und ist keine Kanalnummer.
+
+## Nachweis und Grenzen
+
+[Projektquelle](../Projects/V4_TileShooter/audio16.s), Zeilen 211 und 382–400. Quellbefund ohne bestätigten Core-Build oder neue Hardwaremessung. Die offenen Filter sind keine Zusage für andere Systeme.
+
+Quellen · [../Projects/V4_TileShooter/audio16.s](../Projects/V4_TileShooter/audio16.s)
+
 <a id="fach-2-emac"></a>
 
 ### EMAC
@@ -1544,6 +1558,56 @@ Die getesteten $4Cxx-Varianten schrieben ACC0 und ACC1. Bei ACC2 und ACC3 bliebe
 Quelle ist der lokale Nachtrag vom 24.–25.12.2026 zu Kapitel 46. Er ist im bisherigen Git-Stand des Kapitels nicht enthalten.
 
 Quellen · [46-a6000-audio.md](46-a6000-audio.md) · [KNOWLEDGE-MAP.md](KNOWLEDGE-MAP.md)
+
+<a id="fach-2-graphics"></a>
+
+### Grafik
+
+<a id="bp-graphics-201-v1"></a>
+
+#### RGB888-Kacheln nach Deckkraft trennen
+
+[BP-GRAPHICS-201 v1](knowledge/graphics/bp-graphics-201-v1.md) · **v4-unicorn · documented**
+
+Eine volle Zeile mit 16 RGB888-Pixeln umfasst 48 Bytes. blit_tile_op16 kopiert sie mit drei MOVE16. blit_tile_key16 schreibt bei Magenta als Farbschlüssel mit STOREILM und Masken. Für angeschnittene Kacheln gilt ein eigener Pfad.
+
+## Nachweis und Grenzen
+
+[Projektquelle](../Projects/V4_TileShooter/parallax24.s), Zeilen 822–901. Quellbefund ohne bestätigten Core-Build oder neue Hardwaremessung. Die offenen Filter sind keine Zusage für andere Systeme.
+
+Quellen · [../Projects/V4_TileShooter/parallax24.s](../Projects/V4_TileShooter/parallax24.s)
+
+<a id="fach-2-hardware"></a>
+
+### hardware
+
+<a id="bp-io-203-v1"></a>
+
+#### I2C-Wartezeit für den ESP32 anpassen
+
+[BP-IO-203 v1](knowledge/hardware/bp-io-203-v1.md) · **Übergreifend · documented**
+
+Der Master beginnt vor dem Lesen bei 2000 µs. Bei Framing-Fehlern verdoppelt V4_WAIT_BACKOFF die Wartezeit bis 100000 µs und merkt sie für Folgetransaktionen. BUSY wird gesondert behandelt. Die Werte gelten für dieses Protokoll.
+
+## Nachweis und Grenzen
+
+[Projektquelle](../Projects/I2C-test/v4_master/v4_master.h), Zeilen 26–48. Quellbefund ohne bestätigten Core-Build oder neue Hardwaremessung. Die offenen Filter sind keine Zusage für andere Systeme.
+
+Quellen · [../Projects/I2C-test/v4_master/v4_master.h](../Projects/I2C-test/v4_master/v4_master.h)
+
+<a id="bp-io-204-v1"></a>
+
+#### BT-Joy protokolliert Tastenwechsel
+
+[BP-IO-204 v1](knowledge/hardware/bp-io-204-v1.md) · **Übergreifend · documented**
+
+In v4_dbg_input zuerst den vorherigen Eingabestatus in eine lokale Kopie retten. Erst dann s_in_alt aktualisieren und die Differenz zur Kopie bilden. Sonst bleibt der Vergleich ohne Änderung. Das erklärt fehlende Tastenmeldungen. Die Ursache des MUI-Absturzes bleibt offen.
+
+## Nachweis und Grenzen
+
+[Projektquelle](../Projects/BT-Joy/v4_master/v4_debug.c), Zeilen 867–872. Quellbefund ohne bestätigten Core-Build oder neue Hardwaremessung. Die offenen Filter sind keine Zusage für andere Systeme.
+
+Quellen · [../Projects/BT-Joy/v4_master/v4_debug.c](../Projects/BT-Joy/v4_master/v4_debug.c)
 
 <a id="fach-2-pipeline"></a>
 
@@ -3128,6 +3192,45 @@ Die verlinkten Protokolle betreffen die jeweiligen Teiltests. Gesamtzeiten stamm
 
 ~~~~
 
+<!-- file audio/bp-audio-202-v1.md 930 10e8d9679661c008f6e2dcc8d0fa47479fb737cd294089d51e01f6cf9165e654 -->
+~~~~markdown
+---
+title: AUD15 für Musik reservieren
+type: example
+owner: Rudi7503
+status: draft
+origin: ai-assisted
+basis: [source-code]
+components: [saga-audio-arne]
+applies_to:
+  core: any
+  os: [any]
+  board: [v4-unicorn]
+  mode: [any]
+tags: [AUD15, DMA, SFX]
+sources: [../Projects/V4_TileShooter/audio16.s]
+apollo68080db:
+  schema: 1
+  id: BP-AUDIO-202
+  version: 1
+  in_force: false
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+---
+
+# AUD15 für Musik reservieren
+
+Der TileShooter legt die Musikschleife auf AUD15 und vergibt AUD0 bis AUD14 zyklisch an kurze Effekte. Eine Effekt-ID bezeichnet einen Tabelleneintrag und ist keine Kanalnummer.
+
+## Nachweis und Grenzen
+
+[Projektquelle](../../../Projects/V4_TileShooter/audio16.s), Zeilen 211 und 382–400. Quellbefund ohne bestätigten Core-Build oder neue Hardwaremessung. Die offenen Filter sind keine Zusage für andere Systeme.
+
+~~~~
+
 <!-- file emac/bp-emac-137-v1.md 1486 0ca252c2d70bd695a050311c6633b1cdfb8dc93ddbbea236cae7e416a8191790 -->
 ~~~~markdown
 ---
@@ -4625,6 +4728,123 @@ Ergänzende Quelle ist die lokale Sammlung 68080-best-practices.md vor der Migra
 - [43-water-strips.md](../../43-water-strips.md)
 - [45-soft-lamp-pmula.md](../../45-soft-lamp-pmula.md)
 - [Herkunft der bisherigen Best Practices](../../KNOWLEDGE-MAP.md#bisherige-sammlung)
+
+~~~~
+
+<!-- file graphics/bp-graphics-201-v1.md 1014 9de7b52153cf8417eeaf02c270745553db89ccdcd7daf8be69898e0752a51eac -->
+~~~~markdown
+---
+title: RGB888-Kacheln nach Deckkraft trennen
+type: example
+owner: Rudi7503
+status: draft
+origin: ai-assisted
+basis: [source-code]
+components: [saga-video-isabelle]
+applies_to:
+  core: any
+  os: [any]
+  board: [v4-unicorn]
+  mode: [any]
+tags: [PRX2, MOVE16, STOREILM]
+sources: [../Projects/V4_TileShooter/parallax24.s]
+apollo68080db:
+  schema: 1
+  id: BP-GRAPHICS-201
+  version: 1
+  in_force: false
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+---
+
+# RGB888-Kacheln nach Deckkraft trennen
+
+Eine volle Zeile mit 16 RGB888-Pixeln umfasst 48 Bytes. blit_tile_op16 kopiert sie mit drei MOVE16. blit_tile_key16 schreibt bei Magenta als Farbschlüssel mit STOREILM und Masken. Für angeschnittene Kacheln gilt ein eigener Pfad.
+
+## Nachweis und Grenzen
+
+[Projektquelle](../../../Projects/V4_TileShooter/parallax24.s), Zeilen 822–901. Quellbefund ohne bestätigten Core-Build oder neue Hardwaremessung. Die offenen Filter sind keine Zusage für andere Systeme.
+
+~~~~
+
+<!-- file hardware/bp-io-203-v1.md 992 143204cf06dda44eb70127e213f93c90b6abee375c76faac9a515776b72992c1 -->
+~~~~markdown
+---
+title: I2C-Wartezeit für den ESP32 anpassen
+type: example
+owner: Rudi7503
+status: draft
+origin: ai-assisted
+basis: [source-code]
+components: [hardware]
+applies_to:
+  core: any
+  os: [any]
+  board: [any]
+  mode: [any]
+tags: [I2C, ESP32, backoff]
+sources: [../Projects/I2C-test/v4_master/v4_master.h]
+apollo68080db:
+  schema: 1
+  id: BP-IO-203
+  version: 1
+  in_force: false
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+---
+
+# I2C-Wartezeit für den ESP32 anpassen
+
+Der Master beginnt vor dem Lesen bei 2000 µs. Bei Framing-Fehlern verdoppelt V4_WAIT_BACKOFF die Wartezeit bis 100000 µs und merkt sie für Folgetransaktionen. BUSY wird gesondert behandelt. Die Werte gelten für dieses Protokoll.
+
+## Nachweis und Grenzen
+
+[Projektquelle](../../../Projects/I2C-test/v4_master/v4_master.h), Zeilen 26–48. Quellbefund ohne bestätigten Core-Build oder neue Hardwaremessung. Die offenen Filter sind keine Zusage für andere Systeme.
+
+~~~~
+
+<!-- file hardware/bp-io-204-v1.md 1029 f6f6441398a70d0f47e291fd7f5445ae6ce495a0c3d7fad983035444a6c82ccb -->
+~~~~markdown
+---
+title: BT-Joy protokolliert Tastenwechsel
+type: example
+owner: Rudi7503
+status: draft
+origin: ai-assisted
+basis: [source-code]
+components: [hardware]
+applies_to:
+  core: any
+  os: [any]
+  board: [any]
+  mode: [any]
+tags: [BT-Joy, joystick, debug]
+sources: [../Projects/BT-Joy/v4_master/v4_debug.c]
+apollo68080db:
+  schema: 1
+  id: BP-IO-204
+  version: 1
+  in_force: false
+  disputed: false
+  safety: normal
+  verification: documented
+  harness: null
+  superseded_by: null
+---
+
+# BT-Joy protokolliert Tastenwechsel
+
+In v4_dbg_input zuerst den vorherigen Eingabestatus in eine lokale Kopie retten. Erst dann s_in_alt aktualisieren und die Differenz zur Kopie bilden. Sonst bleibt der Vergleich ohne Änderung. Das erklärt fehlende Tastenmeldungen. Die Ursache des MUI-Absturzes bleibt offen.
+
+## Nachweis und Grenzen
+
+[Projektquelle](../../../Projects/BT-Joy/v4_master/v4_debug.c), Zeilen 867–872. Quellbefund ohne bestätigten Core-Build oder neue Hardwaremessung. Die offenen Filter sind keine Zusage für andere Systeme.
 
 ~~~~
 
@@ -7673,4 +7893,4 @@ Ergänzende Quelle ist die lokale Sammlung 68080-best-practices.md vor der Migra
 
 </details>
 
-<!-- SHA256 026f33c68b77053a7a9873924fac5b65f7918fc1ea214da44f72d490c68d6749 -->
+<!-- SHA256 8bd18e8f26cd34465e976f4fdf9fad95fa2330ff26a42f339a5efae637ef7eab -->

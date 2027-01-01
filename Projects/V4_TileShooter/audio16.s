@@ -22,6 +22,7 @@ SFX_SHIELD_HIT  equ 8
 SFX_SHIELD_BRK  equ 9
 SFX_CLEAR       equ 10
 SFX_BURP        equ 11
+SFX_LETSFIGHT   equ 12
 
 _LVOOpenLibrary  equ -552
 _LVOCloseLibrary equ -414
@@ -383,7 +384,7 @@ _AudioStopAll:
 ; ----------------------------------------------------------------------------
 _AudioPlaySFX:
         movem.l d2-d4/a0-a1,-(sp)
-        cmp.l   #11,d0
+        cmp.l   #12,d0
         bhi     .done
 
         ; Pick round-robin channel across AUD0..AUD14 (15 SFX channels!)
@@ -502,8 +503,9 @@ SfxTable:
         dc.l    SfxBatLatch,(SfxBatLatchEnd-SfxBatLatch)/8-1
         dc.l    SfxShHit,   (SfxShHitEnd-SfxShHit)/8-1
         dc.l    SfxShBrk,   (SfxShBrkEnd-SfxShBrk)/8-1
-        dc.l    SfxClear,   (SfxClearEnd-SfxClear)/8-1
-        dc.l    SfxBurp,    (SfxBurpEnd-SfxBurp)/8-1
+        dc.l    SfxClear,     (SfxClearEnd-SfxClear)/8-1
+        dc.l    SfxBurp,      (SfxBurpEnd-SfxBurp)/8-1
+        dc.l    SfxLetsFight, (SfxLetsFightEnd-SfxLetsFight)/8-1
 
         section data,data
         cnop    0,8
@@ -542,3 +544,6 @@ SfxBigExplEnd:
         cnop    0,8
 SfxBurp:    incbin  "assets/sfx_burp.raw"
 SfxBurpEnd:
+        cnop    0,8
+SfxLetsFight:incbin "assets/sfx_letsfight.raw"
+SfxLetsFightEnd:

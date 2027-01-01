@@ -24,6 +24,8 @@
         xref    _Finale2Load
         xref    _Finale2Free
         xref    _Finale2UpdateAndDraw
+        xref    _Finale2DrawLastFrame
+        xref    _Finale2DrawPilot
         xref    TrainerMode
         xref    ScrBack
         xref    DispEFreq
@@ -331,6 +333,9 @@ start:
 .fin_done:
         add.l   #10000,Score
         bsr     update_highscore
+        clr.l   ClearFadeTick           ; start smooth fade-to-black behind "BAD DAY"
+        clr.l   PilotFired
+        clr.l   PilotWait
         move.l  #STATE_CLEAR,GameState
         bra     .frame_tail
 .fin_not_on:
@@ -432,6 +437,66 @@ start:
         bra     .frame_tail
 .st_clear:
         bsr     _DispBeginFrame
+        tst.l   PrxIsPano
+        beq.s   .cl_bg_normal
+
+        ; Stage 2 ending timeline (50 Hz):
+        ;   Frames   1..20  : Full last stomach frame + "BAD DAY"
+        ;   Frames  21..84  : Smooth fade to pure black + "BAD DAY"
+        ;   Frames  85..250 : Pure black + "BAD DAY" (total 5.0 seconds!)
+        ;   Frames  251+    : Animated Pilot Cockpit! FIRE -> "LET'S FIGHT!" -> Level 3!
+        addq.l  #1,ClearFadeTick
+        move.l  ClearFadeTick,d0
+        cmp.l   #250,d0
+        bgt.s   .cl_pilot
+
+        cmp.l   #20,d0
+        ble.s   .cl_full
+        sub.l   #20,d0
+        lsr.l   #1,d0                   ; 0..32 (advances every 2 frames)
+        moveq   #32,d1
+        sub.l   d0,d1
+        bge.s   .cl_alpha_ok
+        moveq   #0,d1
+.cl_alpha_ok:
+        move.l  d1,d0
+        bra.s   .cl_draw_last
+.cl_full:
+        moveq   #32,d0
+.cl_draw_last:
+        bsr     _Finale2DrawLastFrame   ; Keep last stomach frame (fading to black!)
+        tst.l   d0
+        bne.s   .cl_ov
+        bra.s   .cl_bg_normal
+
+.cl_pilot:
+        move.l  d0,d1
+        sub.l   #250,d1
+        move.l  d1,d0
+        bsr     _Finale2DrawPilot       ; Subtle 3-frame ping-pong cockpit animation!
+        bsr     _DispFlip
+
+        tst.l   PilotFired
+        bne.s   .cl_p_wait
+        btst    #INP_FIRE,CurInput+3
+        beq     .frame_tail
+        move.l  #1,PilotFired
+        move.l  #48,PilotWait           ; ~0.96s for "LET'S FIGHT!" shout!
+        moveq   #12,d0                  ; SFX_LETSFIGHT
+        move.l  #255,d1
+        bsr     _AudioPlaySFX
+        bra     .frame_tail
+.cl_p_wait:
+        subq.l  #1,PilotWait
+        bgt     .frame_tail
+        move.l  #3,CurStage             ; Continue into Level 3!
+        clr.l   ClearFadeTick
+        clr.l   PilotFired
+        clr.l   PilotWait
+        bsr     restart_game
+        bra     .frame_tail
+
+.cl_bg_normal:
         tst.l   HasParallax
         beq.s   .cl_old_bg
         move.l  CamX(pc),d0
@@ -2064,4 +2129,8 @@ OvGameOverSpr: incbin "assets/ov_gameover.bin"
         cnop    0,64
 OvClearSpr: incbin "assets/ov_clear.bin"
         cnop    0,64
+ClearFadeTick:  dc.l 0
+PilotFired:     dc.l 0
+PilotWait:      dc.l 0
+CurStage:       dc.l 2
 OvBadDaySpr:incbin "assets/ov_badday.bin"

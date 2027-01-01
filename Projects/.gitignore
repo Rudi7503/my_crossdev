@@ -1,6 +1,5 @@
 *.o
 *-log.txt
-bgdbserver
 ApolloDemo/ApolloDemo
 ApolloCoreDisplay/ApolloCoreDisplay
 BubbleSort/BubbleSort
