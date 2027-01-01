@@ -648,13 +648,14 @@ Die 68080 besitzt dafür die spezialisierte Vektor-Instruktion `PAVGB`:
 ## AMX-011: Hardware-Status von BFLYW (Privilege-Trap vs. PADDW+PSUBW)
 
 **Kategorie:** AMMX / Architektur-Fallstrick & Core-Kompatibilität  
-**Status:** VERIFIZIERT (Hardware-Befund auf Vampire V4 PCR 1088/1 / Apollo Core 11350)  
+**Status:** Widersprüchliche Hardwarebefunde auf Core 11350. Die Sperre gilt weiter.
 **Beleg:** Apollo Wiki / PRM `BFLYW.md`; empirischer Testlauf `Projects/DebugTest/test_bfly.c`  
 **Betroffene CPUs:** Apollo 68080 PCR 1088/1 / Apollo Core 11350
 
 ### Problem & Hardware-Befund
 In älteren PRM-Entwürfen und Wiki-Seiten wird eine 1-Takt-Schmetterlings-Instruktion `BFLYW (VEA),b,d:d+1` beschrieben, die Summe und Differenz zweier Vektoren gleichzeitig in ein Registerpaar schreiben soll.
-- **Empirischer Test auf V4:** Die Ausführung von `bflyw e1,e0,e2:e3` assembliert mit vasm fehlerfrei, löst jedoch auf der echten Hardware (Apollo Core 11350, PCR 1088/1) eine **`0x80000008` Privilege Violation Exception** aus.
+- Der frühere Debugtest meldete für `bflyw e1,e0,e2:e3` auf Core 11350, PCR 1088/1 eine Privilege Violation (0x80000008).
+- Im [isolierten Nachtest FFT-903](tests/butterfly/README.md) lief dieselbe Registerform nach Setzen des Apollo-Bits und mit korrigierter Registerübergabe erfolgreich. Die Ursache des früheren Fehlers bleibt offen.
 
 ### Korrekter & robuster 68080-Ansatz
 Signaltransformationen (FFT, DCT, Hadamard) dürfen sich nicht auf `BFLYW` verlassen, sondern müssen die superskalare Ausführung von `PADDW` und `PSUBW` nutzen:

@@ -1,6 +1,6 @@
 # 68080 Best-Practice-Datenbank & Performance-Archiv
 
-[V4 Core 11350 – FFT-901 und FFT-902, PADDW/PSUBW mit und ohne LOAD](tests/butterfly/README.md)
+[V4 Core 11350 – FFT-901 bis FFT-903, PADDW/PSUBW und isolierter BFLYW-Nachtest](tests/butterfly/README.md)
 
 [A6000 ADPCM auf Core 12900 – MEM-978 und MEM-979](47-a6000-adpcm.md)
 

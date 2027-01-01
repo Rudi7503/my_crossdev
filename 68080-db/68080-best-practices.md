@@ -1,7 +1,7 @@
 <!-- 68080-db markdown v1 -->
 # 68080 Best Practices
 
-**117 Wissens-IDs · 117 Fassungen**
+**117 Wissens-IDs · 118 Fassungen**
 
 Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pflegen. Dokumentierte Messwerte gelten für den jeweiligen Versuchsaufbau. Bei Konflikten haben die [Sicherheitsregeln](../AGENTS.md) Vorrang.
 
@@ -15,14 +15,14 @@ Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pfle
 
 - [Entwürfe](#gruppe-2) · 11
 
-- [Historische und ersetzte Fassungen](#gruppe-3) · 0
+- [Historische und ersetzte Fassungen](#gruppe-3) · 1
 
 [Wiederherstellung](#wiederherstellung)
 
 ## Sicherheits- und Warnhinweise
 
 - **Warnung** · [BP-AMX-009 v1](#bp-amx-009-v1) · PAVGB und die abweichende Zuordnung von AMX-009 (Core 11350 · v4-standalone) · Offene Widersprüche
-- **Gesperrt** · [BP-AMX-011 v1](#bp-amx-011-v1) · BFLYW auf Core 11350 gesperrt (Core 11350 · v4-standalone) · Offene Widersprüche
+- **Gesperrt** · [BP-AMX-011 v2](#bp-amx-011-v2) · BFLYW auf Core 11350 gesperrt (Core 11350 · v4-standalone) · Offene Widersprüche
 - **Warnung** · [BP-EMAC-147 v1](#bp-emac-147-v1) · ACC2 und ACC3 vor Verwendung prüfen (Core 12900 · v4-unicorn) · Entwürfe
 - **Warnung** · [BP-FPU-105 v1](#bp-fpu-105-v1) · FFT-Schmetterlinge ohne BFLYW (Core 11350 · v4-standalone) · Aktuelle Befunde
 - **Warnung** · [BP-GRAPHICS-109 v1](#bp-graphics-109-v1) · MPEG-Vollblock hat eine Fehlertoleranz (Core 11350 · v4-standalone) · Aktuelle Befunde
@@ -1425,15 +1425,17 @@ PAVGB bildet acht Byte-Mittelwerte. Gerade und ungerade Summen prüfen, damit di
 
 Quellen · [03-ammx.md](03-ammx.md) · [seq/AMX-009.i](seq/AMX-009.i)
 
-<a id="bp-amx-011-v1"></a>
+<a id="bp-amx-011-v2"></a>
 
 #### BFLYW auf Core 11350 gesperrt
 
-[BP-AMX-011 v1](knowledge/ammx/bp-amx-011-v1.md) · **Gesperrt · Core 11350 · v4-standalone · documented**
+[BP-AMX-011 v2](knowledge/ammx/bp-amx-011-v2.md) · **Gesperrt · Core 11350 · v4-standalone · documented**
 
 AMX-011 berichtet für BFLYW auf Core 11350 den Fehler 0x80000008. Kapitel 13, 32 und 34 beschreiben andere erfolgreiche Versuche. Bis Ausführungsmodus und Codierungen geklärt sind, gilt das Verbot aus AGENTS.md. Für Summe und Differenz PADDW und PSUBW verwenden. Die gleichnamige Sequenz emuliert PACKSSWB und ist kein BFLYW-Test.
 
-Quellen · [03-ammx.md](03-ammx.md) · [13-fft.md](13-fft.md) · [32-harness-v6-and-bfly.md](32-harness-v6-and-bfly.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [seq/AMX-011.i](seq/AMX-011.i)
+Am 01.01.2027 lief FE098A1D (bflyw e1,e0,e2:e3) auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 in einer ausdrücklich genehmigten Ausnahme. Nach Setzen des Apollo-Bits und mit ABI-konformer Übergabe stimmten alle acht Ergebnisse eines Testvektors mit C und PADDW/PSUBW überein. FFT-903 ergab 99-mal zwei und einmal drei Rohtakte. Die Ursache des früheren Fehlers ist ungeklärt. Die Ausnahme ist beendet. Die Sperre gilt weiter.
+
+Quellen · [tests/butterfly/README.md](tests/butterfly/README.md) · [tests/butterfly/exception/function.txt](tests/butterfly/exception/function.txt) · [measurements/v5-files/FFT-903.run01.log](measurements/v5-files/FFT-903.run01.log) · [03-ammx.md](03-ammx.md) · [13-fft.md](13-fft.md) · [32-harness-v6-and-bfly.md](32-harness-v6-and-bfly.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [seq/AMX-011.i](seq/AMX-011.i)
 
 <a id="fach-1-memory"></a>
 
@@ -1645,7 +1647,19 @@ Quellen · [46-a6000-audio.md](46-a6000-audio.md)
 
 ## Historische und ersetzte Fassungen
 
-Keine Einträge.
+<a id="fach-3-ammx"></a>
+
+### AMMX
+
+<a id="bp-amx-011-v1"></a>
+
+#### BFLYW auf Core 11350 gesperrt
+
+[BP-AMX-011 v1](knowledge/ammx/bp-amx-011-v1.md) · **Gesperrt · Core 11350 · v4-standalone · documented**
+
+AMX-011 berichtet für BFLYW auf Core 11350 den Fehler 0x80000008. Kapitel 13, 32 und 34 beschreiben andere erfolgreiche Versuche. Bis Ausführungsmodus und Codierungen geklärt sind, gilt das Verbot aus AGENTS.md. Für Summe und Differenz PADDW und PSUBW verwenden. Die gleichnamige Sequenz emuliert PACKSSWB und ist kein BFLYW-Test.
+
+Quellen · [03-ammx.md](03-ammx.md) · [13-fft.md](13-fft.md) · [32-harness-v6-and-bfly.md](32-harness-v6-and-bfly.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [seq/AMX-011.i](seq/AMX-011.i)
 
 <a id="wiederherstellung"></a>
 
@@ -2405,6 +2419,76 @@ apollo68080db:
 AMX-011 berichtet für BFLYW auf Core 11350 den Fehler 0x80000008. Kapitel 13, 32 und 34 beschreiben andere erfolgreiche Versuche. Bis Ausführungsmodus und Codierungen geklärt sind, gilt das Verbot aus AGENTS.md. Für Summe und Differenz PADDW und PSUBW verwenden. Die gleichnamige Sequenz emuliert PACKSSWB und ist kein BFLYW-Test.
 
 ## Quellen und Grenzen
+
+- [03-ammx.md](../../03-ammx.md)
+- [13-fft.md](../../13-fft.md)
+- [32-harness-v6-and-bfly.md](../../32-harness-v6-and-bfly.md)
+- [34-complete-harness-v6-reference.md](../../34-complete-harness-v6-reference.md)
+- [../AGENTS.md](../../../AGENTS.md)
+- [seq/AMX-011.i](../../seq/AMX-011.i)
+
+~~~~
+
+<!-- file ammx/bp-amx-011-v2.md 2053 fbe761549a30148ca3c78d2bd0fb754cbfa72b46fa975bea0eb7bb96c56a80df -->
+~~~~markdown
+---
+title: BFLYW auf Core 11350 gesperrt
+type: pitfall
+owner: Rudi7503
+status: reviewed
+origin: ai-assisted
+basis:
+- other
+components:
+- cpu-68080
+applies_to:
+  core: Core 11350
+  os:
+  - any
+  board:
+  - v4-standalone
+tags:
+- butterfly
+- privilege
+- AMX-011
+- bflyw
+- paddw
+- psubw
+sources:
+- tests/butterfly/README.md
+- tests/butterfly/exception/function.txt
+- measurements/v5-files/FFT-903.run01.log
+- 03-ammx.md
+- 13-fft.md
+- 32-harness-v6-and-bfly.md
+- 34-complete-harness-v6-reference.md
+- ../AGENTS.md
+- seq/AMX-011.i
+apollo68080db:
+  schema: 1
+  id: BP-AMX-011
+  version: 2
+  in_force: false
+  disputed: true
+  safety: prohibited
+  verification: documented
+  harness: null
+  superseded_by: null
+---
+
+# BFLYW auf Core 11350 gesperrt
+
+**Gesperrt** · Core 11350
+
+AMX-011 berichtet für BFLYW auf Core 11350 den Fehler 0x80000008. Kapitel 13, 32 und 34 beschreiben andere erfolgreiche Versuche. Bis Ausführungsmodus und Codierungen geklärt sind, gilt das Verbot aus AGENTS.md. Für Summe und Differenz PADDW und PSUBW verwenden. Die gleichnamige Sequenz emuliert PACKSSWB und ist kein BFLYW-Test.
+
+Am 01.01.2027 lief FE098A1D (bflyw e1,e0,e2:e3) auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 in einer ausdrücklich genehmigten Ausnahme. Nach Setzen des Apollo-Bits und mit ABI-konformer Übergabe stimmten alle acht Ergebnisse eines Testvektors mit C und PADDW/PSUBW überein. FFT-903 ergab 99-mal zwei und einmal drei Rohtakte. Die Ursache des früheren Fehlers ist ungeklärt. Die Ausnahme ist beendet. Die Sperre gilt weiter.
+
+## Quellen und Grenzen
+
+- [Funktionstest und Messkontext](../../tests/butterfly/README.md)
+- [UART und C-Vergleich](../../tests/butterfly/exception/function.txt)
+- [FFT-903](../../measurements/v5-files/FFT-903.run01.log)
 
 - [03-ammx.md](../../03-ammx.md)
 - [13-fft.md](../../13-fft.md)
@@ -7893,4 +7977,4 @@ Ergänzende Quelle ist die lokale Sammlung 68080-best-practices.md vor der Migra
 
 </details>
 
-<!-- SHA256 8bd18e8f26cd34465e976f4fdf9fad95fa2330ff26a42f339a5efae637ef7eab -->
+<!-- SHA256 f2e65d5f1263fa5554150553e3e73d5afcd9c6419074a4f4c56bb54a793ec8cd -->

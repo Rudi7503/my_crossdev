@@ -4,6 +4,51 @@ Zielprofil Core 11350, ApolloOS 9.5, User-Modus. Kein BFLYW ausführen.
 Die Regeln BP-AMX-011, BP-FPU-105 und BP-SAFETY-100 bleiben gültig.
 Für die A6000 mit Core 12900 folgt daraus keine Freigabe.
 
+## Einmalige Ausnahme am 1. Januar 2027 · FFT-903
+
+Auf der V4 Standalone mit Core 11350, PCR 1088/1, ApolloOS 9.5 und 92 MHz
+ließ sich die frühere Privilege Violation für `bflyw e1,e0,e2:e3`
+(`FE098A1D`) im isolierten Versuch nicht reproduzieren. Die einmalige
+Genehmigung umfasste den Funktionstest und bei Erfolg den v5-Lauf.
+Die Ausnahme ist beendet. Die Quellen in `exception/` bleiben außerhalb
+des automatischen Builds.
+
+Der [C-Test](exception/probe.c) übergibt einen einzigen Puffer über A0
+an den [Assembler](exception/probe.s). Die Kontrollfunktion setzt das
+Apollo-Bit $0800 wie Harness v5. Die Register A2/A3 bleiben erhalten.
+GCC 6.5 mit den Projektflags für 68020 und vasm 2.0f mit -m68080
+wurden getrennt verwendet. Im ersten Programm stand genau ein FE098A1D.
+
+| Wort | Links | Rechts | Summe | Differenz |
+|---|---:|---:|---:|---:|
+| 0 | 100 | 10 | 110 | 90 |
+| 1 | 200 | 20 | 220 | 180 |
+| 2 | 300 | 30 | 330 | 270 |
+| 3 | 400 | 40 | 440 | 360 |
+
+[UART und Programmausgabe](exception/function.txt) zeigen PASS und diff=0
+gegen C und PADDW/PSUBW. Die Eingaben entsprechen dem alten Debugtest.
+Dieser Versuch trennt die Folgen der ABI-Korrektur und der Initialisierung
+des Apollo-Bits nicht. Negative Werte, Überläufe, andere Registerformen,
+Speicheroperanden und vollständige FFTs wurden nicht getestet.
+
+Die [isolierte Sequenz](exception/FFT-903.i) lief danach mit Harness v5
+unter Forbid, 100 Warmups und 100 Messungen. Das [Dateilog](../../measurements/v5-files/FFT-903.run01.log)
+bestand check_log.py und stimmt nach Normalisierung der Zeilenenden mit
+COM3 überein. 99 Läufe dauerten zwei Rohtakte, Lauf 72 drei. Der Mittelwert
+aus den Einzelwerten beträgt 2,01, der Median 2. Die Baseline von 5 ist
+nicht abziehbar. FFT-901 benötigte 3 Rohtakte mit anderer Registerbelegung.
+
+| PERF-Läufe | CCC | IEP1 | IEP2 | IEP3 | DCH | DCM | BPC | BPW |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 100 | 200 | 300 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Rechnerische IPC 1,50, Anton 100 %, Bruno 0 %, Cesar 0 %. Drei gezählte
+Instruktionen pro einzelnem Nutzbefehl zeigen die Grenze des kurzen
+Messfensters. Daraus lassen sich weder superskalare Ausführung noch
+Pipeline- oder Bus-Stalls zuverlässig bestimmen. DCH und DCM erlauben
+keine Trefferquote. Es liegt kein Nachweis einer FFT-Beschleunigung vor.
+
 ## Messung am 1. Januar 2027
 
 V4 Standalone, ApolloOS 9.5, 92 MHz, Core 11350 laut ApolloControl
@@ -38,7 +83,7 @@ Die historischen v6-Rohwerte für die getrennte Addition und Subtraktion
 betragen 36 bzw. 46 Takte für zehn Durchläufe samt Schleife. Die Richtung
 des LOAD-Unterschieds stimmt überein. Die unterschiedlichen Messfenster
 erlauben keinen belastbaren Geschwindigkeitsvergleich mit BFLYW.
-Es wurden weder BFLYW ausgeführt noch FFT-Ergebnisse gegen C verifiziert.
+FFT-901 und FFT-902 enthalten kein BFLYW und prüfen keine FFT-Ergebnisse gegen C.
 
 ## Fundstellen im Projekt
 

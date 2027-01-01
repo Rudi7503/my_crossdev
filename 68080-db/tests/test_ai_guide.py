@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import unittest
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -22,7 +23,13 @@ class GuideTests(unittest.TestCase):
         for path in [ROOT / f for f in ENTRY] + [GUIDE, DB / "V4-OPERATIONS.md"]:
             text = path.read_text(encoding="utf-8")
             links = re.findall(r"\]\(([^)#]+)", text)
-            targets = {(path.parent / ref).resolve() for ref in links}
+            targets = set()
+            for ref in links:
+                if ref.startswith("https://"):
+                    url = urlsplit(ref)
+                    self.assertTrue(url.hostname and url.path, ref)
+                else:
+                    targets.add((path.parent / ref).resolve())
             for target in targets:
                 self.assertTrue(target.is_file(), target)
             if path.relative_to(ROOT).as_posix() in ENTRY:
@@ -42,7 +49,10 @@ class GuideTests(unittest.TestCase):
                      "IEP2", "IEP3", "DCH", "DCM", "BPC", "BPW", "IPC", "check_log.py"):
             self.assertIn(term, text)
         manual = (DB / "V4-OPERATIONS.md").read_text(encoding="utf-8")
-        for term in ("acp.exe", "ash.exe", "COM9", "115200", "ui-tree", "ui-click Suspend",
+        for port in ("COM3", "COM4"):
+            self.assertIn(port, text)
+            self.assertIn(port, manual)
+        for term in ("acp.exe", "ash.exe", "115200", "ui-tree", "ui-click Suspend",
                      "Recoverable Alert!", "Software Failure!", "delete RAM:"):
             self.assertIn(term, manual)
 
