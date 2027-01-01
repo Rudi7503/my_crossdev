@@ -1,5 +1,7 @@
 # Index aller Einträge
 
+[Hardwarevergleich v5/v6 auf Core 11350 und Grenzen der PERF-Zähler](tests/harness-comparison/README.md)
+
 [V4 Core 11350 – FFT-901 bis FFT-903, PADDW/PSUBW und isolierter BFLYW-Nachtest](tests/butterfly/README.md)
 
 [A6000 ADPCM auf Core 12900 – MEM-978 und MEM-979](47-a6000-adpcm.md)

@@ -1,7 +1,7 @@
 <!-- 68080-db markdown v1 -->
 # 68080 Best Practices
 
-**117 Wissens-IDs · 120 Fassungen**
+**117 Wissens-IDs · 121 Fassungen**
 
 Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pflegen. Dokumentierte Messwerte gelten für den jeweiligen Versuchsaufbau. Bei Konflikten haben die [Sicherheitsregeln](../AGENTS.md) Vorrang.
 
@@ -15,7 +15,7 @@ Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pfle
 
 - [Entwürfe](#gruppe-2) · 11
 
-- [Historische und ersetzte Fassungen](#gruppe-3) · 3
+- [Historische und ersetzte Fassungen](#gruppe-3) · 4
 
 [Wiederherstellung](#wiederherstellung)
 
@@ -29,7 +29,7 @@ Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pfle
 - **Warnung** · [BP-MEMORY-121 v1](#bp-memory-121-v1) · Negative Nettozeit bei STR-001 (Core 11350 · v4-standalone) · Offene Widersprüche
 - **Warnung** · [BP-MEMORY-132 v1](#bp-memory-132-v1) · MOVE32 kopiert in den geprüften Formen 16 Bytes (Core 12900 · v4-unicorn) · Aktuelle Befunde
 - **Warnung** · [BP-SAFETY-100 v1](#bp-safety-100-v1) · Harness v5 als Pflichtmessung (Übergreifend) · Aktuelle Befunde
-- **Warnung** · [BP-SAFETY-101 v1](#bp-safety-101-v1) · v5 und v6 getrennt auswerten (Übergreifend) · Offene Widersprüche
+- **Warnung** · [BP-SAFETY-101 v2](#bp-safety-101-v2) · v5 und v6 getrennt auswerten (Übergreifend) · Offene Widersprüche
 - **Warnung** · [BP-SAFETY-129 v1](#bp-safety-129-v1) · W3-T16 braucht einen neuen Hardwarelauf (Core 12900 · v4-unicorn) · Offene Widersprüche
 - **Warnung** · [BP-SAFETY-149 v1](#bp-safety-149-v1) · Skalierte Indizes in Huffman und Dequant prüfen (Core 12900 · v4-unicorn) · Entwürfe
 - **Warnung** · [BP-SAFETY-152 v1](#bp-safety-152-v1) · E-Register über Taskwechsel schützen (Core 12900 · v4-unicorn · os-friendly · A6000-Testumgebung der Kapitel 46 und 47) · Aktuelle Befunde
@@ -1469,15 +1469,17 @@ Quellen · [30-memory-string-sorting.md](30-memory-string-sorting.md) · [cores/
 
 ### Sicherheit und Messung
 
-<a id="bp-safety-101-v1"></a>
+<a id="bp-safety-101-v2"></a>
 
 #### v5 und v6 getrennt auswerten
 
-[BP-SAFETY-101 v1](knowledge/safety/bp-safety-101-v1.md) · **Warnung · Übergreifend · documented**
+[BP-SAFETY-101 v2](knowledge/safety/bp-safety-101-v2.md) · **Warnung · Übergreifend · documented**
 
 Für neue Messungen gilt weiterhin Harness v5 nach AGENTS.md. HANDOFF.md nennt v6 als Nachfolger. Historische v6-Werte mit zehn inneren Wiederholungen und eigener Baseline kennzeichnen. Rohzyklen, Nettozyklen und Kosten je Operation immer getrennt vergleichen.
 
-Quellen · [09-harness.md](09-harness.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [HANDOFF.md](HANDOFF.md)
+Auf Core 11350 ergaben 24 Vergleichsläufe für FFT-902 gegenüber FFT-901 in beiden Versionen einen Takt mehr pro Kern. DCT-011 blieb in v5 bei 127 Rohtakten, in v6 schwankte der Fenstermedian je Kern zwischen 189,95 und 295,05 Rohtakten. Beide PERF-Pfade überschreiben den Scratch-Zeiger A0 vor dem Messpass. v6 initialisiert Register innerhalb der IEP-Baseline asymmetrisch. IPC und Pipe-Anteile sind keine isolierten Nutzcodewerte.
+
+Quellen · [tests/harness-comparison/README.md](tests/harness-comparison/README.md) · [09-harness.md](09-harness.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [HANDOFF.md](HANDOFF.md)
 
 <a id="bp-safety-129-v1"></a>
 
@@ -1700,6 +1702,20 @@ Am 01.01.2027 lief FE098A1D (bflyw e1,e0,e2:e3) auf der V4 Standalone mit Core 1
 Am 01.01.2027 bestanden alle vier Registerformen auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 den separat genehmigten Funktionstest nach Setzen des Apollo-Bits. Bei 4.259.840 Wortpaarprüfungen stimmten Summe und Differenz bitgenau mit C und PADDW/PSUBW überein. Die frühere Privilege Violation bleibt ungeklärt. Die Ausnahme ist beendet.
 
 Quellen · [tests/butterfly/exception/range-result.txt](tests/butterfly/exception/range-result.txt) · [tests/butterfly/README.md](tests/butterfly/README.md) · [tests/butterfly/exception/function.txt](tests/butterfly/exception/function.txt) · [measurements/v5-files/FFT-903.run01.log](measurements/v5-files/FFT-903.run01.log) · [03-ammx.md](03-ammx.md) · [13-fft.md](13-fft.md) · [32-harness-v6-and-bfly.md](32-harness-v6-and-bfly.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [seq/AMX-011.i](seq/AMX-011.i)
+
+<a id="fach-3-safety"></a>
+
+### Sicherheit und Messung
+
+<a id="bp-safety-101-v1"></a>
+
+#### v5 und v6 getrennt auswerten
+
+[BP-SAFETY-101 v1](knowledge/safety/bp-safety-101-v1.md) · **Warnung · Übergreifend · documented**
+
+Für neue Messungen gilt weiterhin Harness v5 nach AGENTS.md. HANDOFF.md nennt v6 als Nachfolger. Historische v6-Werte mit zehn inneren Wiederholungen und eigener Baseline kennzeichnen. Rohzyklen, Nettozyklen und Kosten je Operation immer getrennt vergleichen.
+
+Quellen · [09-harness.md](09-harness.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [HANDOFF.md](HANDOFF.md)
 
 <a id="wiederherstellung"></a>
 
@@ -7865,6 +7881,64 @@ Für neue Messungen gilt weiterhin Harness v5 nach AGENTS.md. HANDOFF.md nennt v
 
 ~~~~
 
+<!-- file safety/bp-safety-101-v2.md 1603 9fb99b84906425a274704608ac2d729bd77d5a445998a6acd14fb9457f508b7a -->
+~~~~markdown
+---
+title: v5 und v6 getrennt auswerten
+type: pitfall
+owner: Rudi7503
+status: reviewed
+origin: ai-assisted
+basis:
+- other
+components:
+- cpu-68080
+applies_to:
+  core: any
+  os:
+  - any
+  board:
+  - any
+tags:
+- baseline
+- calibration
+sources:
+- tests/harness-comparison/README.md
+- 09-harness.md
+- 34-complete-harness-v6-reference.md
+- ../AGENTS.md
+- HANDOFF.md
+apollo68080db:
+  schema: 1
+  id: BP-SAFETY-101
+  version: 2
+  in_force: false
+  disputed: true
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+---
+
+# v5 und v6 getrennt auswerten
+
+**Offener Widerspruch** · Methodik
+
+Für neue Messungen gilt weiterhin Harness v5 nach AGENTS.md. HANDOFF.md nennt v6 als Nachfolger. Historische v6-Werte mit zehn inneren Wiederholungen und eigener Baseline kennzeichnen. Rohzyklen, Nettozyklen und Kosten je Operation immer getrennt vergleichen.
+
+Auf Core 11350 ergaben 24 Vergleichsläufe für FFT-902 gegenüber FFT-901 in beiden Versionen einen Takt mehr pro Kern. DCT-011 blieb in v5 bei 127 Rohtakten, in v6 schwankte der Fenstermedian je Kern zwischen 189,95 und 295,05 Rohtakten. Beide PERF-Pfade überschreiben den Scratch-Zeiger A0 vor dem Messpass. v6 initialisiert Register innerhalb der IEP-Baseline asymmetrisch. IPC und Pipe-Anteile sind keine isolierten Nutzcodewerte.
+
+## Quellen und Grenzen
+
+- [Vergleich und Rohprotokolle](../../tests/harness-comparison/README.md)
+
+- [09-harness.md](../../09-harness.md)
+- [34-complete-harness-v6-reference.md](../../34-complete-harness-v6-reference.md)
+- [../AGENTS.md](../../../AGENTS.md)
+- [HANDOFF.md](../../HANDOFF.md)
+
+~~~~
+
 <!-- file safety/bp-safety-129-v1.md 951 898f73b326c53e14888075172a40033daf21e02ae1948dc1691a0cf944794e74 -->
 ~~~~markdown
 ---
@@ -8177,4 +8251,4 @@ Ergänzende Quelle ist die lokale Sammlung 68080-best-practices.md vor der Migra
 
 </details>
 
-<!-- SHA256 153fc26310d84c87c214232500a851bb83806b895e80a0164fe306191085997a -->
+<!-- SHA256 d181fdf8cd1407df16d6609bc58dc23b451dad69d205f16ee796c385575c18e7 -->
