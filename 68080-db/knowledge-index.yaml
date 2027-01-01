@@ -1,5 +1,5 @@
 format: 2
-digest: 0edb61d5e744c883554adc0711414bde96d804b4ebf089301f7161e3ae656836
+digest: f87219b8cd620f6dedc4891719905cc162cfa67d672eb55ddba41bf9fe34699f
 articles:
 - id: BP-AMMX-120
   version: 1
@@ -499,7 +499,7 @@ articles:
 - id: BP-AMX-011
   version: 3
   path: knowledge/ammx/bp-amx-011-v3.md
-  sha256: aae42edccc41d7ade7d0eb244f0823ca094ee05438044b9e62a7abef7f7afdf8
+  sha256: 38a402ba5a5c61e5ab94014c1ba780ff2deb14e5f4d55a5ad81cafa273f05c81
   selected: true
   title: BFLYW auf Core 11350 gesperrt
   status: reviewed

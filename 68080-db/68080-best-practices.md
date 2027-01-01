@@ -2513,7 +2513,7 @@ Am 01.01.2027 lief FE098A1D (bflyw e1,e0,e2:e3) auf der V4 Standalone mit Core 1
 
 ~~~~
 
-<!-- file ammx/bp-amx-011-v3.md 2589 aae42edccc41d7ade7d0eb244f0823ca094ee05438044b9e62a7abef7f7afdf8 -->
+<!-- file ammx/bp-amx-011-v3.md 2519 38a402ba5a5c61e5ab94014c1ba780ff2deb14e5f4d55a5ad81cafa273f05c81 -->
 ~~~~markdown
 ---
 title: BFLYW auf Core 11350 gesperrt
@@ -8066,4 +8066,4 @@ Ergänzende Quelle ist die lokale Sammlung 68080-best-practices.md vor der Migra
 
 </details>
 
-<!-- SHA256 180b527df9b2cb99a704a83c107f39bd1c00022278943fd87dbc0ee62dc821eb -->
+<!-- SHA256 db70c4bda9e8e2df54ebd58d5380c247e7b5df6dbbf055f724cb7740fa5ef354 -->
