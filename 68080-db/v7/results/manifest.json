@@ -1,0 +1,196 @@
+{
+  "profile": "v4-standalone",
+  "core": 11350,
+  "tests": {
+    "H701FFT-901": {
+      "kernel": "FFT-901",
+      "mode": "7",
+      "repeats": 1,
+      "kind": 1,
+      "reference": "R01FFT-901",
+      "reference_sha256": "b7110b72d1b244de9266000a5a9bd7e349ee95927c512e7dbdb6ce0d6a008dfa",
+      "sha256": "9225a93d6e2960ab5e99ab6dfc259576f59295cfa3ff5a26e9e18f62f4d7244e",
+      "source_sha256": "69d3d50dc8efe729804f468a3b607441871b1bb9bb5587c4066318a50e9a2afc",
+      "asm_sha256": "1521a28cfc186d81a61de614d143855cdbb4e595388ca84516de244328077e5b"
+    },
+    "H5C01FFT-901": {
+      "kernel": "FFT-901",
+      "mode": "5C",
+      "repeats": 1,
+      "kind": 1,
+      "reference": "R01FFT-901",
+      "reference_sha256": "b7110b72d1b244de9266000a5a9bd7e349ee95927c512e7dbdb6ce0d6a008dfa",
+      "sha256": "db03912421722c100d9c500647ba141c8cbe5dc3e2b598af1b4f49d5787a1e58",
+      "source_sha256": "69d3d50dc8efe729804f468a3b607441871b1bb9bb5587c4066318a50e9a2afc",
+      "asm_sha256": "4b46aaa35d19c741eaf4c82a2e3ec49549059b39554d90cf2cfe2e32ccbe2691"
+    },
+    "H710FFT-901": {
+      "kernel": "FFT-901",
+      "mode": "7",
+      "repeats": 10,
+      "kind": 1,
+      "reference": "R10FFT-901",
+      "reference_sha256": "c3280c71e471e11a656847b78b9baec228153d3b054eb21c4865ee87de0873fb",
+      "sha256": "8e0ce157ae87a3046ecb06d02092358ebbcba1b42c568d4d30e37d679080ecd5",
+      "source_sha256": "69d3d50dc8efe729804f468a3b607441871b1bb9bb5587c4066318a50e9a2afc",
+      "asm_sha256": "6eaf35583ac4f33a53ff06549151a1907a813a0e300a95d2ec2b02f91a551883"
+    },
+    "H6C10FFT-901": {
+      "kernel": "FFT-901",
+      "mode": "6C",
+      "repeats": 10,
+      "kind": 1,
+      "reference": "R10FFT-901",
+      "reference_sha256": "c3280c71e471e11a656847b78b9baec228153d3b054eb21c4865ee87de0873fb",
+      "sha256": "1794c79a8e72a9c85f243976ddd8943448ce15c61b1a28c889ef54813e4905a1",
+      "source_sha256": "69d3d50dc8efe729804f468a3b607441871b1bb9bb5587c4066318a50e9a2afc",
+      "asm_sha256": "6d7f06d4c1d4acc34ad098e31ab633183a7b91828cc2d0ed8139fc91fdbd6590"
+    },
+    "H701FFT-902": {
+      "kernel": "FFT-902",
+      "mode": "7",
+      "repeats": 1,
+      "kind": 2,
+      "reference": "R01FFT-902",
+      "reference_sha256": "0453bc2af2c6cbc04ecb4e6162cbefa9e1905cf3dbae3072eb361d8fea3f0d20",
+      "sha256": "827eb69a9d9053866a2b7a52102f229cb5e28c0abf3d85393be8fc96d896a44f",
+      "source_sha256": "f0d1576e96170e0197883248349e810493f5ce8d2925a5730ba646b34b1f7aac",
+      "asm_sha256": "b90b71cdd882a59dcdc189e5cd2e41bb0d4822b3424fddaaba22d848f1953246"
+    },
+    "H5C01FFT-902": {
+      "kernel": "FFT-902",
+      "mode": "5C",
+      "repeats": 1,
+      "kind": 2,
+      "reference": "R01FFT-902",
+      "reference_sha256": "0453bc2af2c6cbc04ecb4e6162cbefa9e1905cf3dbae3072eb361d8fea3f0d20",
+      "sha256": "8ce9ecdf7866770883b3729f4c41fa12624dbecc3f20cbd33b4f844222182fa7",
+      "source_sha256": "f0d1576e96170e0197883248349e810493f5ce8d2925a5730ba646b34b1f7aac",
+      "asm_sha256": "d6dee5e6b1897cf39a54f7875aaa844fd496b913d6324219af08c9f735be5aa0"
+    },
+    "H710FFT-902": {
+      "kernel": "FFT-902",
+      "mode": "7",
+      "repeats": 10,
+      "kind": 2,
+      "reference": "R10FFT-902",
+      "reference_sha256": "798d022236b11a7500df9b770f61b48333c3971fc62b13c882f5b13f78fc5494",
+      "sha256": "92fca99f8ea838d123f31ad3951266f6b6f6e23b0f4376ca1d41c7d6176876c9",
+      "source_sha256": "f0d1576e96170e0197883248349e810493f5ce8d2925a5730ba646b34b1f7aac",
+      "asm_sha256": "86eff481188f09807ae103990a480908751e53860ce2d45f8dc11e2dd441ba90"
+    },
+    "H6C10FFT-902": {
+      "kernel": "FFT-902",
+      "mode": "6C",
+      "repeats": 10,
+      "kind": 2,
+      "reference": "R10FFT-902",
+      "reference_sha256": "798d022236b11a7500df9b770f61b48333c3971fc62b13c882f5b13f78fc5494",
+      "sha256": "cc707ac17904a3cdee391d34fac05368cddaef410657c1c4317a11d433f39333",
+      "source_sha256": "f0d1576e96170e0197883248349e810493f5ce8d2925a5730ba646b34b1f7aac",
+      "asm_sha256": "e8cdca68223bbbc49aead6d389b015c61338d97e73e3473a9e36d21bdbfd5fec"
+    },
+    "H701DCT-011": {
+      "kernel": "DCT-011",
+      "mode": "7",
+      "repeats": 1,
+      "kind": 3,
+      "reference": "R01DCT-011",
+      "reference_sha256": "33c4bbc354de2135e6cda06aed8f9aca8612ea800fd09e3666635b29c939ec81",
+      "sha256": "003eadcf0becfc52c51cbc6e079023dcdca3a8fcd4ae3036ad04cfed80a22db3",
+      "source_sha256": "c5f79bc0949ea280844fec15b182c59bf3b28953b152848ae521b15c716db1f4",
+      "asm_sha256": "ddacdcae51339bd11f515a07238d03894aec712aadc22722afba322a02c5c187"
+    },
+    "H5C01DCT-011": {
+      "kernel": "DCT-011",
+      "mode": "5C",
+      "repeats": 1,
+      "kind": 3,
+      "reference": "R01DCT-011",
+      "reference_sha256": "33c4bbc354de2135e6cda06aed8f9aca8612ea800fd09e3666635b29c939ec81",
+      "sha256": "a9fd4e08c6ed356ca96ac4f2571b122b6210e8c801ede6c67ed296b1cacb482a",
+      "source_sha256": "c5f79bc0949ea280844fec15b182c59bf3b28953b152848ae521b15c716db1f4",
+      "asm_sha256": "01fe90b8bdf38a46bd104e4445566b53d5686c8b74c1ea75a4c937971efa4a7d"
+    },
+    "H710DCT-011": {
+      "kernel": "DCT-011",
+      "mode": "7",
+      "repeats": 10,
+      "kind": 3,
+      "reference": "R10DCT-011",
+      "reference_sha256": "698881a4d2422b41d95f9e3e3c4c4e05659368aa1ca02d4ec81cea2e1cf2d405",
+      "sha256": "b0fd7d9034334e039578f6a639209112cc0f383c640ae72bce7f62f8079a35b9",
+      "source_sha256": "c5f79bc0949ea280844fec15b182c59bf3b28953b152848ae521b15c716db1f4",
+      "asm_sha256": "2cf57e43dea14bbd83f9cce302a8a36141ad6af4ed4313fbfe4171ae2499f37e"
+    },
+    "H6C10DCT-011": {
+      "kernel": "DCT-011",
+      "mode": "6C",
+      "repeats": 10,
+      "kind": 3,
+      "reference": "R10DCT-011",
+      "reference_sha256": "698881a4d2422b41d95f9e3e3c4c4e05659368aa1ca02d4ec81cea2e1cf2d405",
+      "sha256": "5de9eb32c44842e6011e4b70d0351235cc1de338cbfa7b716c019453e940703c",
+      "source_sha256": "c5f79bc0949ea280844fec15b182c59bf3b28953b152848ae521b15c716db1f4",
+      "asm_sha256": "9519dcab740afbdaddcf06ba06b0398f53cd9bc525cfeedb10a918651a6d513c"
+    },
+    "H701LAT": {
+      "kernel": "LAT",
+      "mode": "7",
+      "repeats": 1,
+      "kind": 4,
+      "reference": "R01LAT",
+      "reference_sha256": "bc743218496ea930128513fdf23c418acbf6c076bdc380ff2470e3419ad54de7",
+      "sha256": "9d3b5a93aec41de64bb067a6168f79eb768e8af9794f28bcd25b1079432ddcd1",
+      "source_sha256": "bc868a1870135528a981e4253f19ddb5b18a3f38c97d2f9ffd508036bfd02df3",
+      "asm_sha256": "da55c94d716675113e2ce0bb3e53d9f70170b16dc71cc15b0dcea9b253eef189"
+    },
+    "H710LAT": {
+      "kernel": "LAT",
+      "mode": "7",
+      "repeats": 10,
+      "kind": 4,
+      "reference": "R10LAT",
+      "reference_sha256": "b8d8a7542d41d23b2a3441c43deb4827ff28b3409fd9a9836a1755a45545bccf",
+      "sha256": "71d3a3d7a449274c1f9d60813d6d026c336449e18b50a5efcb8c617384a2caef",
+      "source_sha256": "bc868a1870135528a981e4253f19ddb5b18a3f38c97d2f9ffd508036bfd02df3",
+      "asm_sha256": "be4206ca096c0aefc00cb4a0fd2ed70133fa9c4acecb9e2f975a37f875dcfa31"
+    },
+    "H701THR": {
+      "kernel": "THR",
+      "mode": "7",
+      "repeats": 1,
+      "kind": 5,
+      "reference": "R01THR",
+      "reference_sha256": "46565362eae6e79d829dbe3810f14577b28bea5603ba420b050a29a9b787102f",
+      "sha256": "c0551cf267484d77b0cc715991ff6de72c22e01ac7435a8d9ba37ab008274ff0",
+      "source_sha256": "2906c7b72ce9b0a0063a0ea0c63a3777a3a08f8203917ec59073b1788c1e31a6",
+      "asm_sha256": "b5d1dda8b9972028d117e115a65080b602129af5c12cc515a20f214f6096c6e3"
+    },
+    "H710THR": {
+      "kernel": "THR",
+      "mode": "7",
+      "repeats": 10,
+      "kind": 5,
+      "reference": "R10THR",
+      "reference_sha256": "e1022205017d00ae19d9a62f5d862d46c0c98deebf074dd827e516a0a80d8ac7",
+      "sha256": "586e9a4eee4071ba504a92c0c96eda46c2636f574f1c7cca378c58ec33d515e9",
+      "source_sha256": "2906c7b72ce9b0a0063a0ea0c63a3777a3a08f8203917ec59073b1788c1e31a6",
+      "asm_sha256": "7e9df2f8090413ed53c831d85498aee6898aa156336b70899269e8cd88f702ce"
+    }
+  },
+  "sources": {
+    "68080-db/v7/build.py": "400524bed9ac935a5f70f6427f580b782523193b32a31e55d8cc12901c3014bd",
+    "68080-db/v7/window.asm": "912bfb7027fa71dca966cce5972d868523c3761227dd0a84720ff91ec3fe6c97",
+    "68080-db/v7/seed.asm": "af7e854bf3666131556fbd85489f348fd72d941e40c146693d6201210c1776aa",
+    "68080-db/v7/reference.s": "500084ffe1f109014ae70fe4d391288945d4537d43fea88b342f337e4e2f8d7d",
+    "68080-db/v7/reference.c": "27d97162220fe859abbb5546058a88c5ffd3b7a11c29cb4c0012d387c9c3f9dc",
+    "68080-db/harness-v5.asm": "8e97638757da70c03bae38c3d3ac670249082cd934a90e2c21c63a20ddf0feb9",
+    "68080-db/harness-v6.asm": "0fbeb81c3bdcf6f5c2c274661b45148e65d581d3066ec40560b2dbfe6ddad4d7",
+    "Projects/Matrix_Mul/uart_asm.s": "4b0ed98806465cb9c4bc337c7b67cbb228bb3b86da42bfdeeec34ef9d60d411c"
+  },
+  "tools": {
+    "vasmm68k_mot": "e185b25bf76b74351666cf850d28601f4912cd6c92856a6689c1106659f3711a",
+    "m68k-amigaos-gcc": "2b927cde7ada5dac6e724c25fe3f9be6a20fe0116605c38686c190c1485cc67a"
+  }
+}

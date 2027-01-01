@@ -1,5 +1,5 @@
 format: 2
-digest: f23117595f2b3eb1ab7049ed7a3aed5589c49999ec4d618189f449cd5ce50c2f
+digest: 6134d92217fc04de0b7e1a107365b9d62cc5a42cdf4b088488f3e05f319d64a5
 articles:
 - id: BP-AMMX-120
   version: 1
@@ -3695,6 +3695,39 @@ articles:
   version: 2
   path: knowledge/safety/bp-safety-101-v2.md
   sha256: 9fb99b84906425a274704608ac2d729bd77d5a445998a6acd14fb9457f508b7a
+  selected: false
+  title: v5 und v6 getrennt auswerten
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: any
+    os:
+    - any
+    board:
+    - any
+  tags:
+  - baseline
+  - calibration
+  sources:
+  - tests/harness-comparison/README.md
+  - 09-harness.md
+  - 34-complete-harness-v6-reference.md
+  - ../AGENTS.md
+  - HANDOFF.md
+  components:
+  - cpu-68080
+  basis:
+  - other
+  in_force: false
+  disputed: true
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-SAFETY-101
+  version: 3
+  path: knowledge/safety/bp-safety-101-v3.md
+  sha256: 94394bd9dda7c54a33ac0b880eacbc38c7b483c2b259e0be7678ec0601f4334e
   selected: true
   title: v5 und v6 getrennt auswerten
   status: reviewed
@@ -3709,6 +3742,9 @@ articles:
   - baseline
   - calibration
   sources:
+  - v7/README.md
+  - v7/counters.md
+  - v7/results/reference.json
   - tests/harness-comparison/README.md
   - 09-harness.md
   - 34-complete-harness-v6-reference.md

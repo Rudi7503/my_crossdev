@@ -1,5 +1,7 @@
 > **Ab 2026-10-30:** Kanonisch ist ausschließlich **Harness v5**. Die alten v1–v4-Daten und Nicht-v5-Artefakte wurden aus dem Arbeitsbestand entfernt. Die historischen Abschnitte unten dokumentieren nur noch die Entwicklung, nicht den aktuellen Messbestand.
 
+[Harness v7, korrigierte Kontrollen und C-Vergleich auf Core 11350](v7/README.md)
+
 [Hardwarevergleich v5/v6 auf Core 11350 und Grenzen der PERF-Zähler](tests/harness-comparison/README.md)
 
 # 09 – Mess-Harness: Aufbau, Build und Fallstricke

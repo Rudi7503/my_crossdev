@@ -1,0 +1,12 @@
+{
+  "R01FFT-901": "kind=1 reps=1 cases=1024 diff=0 PASS",
+  "R10FFT-901": "kind=1 reps=10 cases=1024 diff=0 PASS",
+  "R01FFT-902": "kind=2 reps=1 cases=1024 diff=0 PASS",
+  "R10FFT-902": "kind=2 reps=10 cases=1024 diff=0 PASS",
+  "R01DCT-011": "kind=3 reps=1 cases=1024 diff=0 PASS",
+  "R10DCT-011": "kind=3 reps=10 cases=1024 diff=0 PASS",
+  "R01LAT": "kind=4 reps=1 cases=1024 diff=0 PASS",
+  "R10LAT": "kind=4 reps=10 cases=1024 diff=0 PASS",
+  "R01THR": "kind=5 reps=1 cases=1024 diff=0 PASS",
+  "R10THR": "kind=5 reps=10 cases=1024 diff=0 PASS"
+}
