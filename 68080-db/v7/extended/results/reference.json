@@ -1,0 +1,22 @@
+{
+  "RXAMX-001": "case=1 cases=1024 diff=0 PASS",
+  "RXAMX-002": "case=2 cases=1024 diff=0 PASS",
+  "RXAMX-003": "case=3 cases=1024 diff=0 PASS",
+  "RXAMX-007": "case=4 cases=1024 diff=0 PASS",
+  "RXANTI-001": "case=5 cases=1024 diff=0 PASS",
+  "RXANTI-002": "case=6 cases=1024 diff=0 PASS",
+  "RXANTI-003": "case=7 cases=1024 diff=0 PASS",
+  "RXBND-001": "case=8 cases=1024 diff=0 PASS",
+  "RXBND-003": "case=9 cases=1024 diff=0 PASS",
+  "RXBND-005": "case=10 cases=1024 diff=0 PASS",
+  "RXFUS-001": "case=11 cases=1024 diff=0 PASS",
+  "RXFUS-002": "case=12 cases=1024 diff=0 PASS",
+  "RXFUS-003": "case=13 cases=1024 diff=0 PASS",
+  "RXFUS-004": "case=14 cases=1024 diff=0 PASS",
+  "RXMEM-003": "case=15 cases=1024 diff=0 PASS",
+  "RXMEM-906": "case=16 cases=1024 diff=0 PASS",
+  "RXPAT-001": "case=17 cases=1024 diff=0 PASS",
+  "RXPAT-003": "case=18 cases=1024 diff=0 PASS",
+  "RXTIM-001": "case=19 cases=1024 diff=0 PASS",
+  "RXTIM-003": "case=20 cases=1024 diff=0 PASS"
+}

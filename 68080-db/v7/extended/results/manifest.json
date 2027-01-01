@@ -1,0 +1,348 @@
+{
+  "board": "v4-standalone",
+  "core": 11350,
+  "tests": {
+    "X5AMX-001": {
+      "kernel": "AMX-001",
+      "ref": "RXAMX-001",
+      "case": 1,
+      "ref_sha": "cd00c7a54a082517d994611dfdf7840b63f8792ee9937c9981d67d03cc111a0c",
+      "sha256": "d8bcf1cff46f09de9572d275d3d9eb5cb4f9ed49d8e2ee67855ba06e242bce4e",
+      "asm": "cf30ffeabb3688554e1d8aa17ac4d3993757cb0aec51bbd218ec581f2442e8a2"
+    },
+    "X7AMX-001": {
+      "kernel": "AMX-001",
+      "ref": "RXAMX-001",
+      "case": 1,
+      "ref_sha": "cd00c7a54a082517d994611dfdf7840b63f8792ee9937c9981d67d03cc111a0c",
+      "sha256": "eb7ba0740dc2ba22a73df23784a3ba13df82e621cb7318100e656540fafc23ec",
+      "asm": "92de1c05f61c80026d69b8ceb7013ab5686c31a3cc808089ae728d8b430bcd71"
+    },
+    "X5AMX-002": {
+      "kernel": "AMX-002",
+      "ref": "RXAMX-002",
+      "case": 2,
+      "ref_sha": "26fbba8152ce4723f883598fc1612cfa73a39bdb94d0ad10fa11d181b2069a8d",
+      "sha256": "f59f0a052b2f82c3448d7c5354f0ba241efd9c0275f6cfc3d0ae5ed8e043c6f7",
+      "asm": "aec57db1882ab2f813246daa1b40f89683f98aa6b8a7d17824e2d3127e90569f"
+    },
+    "X7AMX-002": {
+      "kernel": "AMX-002",
+      "ref": "RXAMX-002",
+      "case": 2,
+      "ref_sha": "26fbba8152ce4723f883598fc1612cfa73a39bdb94d0ad10fa11d181b2069a8d",
+      "sha256": "34b87840ae8e251d77f69fa46ceae740bc20a3b3525dbea6323a9f276a0d03f9",
+      "asm": "21b9c08b3178c9ddf768b1a93fe36d5f7f32a948956f486b13957fdef52ef3c0"
+    },
+    "X5AMX-003": {
+      "kernel": "AMX-003",
+      "ref": "RXAMX-003",
+      "case": 3,
+      "ref_sha": "9a3ebfa8db599b8dd94dae809995422624136c06abeb9cb3e11a2987c834110b",
+      "sha256": "ffd8e858b44389bc1bda2e6b3106fafe2603364afc79774ca61377ee792f1bf4",
+      "asm": "c1d5deb56ba4f676d769570f01d7f60bdf5bc5ad3d1b56e687fc36530119e8a8"
+    },
+    "X7AMX-003": {
+      "kernel": "AMX-003",
+      "ref": "RXAMX-003",
+      "case": 3,
+      "ref_sha": "9a3ebfa8db599b8dd94dae809995422624136c06abeb9cb3e11a2987c834110b",
+      "sha256": "d4a18a285a89fd639995ff947fa96f6f48cf35844734fc1c4caddb5186790034",
+      "asm": "524b810c48d92817bff3b1d352809013d43936e1e73ef916b9dea2cea578e096"
+    },
+    "X5AMX-007": {
+      "kernel": "AMX-007",
+      "ref": "RXAMX-007",
+      "case": 4,
+      "ref_sha": "48e9180c21dd045e10199558562ab26785c52d5548efd4a65588a897b4c34cfc",
+      "sha256": "05b599cc87a8f42d828f1b44051915bbb144421721455097af91c38472555e2c",
+      "asm": "b78e6127c62b7a287cb0d5d1afeae280f810aae88f22967bd2f8b862771fe810"
+    },
+    "X7AMX-007": {
+      "kernel": "AMX-007",
+      "ref": "RXAMX-007",
+      "case": 4,
+      "ref_sha": "48e9180c21dd045e10199558562ab26785c52d5548efd4a65588a897b4c34cfc",
+      "sha256": "91ce472d9ee6efc8734e66efb6f3be5ca59c16275add6604ffbd05129f25499a",
+      "asm": "62e1c82ff0b1ef0fbe75388fb3eb7793dbcee43f1f4e5aea764fec21b793f7ff"
+    },
+    "X5ANTI-001": {
+      "kernel": "ANTI-001",
+      "ref": "RXANTI-001",
+      "case": 5,
+      "ref_sha": "b57cf414bdc78d08c115b0128212112e4aa4b43ee619ec5ba7f66f2dad105c43",
+      "sha256": "15ac04edaeb5d65cba1a36abb26f037740963c264b6a18c6721cc9ef6e2c1495",
+      "asm": "4a8ad9c5cfdc207b243b56d977ca74a11ea9dc4892aa98ca3ca0a1b6feab03c5"
+    },
+    "X7ANTI-001": {
+      "kernel": "ANTI-001",
+      "ref": "RXANTI-001",
+      "case": 5,
+      "ref_sha": "b57cf414bdc78d08c115b0128212112e4aa4b43ee619ec5ba7f66f2dad105c43",
+      "sha256": "a03042e75efb82e1649d7f5514669e48892b5a2d6f1c04c56a811ac6ad22437c",
+      "asm": "5421a9aff0dc908d16baadb1fd1a8e38232745429cc87b7b143477cb6374a769"
+    },
+    "X5ANTI-002": {
+      "kernel": "ANTI-002",
+      "ref": "RXANTI-002",
+      "case": 6,
+      "ref_sha": "f88e4b9f73f96b51fe5278a44396d3e43840551ded1d32588695561b11a88ebb",
+      "sha256": "6fcf99c8149e72b61cacb15ac7b346388da37ba35d557b3b2e6fcb0d8eb517bf",
+      "asm": "42f21c3969aa4e760557e4047a79c142b85ee2bafc005116a5e6218edf14fefe"
+    },
+    "X7ANTI-002": {
+      "kernel": "ANTI-002",
+      "ref": "RXANTI-002",
+      "case": 6,
+      "ref_sha": "f88e4b9f73f96b51fe5278a44396d3e43840551ded1d32588695561b11a88ebb",
+      "sha256": "b43685934da57f366e0577c3300c521ec106733696e54f913ec2058e57d73d89",
+      "asm": "e248df3117ab4c52020374c8d548b2179a1e530c425aa5a2ac142b9910b68288"
+    },
+    "X5ANTI-003": {
+      "kernel": "ANTI-003",
+      "ref": "RXANTI-003",
+      "case": 7,
+      "ref_sha": "4e79a63c0dfb4a7a68c1da5c2c7dbc0080bb89bd8cd5efe4b8a694e49969e394",
+      "sha256": "607d5b5468ea7dc6a59a5037cde29fb0bc9a2406be2de5fc27f6a035cb676023",
+      "asm": "c50a91b07401989a03e4d66464c87521e5737f203e6a80b2b1f1b6bdf03c0c8d"
+    },
+    "X7ANTI-003": {
+      "kernel": "ANTI-003",
+      "ref": "RXANTI-003",
+      "case": 7,
+      "ref_sha": "4e79a63c0dfb4a7a68c1da5c2c7dbc0080bb89bd8cd5efe4b8a694e49969e394",
+      "sha256": "4c4c6b6caf1f18523e889c048815654b153c8c1ce6bfd11bc715d1cabd54766d",
+      "asm": "31fcd8b1a78be221198a7e051f36d115778e945d539a112d9a2e70ffdd8d6281"
+    },
+    "X5BND-001": {
+      "kernel": "BND-001",
+      "ref": "RXBND-001",
+      "case": 8,
+      "ref_sha": "0d11205ac70256de61989e1b7923fbc4edd1e206811b6e6968b18434f629e2bb",
+      "sha256": "7ac690ccabd77baf300f7cc3ba759c2ca6d99fc32b788ce7b77826f8bba04042",
+      "asm": "c16c169da65b65448ac7fc0e5af319077bd0ba04fad77c371e5bd17f231ba03b"
+    },
+    "X7BND-001": {
+      "kernel": "BND-001",
+      "ref": "RXBND-001",
+      "case": 8,
+      "ref_sha": "0d11205ac70256de61989e1b7923fbc4edd1e206811b6e6968b18434f629e2bb",
+      "sha256": "22ca007d1d2f9ce19ac2b1799cc5ba0d11c7d4a1616cc9a8502f9ad9c4f091d7",
+      "asm": "f095d47acb1d0ef0ff8c43070bd0649caa671565732cc19b4998f2c56347d5ba"
+    },
+    "X5BND-003": {
+      "kernel": "BND-003",
+      "ref": "RXBND-003",
+      "case": 9,
+      "ref_sha": "cc474018a7167590f6a24f3c575ceabfd58cbb2badc9c4422cb811c6a73babcb",
+      "sha256": "9ca4deb693006153a9f3428c2f1a777efb16e66a786006003b8bcff66603d179",
+      "asm": "04a5290d120ae3eb742fd7ad395ef306d9a45137eff9623b72947e9bdfe8939a"
+    },
+    "X7BND-003": {
+      "kernel": "BND-003",
+      "ref": "RXBND-003",
+      "case": 9,
+      "ref_sha": "cc474018a7167590f6a24f3c575ceabfd58cbb2badc9c4422cb811c6a73babcb",
+      "sha256": "15750fadb8a7bb0aa295f7a5dfa1ff4f9fd0a86d79f8214865de097feca4b92c",
+      "asm": "0a5d71317adabcd23957d0d5a7ac61f2735749d5e4076b65c793fab90ccf4f47"
+    },
+    "X5BND-005": {
+      "kernel": "BND-005",
+      "ref": "RXBND-005",
+      "case": 10,
+      "ref_sha": "2cb6af58db5652c6cdc6efae7991d867357a5a53448fb38a851e79fa0e8ad511",
+      "sha256": "68248e456ece5b1d1cfc8c70e376f22488088044a4cb5f49a49e3546925c9f39",
+      "asm": "91962debccc506006ce549ed5aeae70c99bc225601e0af75dc06f34e05d15c5d"
+    },
+    "X7BND-005": {
+      "kernel": "BND-005",
+      "ref": "RXBND-005",
+      "case": 10,
+      "ref_sha": "2cb6af58db5652c6cdc6efae7991d867357a5a53448fb38a851e79fa0e8ad511",
+      "sha256": "5ffc580cc78f032678f8d8842488880b65c83aa5260f6619693c636bc06db9f5",
+      "asm": "895810b99fba77757ab9674bfa901dc3630084f957d1a7ae7484f8ccfd09603e"
+    },
+    "X5FUS-001": {
+      "kernel": "FUS-001",
+      "ref": "RXFUS-001",
+      "case": 11,
+      "ref_sha": "fae995debd1fcea72b129f6586227ed46c818aacf9cc01891cf2b41e47b56a33",
+      "sha256": "dd446d040099171d691fc2cc0d9b7383dd4a249711c51c56e709ec15842a947e",
+      "asm": "b12f5cfbb01a53946ed6fa07de5d1ab33440b0807fb3f68f8059db8dd71b16cd"
+    },
+    "X7FUS-001": {
+      "kernel": "FUS-001",
+      "ref": "RXFUS-001",
+      "case": 11,
+      "ref_sha": "fae995debd1fcea72b129f6586227ed46c818aacf9cc01891cf2b41e47b56a33",
+      "sha256": "700ff27c46a416221d87194e69c7eea5c6945674f7687901918d6c9187c5b324",
+      "asm": "cc1c26cbf8fdc0e39f4f59473c9e9bdc7fa2268274ce6db1f64a517807aa0ab6"
+    },
+    "X5FUS-002": {
+      "kernel": "FUS-002",
+      "ref": "RXFUS-002",
+      "case": 12,
+      "ref_sha": "b84021017d96a446e4feeacaf85fd836664cc5d698138ea346e1874251f15f2f",
+      "sha256": "f432609127b59f92c84bacbfe08181d57cd4bb0362347bad7f75e58ff342b977",
+      "asm": "034547a669bf8f1f9534e329a8d5cfb98522835c44ad9e6d53e7c26b486df6bd"
+    },
+    "X7FUS-002": {
+      "kernel": "FUS-002",
+      "ref": "RXFUS-002",
+      "case": 12,
+      "ref_sha": "b84021017d96a446e4feeacaf85fd836664cc5d698138ea346e1874251f15f2f",
+      "sha256": "9d1762f11df7568208732f514f462203b38eb800987e9d906ac392f474076dec",
+      "asm": "d888749cb530833fb0659c205c3142f7ec39e03e7360371921cd4cfdff7ab993"
+    },
+    "X5FUS-003": {
+      "kernel": "FUS-003",
+      "ref": "RXFUS-003",
+      "case": 13,
+      "ref_sha": "d64387f5f903e8a79d28ce96bfbbfb52e00b652b24fd59fcdb96c793beba1521",
+      "sha256": "2a0a24d177a5f7dd644622b2cb8bcb17c31cfe33ef6745e5a664e717a5375e10",
+      "asm": "2d45dd41604f2e7037e48e1cc21fbedaf5d6578b40883e1d390ecf5757c04323"
+    },
+    "X7FUS-003": {
+      "kernel": "FUS-003",
+      "ref": "RXFUS-003",
+      "case": 13,
+      "ref_sha": "d64387f5f903e8a79d28ce96bfbbfb52e00b652b24fd59fcdb96c793beba1521",
+      "sha256": "ad314d0ac35cdee8f4c48dcdb2214483782c47dab35f7cd57573c3f3fee0a664",
+      "asm": "635f0c228f997076331424e94a624b43c2be3d07d1b6677b030101bbbff1e12a"
+    },
+    "X5FUS-004": {
+      "kernel": "FUS-004",
+      "ref": "RXFUS-004",
+      "case": 14,
+      "ref_sha": "dbd9f4c10c4cdab508c9740e800607ca3ab86ad9dc4a99222d21ced628118468",
+      "sha256": "0c4be2ea08a31ed1232c9d3012f688fb812789bdfe8a6fbe188e2697926bb51f",
+      "asm": "da6081cc51b14dbafcd150599f8e6bf10062631b345a919ae3a83ad1bfbf262f"
+    },
+    "X7FUS-004": {
+      "kernel": "FUS-004",
+      "ref": "RXFUS-004",
+      "case": 14,
+      "ref_sha": "dbd9f4c10c4cdab508c9740e800607ca3ab86ad9dc4a99222d21ced628118468",
+      "sha256": "4787223487d3289296d61482763cf0c56920ba4b64587db9aeecf3bb0f2f02a1",
+      "asm": "ded188aed45ec645d5615dc7b1b1a16ac767fec4ee68f47a133a775d5d52d25a"
+    },
+    "X5MEM-003": {
+      "kernel": "MEM-003",
+      "ref": "RXMEM-003",
+      "case": 15,
+      "ref_sha": "d242d3ff43dce67ddea18150efc0379ae4e007aa90595164a5287ddaa2c6d481",
+      "sha256": "edc45341efe31c32fbf8f3645cdc3461d47d350608fdb8d547852d0a7ddae691",
+      "asm": "8244829f45b43c6bdd8e472340849e5293ce10ad1a3ac8ffb59d610fe28eb07a"
+    },
+    "X7MEM-003": {
+      "kernel": "MEM-003",
+      "ref": "RXMEM-003",
+      "case": 15,
+      "ref_sha": "d242d3ff43dce67ddea18150efc0379ae4e007aa90595164a5287ddaa2c6d481",
+      "sha256": "c0189c91f419d576b457e90b37b4aa1cfa1a49bec1bfa38bb4154e6956145d8b",
+      "asm": "1aeb2ec65abfbe449baa6429fd3dc2a5eddd5bd1da553123e8f92abc547b1710"
+    },
+    "X5MEM-906": {
+      "kernel": "MEM-906",
+      "ref": "RXMEM-906",
+      "case": 16,
+      "ref_sha": "279bb69fa0059b57e620e8f69af1b8d611b2076211f8e61dd1a7ae5b5e136fa7",
+      "sha256": "31056d3135813f39ea61984a8ce08ee4b982ca940c18b89403cd006a663749f9",
+      "asm": "ae2cab330d4da1320c0e8d8a76dd2208e437c6243f212ae3bfbec4f40d4a5eb5"
+    },
+    "X7MEM-906": {
+      "kernel": "MEM-906",
+      "ref": "RXMEM-906",
+      "case": 16,
+      "ref_sha": "279bb69fa0059b57e620e8f69af1b8d611b2076211f8e61dd1a7ae5b5e136fa7",
+      "sha256": "01a7ad4db3511dcec4487c48c88c1a6763beb581145cd92690d34352d5933d26",
+      "asm": "e78fe884d841349d6602f369476527ecff2af70557906e8b27663124c125432e"
+    },
+    "X5PAT-001": {
+      "kernel": "PAT-001",
+      "ref": "RXPAT-001",
+      "case": 17,
+      "ref_sha": "6ce762c0b408f419fd67d46be20f4ece95f55ecff258a0639a8cd6a2fc0280cd",
+      "sha256": "bc9b882111d50ea03b7004d5dccbdb286c891ef70397bd40245cabca68d45738",
+      "asm": "a8e26281400bf0dff48b9908826344b14774b5fbb5f148404813e5cc011204c8"
+    },
+    "X7PAT-001": {
+      "kernel": "PAT-001",
+      "ref": "RXPAT-001",
+      "case": 17,
+      "ref_sha": "6ce762c0b408f419fd67d46be20f4ece95f55ecff258a0639a8cd6a2fc0280cd",
+      "sha256": "0f6e4a76e250d69cc02531f956c009811c4063eaff101f639f4e63680ae1a6ce",
+      "asm": "0d09c11e27e6c645d11db7f9a93cbc12ff439bb36e82613d1324aed7a4998e30"
+    },
+    "X5PAT-003": {
+      "kernel": "PAT-003",
+      "ref": "RXPAT-003",
+      "case": 18,
+      "ref_sha": "831321cc38329a2c8f8de8690043ed3f0492016908b6951a2d27d9bfc2de2d21",
+      "sha256": "e32a46fcbbac219e27b3caa52e24fa99fffcbdd55464493eddd28d01f229b121",
+      "asm": "5d64087f7929b8a56cbbc419fbc6b94ff0c0f0572a7b680c1ed9639d23cc9d19"
+    },
+    "X7PAT-003": {
+      "kernel": "PAT-003",
+      "ref": "RXPAT-003",
+      "case": 18,
+      "ref_sha": "831321cc38329a2c8f8de8690043ed3f0492016908b6951a2d27d9bfc2de2d21",
+      "sha256": "30f74f14478711eeb346cee4baa289f4c3b6929f80a9374b3a166c02aef915e6",
+      "asm": "4711340e3ba9113d257aa9a1fdb23b4ba9402e9841ec189e7c1a8dbd9b39d020"
+    },
+    "X5TIM-001": {
+      "kernel": "TIM-001",
+      "ref": "RXTIM-001",
+      "case": 19,
+      "ref_sha": "4fbb1939ab952f09de00b389eadd6ebd67701f157889fa2f05321648d6158d3d",
+      "sha256": "a1196e30eb5d6c1fc35d9f2c759e07ab5b15934707f2e4e0a93efd618a403b3b",
+      "asm": "687b845a21008e55be013d1306bc1318276148a40c7cf8d67fe143c5a1a98ee8"
+    },
+    "X7TIM-001": {
+      "kernel": "TIM-001",
+      "ref": "RXTIM-001",
+      "case": 19,
+      "ref_sha": "4fbb1939ab952f09de00b389eadd6ebd67701f157889fa2f05321648d6158d3d",
+      "sha256": "789bfe721d7c2651ac6e284687b3f15d2d68ddcdce49625d9fe198b6283dea9d",
+      "asm": "8b2e6cdc0734e33212378304a1fc6485ebeef5971f3ce6bb8d8ccdeedcfc8b28"
+    },
+    "X5TIM-003": {
+      "kernel": "TIM-003",
+      "ref": "RXTIM-003",
+      "case": 20,
+      "ref_sha": "171fbb07823862f800634cd9f25b50c1ddc0bdfe05ed17feedb6c0ce524bece9",
+      "sha256": "0d05e39c3ee4ee494519e2ecf66e79ed51ee4fa2d7d25c1c1b657d32633dd3bd",
+      "asm": "27de3f23c176da24864a77d2229340283cf0a88a0b7147777fe35b77d404b660"
+    },
+    "X7TIM-003": {
+      "kernel": "TIM-003",
+      "ref": "RXTIM-003",
+      "case": 20,
+      "ref_sha": "171fbb07823862f800634cd9f25b50c1ddc0bdfe05ed17feedb6c0ce524bece9",
+      "sha256": "fbc3efa9346374209d1664ed8462ecde87a270bac5706d3943ec461044b5610f",
+      "asm": "1ff334d399da4ccd6563f8d8442ab83efe1938ef831d2a04bd4897d290fd8d1e"
+    },
+    "XO-DCT": {
+      "kernel": "DCT-011",
+      "ref": "R10DCT-011",
+      "sha256": "c44d6e20c85ddd1ad7d9d9d244465baccc8e8cd175a7aabc4bbfc443c77a37b4",
+      "asm": "25f3f7391dd5a5bbe18e644248a44046bd29c0c0fcf5ef39d1e833555c36fb41"
+    },
+    "XM-DCT": {
+      "kernel": "DCT-011",
+      "ref": "R10DCT-011",
+      "sha256": "b835f9463f974eb0d89069eced703a120389b55049ef24639acebbb650e5b801",
+      "asm": "fd63b3a5d10f37cf130b0a8af5d308b1070e66d33914946413d9e1d2d8e3e94c"
+    }
+  },
+  "tools": {
+    "vasmm68k_mot": "e185b25bf76b74351666cf850d28601f4912cd6c92856a6689c1106659f3711a",
+    "m68k-amigaos-gcc": "2b927cde7ada5dac6e724c25fe3f9be6a20fe0116605c38686c190c1485cc67a"
+  },
+  "sources": {
+    "verify.c": "7ca98a92aea83ee057e5ec3e8714df48d61cdd0094e90ccad3c5bfe73946c821",
+    "verify.s": "eb9a0f4b894719558a96ac6e4d16030653e9ca8387fa97bfa45707e00e36cdf7",
+    "matrix.py": "6184db259458d98d0b9e7371f49ccf5baee5e0243ccf6f5c2424ba240b6166df",
+    "uart_asm.s": "a3d8d5ebbee10151a8908f5039c0ef61142f1819aa88f088465161f9712b6948"
+  }
+}
