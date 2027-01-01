@@ -1,6 +1,6 @@
 # Butterfly-Vergleich für die V4 Standalone
 
-Zielprofil Core 11350, ApolloOS 9.5, User-Modus. Kein BFLYW ausführen.
+Zielprofil Core 11350, ApolloOS 9.5, User-Modus. Die vier unten geprüften BFLYW-Formen sind bei gesetztem Apollo-Bit und ABI-konformer Übergabe gemäß [BP-AMX-011 v4](../../knowledge/ammx/bp-amx-011-v4.md) freigegeben.
 Die Regeln BP-AMX-011, BP-FPU-105 und BP-SAFETY-100 bleiben gültig.
 Für die A6000 mit Core 12900 folgt daraus keine Freigabe.
 

@@ -45,8 +45,20 @@ Störungsbehebung lesen. COM3 vor oder während des Laufs mit 115200 Baud, 8N1
 - Stack-Symmetrie auf allen Pfaden und Sprungziele im Listing prüfen.
   Keine bedingten Pushes in Schleifen. Lokale Daten über feste Slots
   oder `link.w a6,#-Size` und `unlk a6` verwalten.
-- **BFLYW verboten** wegen Privilege Violation `0x80000008` auf Core 11350.
-  Für Butterflies `paddw` und `psubw` einsetzen. Bei TOUCH die Core-Unterstützung
+- **BFLYW** · Nur auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 im User-Modus
+  bei gesetztem Apollo-Bit ($0800) und ABI-konformer Registerübergabe sind diese
+  vier BFLYW-Formen freigegeben (BP-AMX-011):
+
+  - `e1,e0,e2:e3` (`FE098A1D`)
+  - `e3,e2,e12:e13` (`FE4BA41D`)
+  - `e5,e0,e12:e13` (`FE4D841D`)
+  - `e5,e6,e12:e13` (`FE4DE41D`)
+
+  Opcode im Listing prüfen. Andere Registerbelegungen, Speicheroperanden und
+  andere Zielprofile bleiben gesperrt. Bei unklaren Voraussetzungen oder außerhalb
+  der Freigabe `paddw` und `psubw` verwenden. Der frühere Fehler `0x80000008`
+  ist weiterhin ungeklärt.
+- Bei TOUCH die Core-Unterstützung
   klären und in vasm nur `touch (An,Dn.w)` oder `touch (An,Dn.l)` verwenden.
 - `muls`, `mulu`, `asr`, `lsr`, `spl` nie mit An als Ziel. `subq.l #1,An`
   ändert die Condition Codes nicht. Darauf kein `bne` zur Zählerprüfung stützen.

@@ -29,7 +29,16 @@ class SearchTests(unittest.TestCase):
         hits = kb.search("register preservation", root=self.root)
         self.assertIn("BP-SAFETY-156", [x["id"] for x in hits["warnings"]])
 
-    def test_prohibition(self):
+    def test_bflyw_scope(self):
+        hits = kb.search("BFLYW", core=11350, board="v4-standalone", root=self.root)
+        rule = next(x for x in hits["results"] if x["id"] == "BP-AMX-011")
+        self.assertEqual(rule["safety"], "warning")
+        self.assertIn(rule, hits["warnings"])
+        for board, core in (("a6000", 11350), ("v4-standalone", 12900)):
+            other = kb.search("BFLYW", board=board, core=core, root=self.root)
+            self.assertNotIn(rule["id"], [x["id"] for x in other["results"]])
+
+    def test_bflyw_warning(self):
         for q in ("Schmetterling", "Schmetterlinge", "butterfly", "butterflies", "bflyw"):
             hits = kb.search(q, core=11350, verification="bit_exact", limit=1, root=self.root)
             self.assertIn("BP-AMX-011", [x["id"] for x in hits["warnings"]])

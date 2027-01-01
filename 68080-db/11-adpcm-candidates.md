@@ -20,7 +20,7 @@ Eine Zahl ist **nur dann ein Messwert**, wenn ein 100×-Mikrobenchmark auf echte
 | **`PCMPGTW` + `BSEL`** | 4× 16-Bit Lane Max/Min Selection | **7 Takte** AMMX vs. 33 Takte Skalar | `IEP1 = 7`, `IEP2 = 0` (**4,7x Speedup**) | **Verifiziert.** Funktioniert für 16-Bit-Worte; kein 32-Bit-`PCMPGTL` vorhanden. |
 | **`MIN.L` / `MAX.L`** | Skalarer 32-Bit Clamp | **V4-Hardware-Reset (Absturz!)** | *Nicht ausführbar* | **Verworfen.** Assembliert mit vasm, löst auf V4 CPU-Trap/Reset aus. |
 | **`PADDSW` / `PSUBSW`** | Signed Saturation Add/Sub | *Unknown Mnemonic* (vasm 2.0d) | *Nicht verfügbar* | **Nicht verfügbar.** Assembler kennt diese Opcodes nicht. |
-| **`BFLYW`** | Hardware-Schmetterling | **Privilege Violation (`0x80000008`)** | *Nicht ausführbar* | **Verworfen.** Auf PCR 1088/1 / Apollo Core 11350 nicht in Hardware freigegeben. |
+| **`BFLYW`** | Hardware-Schmetterling | Früherer Fehler `0x80000008` | Vier Formen bedingt freigegeben | [BP-AMX-011 v4](knowledge/ammx/bp-amx-011-v4.md) beachten. Für ADPCM weiterhin verworfen. |
 | **`subq.l #1, An` + `bne`** | Adressregister als Schleifenzähler | **Endlosschleife / Crash** | *Nicht ausführbar* | **Verworfen.** Adressregister-Arithmetik setzt keine CPU-Flags! |
 
 ---

@@ -648,7 +648,7 @@ Die 68080 besitzt dafür die spezialisierte Vektor-Instruktion `PAVGB`:
 ## AMX-011: Hardware-Status von BFLYW (Privilege-Trap vs. PADDW+PSUBW)
 
 **Kategorie:** AMMX / Architektur-Fallstrick & Core-Kompatibilität  
-**Status:** Widersprüchliche Hardwarebefunde auf Core 11350. Die Sperre gilt weiter.
+**Status:** Bedingte Freigabe gemäß [BP-AMX-011 v4](knowledge/ammx/bp-amx-011-v4.md).
 **Beleg:** Apollo Wiki / PRM `BFLYW.md`; empirischer Testlauf `Projects/DebugTest/test_bfly.c`  
 **Betroffene CPUs:** Apollo 68080 PCR 1088/1 / Apollo Core 11350
 
@@ -659,7 +659,7 @@ In älteren PRM-Entwürfen und Wiki-Seiten wird eine 1-Takt-Schmetterlings-Instr
 - Im [isolierten Nachtest FFT-903](tests/butterfly/README.md) lief dieselbe Registerform nach Setzen des Apollo-Bits und mit korrigierter Registerübergabe erfolgreich. Die Ursache des früheren Fehlers bleibt offen.
 
 ### Korrekter & robuster 68080-Ansatz
-Signaltransformationen (FFT, DCT, Hadamard) dürfen sich nicht auf `BFLYW` verlassen, sondern müssen die superskalare Ausführung von `PADDW` und `PSUBW` nutzen:
+Außerhalb der vier freigegebenen Formen oder bei ungeklärtem Zielprofil für FFT, DCT und Hadamard `PADDW` und `PSUBW` nutzen.
 
 ```asm
         ; Kanonischer, auf allen 68080-Cores stabiler Schmetterling:

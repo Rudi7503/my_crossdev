@@ -40,9 +40,12 @@ class MCPTests(unittest.TestCase):
         self.assertIn("error", disabled)
 
     def test_tools(self):
-        self.assertEqual(call("kb_search", dict(query="butterfly", core=11350))
-                         ["warnings"][0]["id"], "BP-AMX-011")
-        self.assertIn("BFLYW", call("kb_get", dict(id="BP-AMX-011"))["body"])
+        hits = call("kb_search", dict(query="butterfly", core=11350))
+        self.assertIn("BP-AMX-011", [x["id"] for x in hits["warnings"]])
+        body = call("kb_get", dict(id="BP-AMX-011"))["body"]
+        for term in ("BFLYW", "FE098A1D", "FE4BA41D", "FE4D841D", "FE4DE41D",
+                     "ApolloOS 9.5", "Apollo-Bit", "0x80000008"):
+            self.assertIn(term, body)
         self.assertTrue(call("kb_history", dict(id="BP-MEM-001"))["versions"])
         self.assertTrue(call("kb_conflicts", dict(core=11350))["conflicts"])
         pre = call("kb_preflight", dict(core=11350, board="v4"))

@@ -14,7 +14,7 @@ Die [Formatbeschreibung](KNOWLEDGE-FORMAT.md) erklärt die Statusfelder.
 ## Offene Befunde
 
 - [BP-AMX-009 · PAVGB und die abweichende Zuordnung von AMX-009](knowledge/ammx/bp-amx-009-v1.md)
-- [BP-AMX-011 · BFLYW auf Core 11350 gesperrt](knowledge/ammx/bp-amx-011-v1.md)
+- [BP-AMX-011 v4](knowledge/ammx/bp-amx-011-v4.md) · Bedingte BFLYW-Freigabe
 - [BP-MEMORY-121 · Negative Nettozeit bei STR-001](knowledge/memory/bp-memory-121-v1.md)
 - [BP-SAFETY-101 · v5 und v6 getrennt auswerten](knowledge/safety/bp-safety-101-v1.md)
 - [BP-SAFETY-129 · W3-T16 braucht einen neuen Hardwarelauf](knowledge/safety/bp-safety-129-v1.md)
@@ -106,7 +106,7 @@ Artikel verlinkt. Die Reihenfolge folgt der Kapitelnummer.
 - [BP-AMX-008 · 16-Bit-Lane-Max mit PCMPGTW + BSEL (gemessen)](knowledge/ammx/bp-amx-008-v1.md)
 - [BP-AMX-009 · PAVGB und die abweichende Zuordnung von AMX-009](knowledge/ammx/bp-amx-009-v1.md) · Konflikt
 - [BP-AMX-010 · Emulation von PACKSSWB (Signed Saturation Word-zu-Byte mit PACKUSWB + Bias-Trick)](knowledge/ammx/bp-amx-010-v1.md)
-- [BP-AMX-011 · BFLYW auf Core 11350 gesperrt](knowledge/ammx/bp-amx-011-v1.md) · Konflikt
+- [BP-AMX-011 v4](knowledge/ammx/bp-amx-011-v4.md) · Bedingte BFLYW-Freigabe
 
 ### [04-register.md](04-register.md)
 
@@ -257,7 +257,7 @@ Artikel verlinkt. Die Reihenfolge folgt der Kapitelnummer.
 
 ### [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md)
 
-- [BP-AMX-011 · BFLYW auf Core 11350 gesperrt](knowledge/ammx/bp-amx-011-v1.md) · Konflikt
+- [BP-AMX-011 v4](knowledge/ammx/bp-amx-011-v4.md) · Bedingte BFLYW-Freigabe
 - [BP-PIPELINE-123 · Nutzdaten und Busverkehr getrennt zählen](knowledge/pipeline/bp-pipeline-123-v1.md)
 - [BP-PIPELINE-124 · NOP als eigene Kalibrierung](knowledge/pipeline/bp-pipeline-124-v1.md)
 - [BP-SAFETY-101 · v5 und v6 getrennt auswerten](knowledge/safety/bp-safety-101-v1.md) · Konflikt

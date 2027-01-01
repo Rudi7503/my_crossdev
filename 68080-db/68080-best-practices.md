@@ -1,28 +1,28 @@
 <!-- 68080-db markdown v1 -->
 # 68080 Best Practices
 
-**117 Wissens-IDs · 119 Fassungen**
+**117 Wissens-IDs · 120 Fassungen**
 
 Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pflegen. Dokumentierte Messwerte gelten für den jeweiligen Versuchsaufbau. Bei Konflikten haben die [Sicherheitsregeln](../AGENTS.md) Vorrang.
 
 ## Inhalt
 
-- [Aktuelle Befunde](#gruppe-0) · 101
+- [Aktuelle Befunde](#gruppe-0) · 102
 
 [AMMX](#fach-0-ammx) · [Audio](#fach-0-audio) · [EMAC](#fach-0-emac) · [FPU und Transformationen](#fach-0-fpu) · [Grafik](#fach-0-graphics) · [Speicher](#fach-0-memory) · [Pipeline](#fach-0-pipeline) · [Sicherheit und Messung](#fach-0-safety)
 
-- [Offene Widersprüche](#gruppe-1) · 5
+- [Offene Widersprüche](#gruppe-1) · 4
 
 - [Entwürfe](#gruppe-2) · 11
 
-- [Historische und ersetzte Fassungen](#gruppe-3) · 2
+- [Historische und ersetzte Fassungen](#gruppe-3) · 3
 
 [Wiederherstellung](#wiederherstellung)
 
 ## Sicherheits- und Warnhinweise
 
 - **Warnung** · [BP-AMX-009 v1](#bp-amx-009-v1) · PAVGB und die abweichende Zuordnung von AMX-009 (Core 11350 · v4-standalone) · Offene Widersprüche
-- **Gesperrt** · [BP-AMX-011 v3](#bp-amx-011-v3) · BFLYW auf Core 11350 gesperrt (Core 11350 · v4-standalone) · Offene Widersprüche
+- **Warnung** · [BP-AMX-011 v4](#bp-amx-011-v4) · BFLYW auf Core 11350 nur für vier Registerformen unter ApolloOS 9.5 (Core 11350 · v4-standalone) · Aktuelle Befunde
 - **Warnung** · [BP-EMAC-147 v1](#bp-emac-147-v1) · ACC2 und ACC3 vor Verwendung prüfen (Core 12900 · v4-unicorn) · Entwürfe
 - **Warnung** · [BP-FPU-105 v1](#bp-fpu-105-v1) · FFT-Schmetterlinge ohne BFLYW (Core 11350 · v4-standalone) · Aktuelle Befunde
 - **Warnung** · [BP-GRAPHICS-109 v1](#bp-graphics-109-v1) · MPEG-Vollblock hat eine Fehlertoleranz (Core 11350 · v4-standalone) · Aktuelle Befunde
@@ -206,6 +206,32 @@ Beim Übergang auf PACKUSWB die Wortwerte um 128 verschieben und den Bias anschl
 Die verlinkten Protokolle betreffen die jeweiligen Teiltests. Gesamtzeiten stammen aus dem Kapitel.
 
 Quellen · [03-ammx.md](03-ammx.md) · [seq/AMX-010.i](seq/AMX-010.i) · [cores/core-11350/logs/AMX-010.run01.log](cores/core-11350/logs/AMX-010.run01.log)
+
+<a id="bp-amx-011-v4"></a>
+
+#### BFLYW auf Core 11350 nur für vier Registerformen unter ApolloOS 9.5
+
+[BP-AMX-011 v4](knowledge/ammx/bp-amx-011-v4.md) · **Warnung · Core 11350 · v4-standalone · documented**
+
+Nur auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 im User-Modus
+bei gesetztem Apollo-Bit ($0800) und ABI-konformer Registerübergabe sind diese
+vier BFLYW-Formen freigegeben (BP-AMX-011):
+
+- `e1,e0,e2:e3` (`FE098A1D`)
+- `e3,e2,e12:e13` (`FE4BA41D`)
+- `e5,e0,e12:e13` (`FE4D841D`)
+- `e5,e6,e12:e13` (`FE4DE41D`)
+
+Opcode im Listing prüfen. Andere Registerbelegungen, Speicheroperanden und
+andere Zielprofile bleiben gesperrt. Bei unklaren Voraussetzungen oder außerhalb
+der Freigabe `paddw` und `psubw` verwenden. Der frühere Fehler `0x80000008`
+ist weiterhin ungeklärt.
+
+Die Sequenz AMX-011 emuliert PACKSSWB. Sie belegt keine BFLYW-Freigabe. Die Freigabe betrifft die Funktion. FFT-903 misst nur FE098A1D.
+
+Am 01.01.2027 bestanden alle vier Registerformen auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 den separat genehmigten Funktionstest nach Setzen des Apollo-Bits. Bei 4.259.840 Wortpaarprüfungen stimmten Summe und Differenz bitgenau mit C und PADDW/PSUBW überein. Die frühere Privilege Violation bleibt ungeklärt. Die Ausnahme ist beendet.
+
+Quellen · [tests/butterfly/exception/range-result.txt](tests/butterfly/exception/range-result.txt) · [tests/butterfly/README.md](tests/butterfly/README.md) · [tests/butterfly/exception/function.txt](tests/butterfly/exception/function.txt) · [measurements/v5-files/FFT-903.run01.log](measurements/v5-files/FFT-903.run01.log) · [03-ammx.md](03-ammx.md) · [13-fft.md](13-fft.md) · [32-harness-v6-and-bfly.md](32-harness-v6-and-bfly.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [seq/AMX-011.i](seq/AMX-011.i)
 
 <a id="fach-0-audio"></a>
 
@@ -1425,20 +1451,6 @@ PAVGB bildet acht Byte-Mittelwerte. Gerade und ungerade Summen prüfen, damit di
 
 Quellen · [03-ammx.md](03-ammx.md) · [seq/AMX-009.i](seq/AMX-009.i)
 
-<a id="bp-amx-011-v3"></a>
-
-#### BFLYW auf Core 11350 gesperrt
-
-[BP-AMX-011 v3](knowledge/ammx/bp-amx-011-v3.md) · **Gesperrt · Core 11350 · v4-standalone · documented**
-
-AMX-011 berichtet für BFLYW auf Core 11350 den Fehler 0x80000008. Kapitel 13, 32 und 34 beschreiben andere erfolgreiche Versuche. Bis Ausführungsmodus und Codierungen geklärt sind, gilt das Verbot aus AGENTS.md. Für Summe und Differenz PADDW und PSUBW verwenden. Die gleichnamige Sequenz emuliert PACKSSWB und ist kein BFLYW-Test.
-
-Am 01.01.2027 lief FE098A1D (bflyw e1,e0,e2:e3) auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 in einer ausdrücklich genehmigten Ausnahme. Nach Setzen des Apollo-Bits und mit ABI-konformer Übergabe stimmten alle acht Ergebnisse eines Testvektors mit C und PADDW/PSUBW überein. FFT-903 ergab 99-mal zwei und einmal drei Rohtakte. Die Ursache des früheren Fehlers ist ungeklärt. Die Ausnahme ist beendet. Die Sperre gilt weiter.
-
-Am 01.01.2027 bestanden alle vier Registerformen auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 den separat genehmigten Funktionstest nach Setzen des Apollo-Bits. Bei 4.259.840 Wortpaarprüfungen stimmten Summe und Differenz bitgenau mit C und PADDW/PSUBW überein. Die frühere Privilege Violation bleibt ungeklärt. Die Ausnahme ist beendet.
-
-Quellen · [tests/butterfly/exception/range-result.txt](tests/butterfly/exception/range-result.txt) · [tests/butterfly/README.md](tests/butterfly/README.md) · [tests/butterfly/exception/function.txt](tests/butterfly/exception/function.txt) · [measurements/v5-files/FFT-903.run01.log](measurements/v5-files/FFT-903.run01.log) · [03-ammx.md](03-ammx.md) · [13-fft.md](13-fft.md) · [32-harness-v6-and-bfly.md](32-harness-v6-and-bfly.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [seq/AMX-011.i](seq/AMX-011.i)
-
 <a id="fach-1-memory"></a>
 
 ### Speicher
@@ -1674,6 +1686,20 @@ AMX-011 berichtet für BFLYW auf Core 11350 den Fehler 0x80000008. Kapitel 13, 3
 Am 01.01.2027 lief FE098A1D (bflyw e1,e0,e2:e3) auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 in einer ausdrücklich genehmigten Ausnahme. Nach Setzen des Apollo-Bits und mit ABI-konformer Übergabe stimmten alle acht Ergebnisse eines Testvektors mit C und PADDW/PSUBW überein. FFT-903 ergab 99-mal zwei und einmal drei Rohtakte. Die Ursache des früheren Fehlers ist ungeklärt. Die Ausnahme ist beendet. Die Sperre gilt weiter.
 
 Quellen · [tests/butterfly/README.md](tests/butterfly/README.md) · [tests/butterfly/exception/function.txt](tests/butterfly/exception/function.txt) · [measurements/v5-files/FFT-903.run01.log](measurements/v5-files/FFT-903.run01.log) · [03-ammx.md](03-ammx.md) · [13-fft.md](13-fft.md) · [32-harness-v6-and-bfly.md](32-harness-v6-and-bfly.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [seq/AMX-011.i](seq/AMX-011.i)
+
+<a id="bp-amx-011-v3"></a>
+
+#### BFLYW auf Core 11350 gesperrt
+
+[BP-AMX-011 v3](knowledge/ammx/bp-amx-011-v3.md) · **Gesperrt · Core 11350 · v4-standalone · documented**
+
+AMX-011 berichtet für BFLYW auf Core 11350 den Fehler 0x80000008. Kapitel 13, 32 und 34 beschreiben andere erfolgreiche Versuche. Bis Ausführungsmodus und Codierungen geklärt sind, gilt das Verbot aus AGENTS.md. Für Summe und Differenz PADDW und PSUBW verwenden. Die gleichnamige Sequenz emuliert PACKSSWB und ist kein BFLYW-Test.
+
+Am 01.01.2027 lief FE098A1D (bflyw e1,e0,e2:e3) auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 in einer ausdrücklich genehmigten Ausnahme. Nach Setzen des Apollo-Bits und mit ABI-konformer Übergabe stimmten alle acht Ergebnisse eines Testvektors mit C und PADDW/PSUBW überein. FFT-903 ergab 99-mal zwei und einmal drei Rohtakte. Die Ursache des früheren Fehlers ist ungeklärt. Die Ausnahme ist beendet. Die Sperre gilt weiter.
+
+Am 01.01.2027 bestanden alle vier Registerformen auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 den separat genehmigten Funktionstest nach Setzen des Apollo-Bits. Bei 4.259.840 Wortpaarprüfungen stimmten Summe und Differenz bitgenau mit C und PADDW/PSUBW überein. Die frühere Privilege Violation bleibt ungeklärt. Die Ausnahme ist beendet.
+
+Quellen · [tests/butterfly/exception/range-result.txt](tests/butterfly/exception/range-result.txt) · [tests/butterfly/README.md](tests/butterfly/README.md) · [tests/butterfly/exception/function.txt](tests/butterfly/exception/function.txt) · [measurements/v5-files/FFT-903.run01.log](measurements/v5-files/FFT-903.run01.log) · [03-ammx.md](03-ammx.md) · [13-fft.md](13-fft.md) · [32-harness-v6-and-bfly.md](32-harness-v6-and-bfly.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [seq/AMX-011.i](seq/AMX-011.i)
 
 <a id="wiederherstellung"></a>
 
@@ -2568,6 +2594,91 @@ apollo68080db:
 AMX-011 berichtet für BFLYW auf Core 11350 den Fehler 0x80000008. Kapitel 13, 32 und 34 beschreiben andere erfolgreiche Versuche. Bis Ausführungsmodus und Codierungen geklärt sind, gilt das Verbot aus AGENTS.md. Für Summe und Differenz PADDW und PSUBW verwenden. Die gleichnamige Sequenz emuliert PACKSSWB und ist kein BFLYW-Test.
 
 Am 01.01.2027 lief FE098A1D (bflyw e1,e0,e2:e3) auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 in einer ausdrücklich genehmigten Ausnahme. Nach Setzen des Apollo-Bits und mit ABI-konformer Übergabe stimmten alle acht Ergebnisse eines Testvektors mit C und PADDW/PSUBW überein. FFT-903 ergab 99-mal zwei und einmal drei Rohtakte. Die Ursache des früheren Fehlers ist ungeklärt. Die Ausnahme ist beendet. Die Sperre gilt weiter.
+
+Am 01.01.2027 bestanden alle vier Registerformen auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 den separat genehmigten Funktionstest nach Setzen des Apollo-Bits. Bei 4.259.840 Wortpaarprüfungen stimmten Summe und Differenz bitgenau mit C und PADDW/PSUBW überein. Die frühere Privilege Violation bleibt ungeklärt. Die Ausnahme ist beendet.
+
+## Quellen und Grenzen
+
+- [Grenzwerttest](../../tests/butterfly/exception/range-result.txt)
+
+- [Funktionstest und Messkontext](../../tests/butterfly/README.md)
+- [UART und C-Vergleich](../../tests/butterfly/exception/function.txt)
+- [FFT-903](../../measurements/v5-files/FFT-903.run01.log)
+
+- [03-ammx.md](../../03-ammx.md)
+- [13-fft.md](../../13-fft.md)
+- [32-harness-v6-and-bfly.md](../../32-harness-v6-and-bfly.md)
+- [34-complete-harness-v6-reference.md](../../34-complete-harness-v6-reference.md)
+- [../AGENTS.md](../../../AGENTS.md)
+- [seq/AMX-011.i](../../seq/AMX-011.i)
+
+~~~~
+
+<!-- file ammx/bp-amx-011-v4.md 2509 b0a1ab00f5a4cc66aae577a4b795146ba173de6c486d87e5fee9671148d604dc -->
+~~~~markdown
+---
+title: BFLYW auf Core 11350 nur für vier Registerformen unter ApolloOS 9.5
+type: pitfall
+owner: Rudi7503
+status: reviewed
+origin: ai-assisted
+basis:
+- other
+components:
+- cpu-68080
+applies_to:
+  core: Core 11350
+  os:
+  - any
+  board:
+  - v4-standalone
+tags:
+- butterfly
+- privilege
+- AMX-011
+- bflyw
+- paddw
+- psubw
+sources:
+- tests/butterfly/exception/range-result.txt
+- tests/butterfly/README.md
+- tests/butterfly/exception/function.txt
+- measurements/v5-files/FFT-903.run01.log
+- 03-ammx.md
+- 13-fft.md
+- 32-harness-v6-and-bfly.md
+- 34-complete-harness-v6-reference.md
+- ../AGENTS.md
+- seq/AMX-011.i
+apollo68080db:
+  schema: 1
+  id: BP-AMX-011
+  version: 4
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+---
+
+# BFLYW auf Core 11350 nur für vier Registerformen unter ApolloOS 9.5
+
+Nur auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 im User-Modus
+bei gesetztem Apollo-Bit ($0800) und ABI-konformer Registerübergabe sind diese
+vier BFLYW-Formen freigegeben (BP-AMX-011):
+
+- `e1,e0,e2:e3` (`FE098A1D`)
+- `e3,e2,e12:e13` (`FE4BA41D`)
+- `e5,e0,e12:e13` (`FE4D841D`)
+- `e5,e6,e12:e13` (`FE4DE41D`)
+
+Opcode im Listing prüfen. Andere Registerbelegungen, Speicheroperanden und
+andere Zielprofile bleiben gesperrt. Bei unklaren Voraussetzungen oder außerhalb
+der Freigabe `paddw` und `psubw` verwenden. Der frühere Fehler `0x80000008`
+ist weiterhin ungeklärt.
+
+Die Sequenz AMX-011 emuliert PACKSSWB. Sie belegt keine BFLYW-Freigabe. Die Freigabe betrifft die Funktion. FFT-903 misst nur FE098A1D.
 
 Am 01.01.2027 bestanden alle vier Registerformen auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 den separat genehmigten Funktionstest nach Setzen des Apollo-Bits. Bei 4.259.840 Wortpaarprüfungen stimmten Summe und Differenz bitgenau mit C und PADDW/PSUBW überein. Die frühere Privilege Violation bleibt ungeklärt. Die Ausnahme ist beendet.
 
@@ -8066,4 +8177,4 @@ Ergänzende Quelle ist die lokale Sammlung 68080-best-practices.md vor der Migra
 
 </details>
 
-<!-- SHA256 db70c4bda9e8e2df54ebd58d5380c247e7b5df6dbbf055f724cb7740fa5ef354 -->
+<!-- SHA256 153fc26310d84c87c214232500a851bb83806b895e80a0164fe306191085997a -->
