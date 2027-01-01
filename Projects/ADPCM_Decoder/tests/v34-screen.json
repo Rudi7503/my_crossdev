@@ -1,0 +1,105 @@
+{
+  "stage": "screen",
+  "base": {
+    "sampleRate": 44100,
+    "weightPre": 1,
+    "filterIndex": -1,
+    "auto": false,
+    "adaptive": true,
+    "targeted": true,
+    "beam": 12,
+    "refine": 3
+  },
+  "configs": [
+    [
+      "32b",
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true,
+        "diversity": 2,
+        "variableDepth": true,
+        "modelMode": "report"
+      }
+    ],
+    [
+      34,
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true,
+        "diversity": 2,
+        "variableDepth": true,
+        "modelMode": "report",
+        "backend": "js"
+      }
+    ],
+    [
+      34,
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true,
+        "diversity": 2,
+        "variableDepth": true,
+        "modelMode": "report",
+        "backend": "wasm"
+      }
+    ],
+    [
+      34,
+      2,
+      {
+        "feedbackLookahead": true,
+        "mix": 0.5,
+        "joins": 4,
+        "windowBack": 16,
+        "windowEnds": 4,
+        "extendWindow": true,
+        "diversity": 2,
+        "variableDepth": true,
+        "modelMode": "report",
+        "backend": "simd"
+      }
+    ]
+  ],
+  "jobs": 1,
+  "seed": null,
+  "node": "v24.19.0",
+  "browser": "159.0.8154.113",
+  "platform": "win32",
+  "backend": "JavaScript",
+  "workerSHA256": {
+    "34": "947589216a275b3914374cd3e1db9b134ec18d5f5ae2f4693715f8e0018f93cd",
+    "32b": "da42f884560c3c7419c75865efcbffd03172e425a750ff4bf2833051549f56df"
+  },
+  "configSHA256": "aa8155246d765aa6c5768e1391548f37e13773d847a9e312d1c015f69c7bc8a0",
+  "timing": "screen, warm 1x, single run",
+  "memory": "process RSS after verification, shared across parallel jobs",
+  "sources": {
+    "Kakao_bei_Lotte": {
+      "frames": 1357056,
+      "importMs": 933.6100999999999,
+      "mp3SHA256": "b4023cdc71014025dd967f1ad3ecd59fb07e63100eaa547af75910988f609ec0"
+    },
+    "Satt_und_stolz": {
+      "frames": 1357056,
+      "importMs": 918.8637000000017,
+      "mp3SHA256": "14a0f4e9bd99bbf8371f97d0ae2c2db347876b77ac97e1726d672f99bbca58fb"
+    }
+  },
+  "rows": 432,
+  "csvSHA256": "8fd7ddf7358b15858b281053d6d4e2aa3353b5d2eb094a0781fb85c6e2efc908"
+}

@@ -22,9 +22,9 @@ function diagnostic(){
     return {name:'probe.wav',mimeType:'audio/wav',buffer};
 }
 async function main(){
-    const tag=process.env.ADPX_VERSION||'24',prep=tag==='32b',wave=prep||tag==='32',model=wave||tag==='31',latest=model||tag==='30',windows=latest||tag==='30b';
-    const version=prep?32:model?Number(tag):windows||tag==='30a'?30:Number(tag);
-    assert([24,25,26,27,28,29,30,31,32].includes(version));
+    const tag=process.env.ADPX_VERSION||'24',pool=tag==='34',prep=pool||tag==='32b',wave=prep||tag==='32',model=wave||tag==='31',latest=model||tag==='30',windows=latest||tag==='30b';
+    const version=pool?34:prep?32:model?Number(tag):windows||tag==='30a'?30:Number(tag);
+    assert([24,25,26,27,28,29,30,31,32,34].includes(version));
     const browser=await chromium.launch({channel:'chrome',headless:true});
     try{
         const page=await browser.newPage(), errors=[];
@@ -365,7 +365,7 @@ async function main(){
             assert(runs.some(r=>r.actualShape===256&&r.mix===.25&&r.predicted));
         }
         if(windows){
-            assert(runs.every(r=>r.revision===(prep?'32.2':wave?'32.1':model?'31.1':latest?'final':'b')));
+            assert(runs.every(r=>r.revision===(pool?'34.1':prep?'32.2':wave?'32.1':model?'31.1':latest?'final':'b')));
             if(latest)assert(runs.some(r=>r.diversity===2&&r.variableDepth&&r.metrics.adaptive.depths[2]>0));
             assert(runs.some(r=>r.windowBack===16&&r.metrics.adaptive?.windowBack===16));
             assert(runs.some(r=>r.windowBack==='auto'&&r.metrics.adaptive?.windowBack==='auto'));
@@ -378,6 +378,10 @@ async function main(){
                 const v=r.metrics.model31;
                 return v.version==='ADPX-31.1'&&v.ms>=0&&v.score===r.candidates.find(c=>c.winner).model31.score;
             }));
+        }
+        if(pool){
+            assert(runs.every(r=>r.job.workers>=1&&r.job.workers<=r.job.limit));
+            assert(runs.some(r=>r.job.tasks===21));
         }
         if(prep){
             assert(runs.some(r=>r.bandwidth==='14'&&r.metrics.preparation.trials.length===1));
@@ -401,13 +405,13 @@ async function main(){
         if(windows&&!process.argv[2]){
             const {source,digest}=require('./adpx-bench.cjs');
             const history=runs.filter(r=>r.adaptive&&r.targeted&&r.metrics.adaptive).map(r=>({
-                bps:r.bps,shape:r.actualShape,back:r.windowBack,joins:r.joins,candidates:r.candidates.length,
+                job:r.job,bps:r.bps,shape:r.actualShape,back:r.windowBack,joins:r.joins,candidates:r.candidates.length,
                 bandwidth:r.bandwidth,peakMode:r.peakMode,selected:r.metrics.preparation?.selected,
                 wavelet:r.wavelet,waveReason:r.metrics.adaptive.wavelet?.reason,modelMode:r.modelMode,score31:r.metrics.model31?.score,diversity:r.diversity,variableDepth:r.variableDepth,ms:r.ms,snr:r.metrics.snr,model:r.metrics.psy.score,bytes:r.bytes
             }));
             const data={version:tag,browser:browser.version(),workerSHA256:digest(source(prep?tag:model?Number(tag):latest?'30r':tag)),
                 timing:'browser functional test with synthetic audio',history,errors};
-            require('node:fs').writeFileSync(prep?'tests/v32b-ui.json':wave?'tests/v32-ui.json':model?'tests/v31-ui.json':latest?'tests/v30-release-ui.json':'tests/v30-window-ui.json',JSON.stringify(data,null,2)+'\n');
+            require('node:fs').writeFileSync(pool?'tests/v34-ui.json':prep?'tests/v32b-ui.json':wave?'tests/v32-ui.json':model?'tests/v31-ui.json':latest?'tests/v30-release-ui.json':'tests/v30-window-ui.json',JSON.stringify(data,null,2)+'\n');
         }
         console.log('PASS browser controls, bitstreams, ABX logic and JSON');
     }finally{await browser.close()}
