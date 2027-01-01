@@ -96,6 +96,17 @@ def parse(text, *, with_status=False):
         require(local["harness"] in VALUES["harness"] and "evidence" in local, "harness and evidence")
     else:
         require("measured_on" not in meta and local["harness"] is None, "unexpected measurement")
+    if local["harness"] == "v7":
+        require(core == "Core 11350" and target["board"] == ["v4-standalone"]
+                and target["os"] == ["apolloos-9.5"], "v7 profile")
+        released = json.loads((ROOT / "v7/release.json").read_text(encoding="utf-8"))
+        matches = [item for item in released.values()
+                   if any(re.fullmatch(re.escape(folder + "/" + item["tag"]) +
+                                       r"\.run[0-9]{2}\.log", local["evidence"])
+                          for folder in (item["evidence"], "measurements/v7-files"))]
+        require(len(matches) == 1 and (ROOT / local["evidence"]).is_file(), "v7 evidence")
+        require(local.get("reference") == matches[0]["evidence"] + "/reference.json",
+                "v7 reference")
     if proof in ("bit_exact", "tolerance_pass"):
         require("reference" in local, "reference")
     if proof == "bit_exact":
@@ -117,7 +128,7 @@ def parse(text, *, with_status=False):
         require(not local["disputed"] and status in ("reviewed", "verified"), "inactive status")
         require(proof != "unverified" and (not measured or status == "verified"), "unverified")
         if measured and meta["type"] == "best-practice" and local["safety"] == "normal":
-            require(proof == "bit_exact" and local["harness"] == "v5", "optimization requires bit_exact v5")
+            require(proof == "bit_exact" and local["harness"] in ("v5", "v7"), "optimization requires bit_exact v5/v7")
     return (local, status) if with_status else local
 
 

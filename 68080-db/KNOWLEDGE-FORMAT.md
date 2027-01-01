@@ -57,7 +57,10 @@ Belege noch die Zustimmung zum Veröffentlichen.
   `harness` und `evidence` im lokalen Block. Die letzten beiden Nachweisarten
   verlangen `reference`. Nur ganzzahliges `diff: 0` gilt als bitgleich.
   Für aktive gemessene Optimierungen vom Typ `best-practice` mit
-  `safety: normal` sind v5 und Bitgleichheit Pflicht. Weitere Anforderungen
+  `safety: normal` ist Bitgleichheit Pflicht. Historische v5-Belege bleiben gültig.
+  V7 erfordert Core 11350, `v4-standalone`, `apolloos-9.5` und einen Nachweis
+  für den [freigegebenen Tag](v7/release.json) mit einer Kopie. V7-Beiträge
+  werden manuell geprüft. Die automatische Veröffentlichung bleibt unverändert. Weitere Anforderungen
   an Messung und Freigabe stehen in der [Architektur](ARCHITECTURE.md).
 
 ## Abgrenzung zum Apollo-Format

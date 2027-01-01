@@ -1,7 +1,7 @@
 <!-- 68080-db markdown v1 -->
 # 68080 Best Practices
 
-**117 Wissens-IDs · 123 Fassungen**
+**117 Wissens-IDs · 125 Fassungen**
 
 Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pflegen. Dokumentierte Messwerte gelten für den jeweiligen Versuchsaufbau. Bei Konflikten haben die [Sicherheitsregeln](../AGENTS.md) Vorrang.
 
@@ -15,7 +15,7 @@ Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pfle
 
 - [Entwürfe](#gruppe-2) · 11
 
-- [Historische und ersetzte Fassungen](#gruppe-3) · 6
+- [Historische und ersetzte Fassungen](#gruppe-3) · 8
 
 [Wiederherstellung](#wiederherstellung)
 
@@ -28,8 +28,8 @@ Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pfle
 - **Warnung** · [BP-GRAPHICS-109 v1](#bp-graphics-109-v1) · MPEG-Vollblock hat eine Fehlertoleranz (Core 11350 · v4-standalone) · Aktuelle Befunde
 - **Warnung** · [BP-MEMORY-121 v1](#bp-memory-121-v1) · Negative Nettozeit bei STR-001 (Core 11350 · v4-standalone) · Offene Widersprüche
 - **Warnung** · [BP-MEMORY-132 v1](#bp-memory-132-v1) · MOVE32 kopiert in den geprüften Formen 16 Bytes (Core 12900 · v4-unicorn) · Aktuelle Befunde
-- **Warnung** · [BP-SAFETY-100 v1](#bp-safety-100-v1) · Harness v5 als Pflichtmessung (Übergreifend) · Aktuelle Befunde
-- **Warnung** · [BP-SAFETY-101 v4](#bp-safety-101-v4) · v5 und v6 getrennt auswerten (Übergreifend) · Offene Widersprüche
+- **Warnung** · [BP-SAFETY-100 v2](#bp-safety-100-v2) · Harness v7 für validierte Sequenzen, v5 als historischer Vergleich (Übergreifend) · Aktuelle Befunde
+- **Warnung** · [BP-SAFETY-101 v5](#bp-safety-101-v5) · Harness v5, v6 und v7 getrennt auswerten (Übergreifend) · Offene Widersprüche
 - **Warnung** · [BP-SAFETY-129 v1](#bp-safety-129-v1) · W3-T16 braucht einen neuen Hardwarelauf (Core 12900 · v4-unicorn) · Offene Widersprüche
 - **Warnung** · [BP-SAFETY-149 v1](#bp-safety-149-v1) · Skalierte Indizes in Huffman und Dequant prüfen (Core 12900 · v4-unicorn) · Entwürfe
 - **Warnung** · [BP-SAFETY-152 v1](#bp-safety-152-v1) · E-Register über Taskwechsel schützen (Core 12900 · v4-unicorn · os-friendly · A6000-Testumgebung der Kapitel 46 und 47) · Aktuelle Befunde
@@ -1379,15 +1379,19 @@ Quellen · [05-timing.md](05-timing.md) · [seq/TIM-005.i](seq/TIM-005.i) · [co
 
 ### Sicherheit und Messung
 
-<a id="bp-safety-100-v1"></a>
+<a id="bp-safety-100-v2"></a>
 
-#### Harness v5 als Pflichtmessung
+#### Harness v7 für validierte Sequenzen, v5 als historischer Vergleich
 
-[BP-SAFETY-100 v1](knowledge/safety/bp-safety-100-v1.md) · **Warnung · Übergreifend · documented**
+[BP-SAFETY-100 v2](knowledge/safety/bp-safety-100-v2.md) · **Warnung · Übergreifend · documented**
+
+Nur auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 gilt Harness v7 mit einer Kernkopie für die 23 geprüften Quellstände. Vor dem Build release.py mit der konkreten ID prüfen. Andere Quellen, geänderte Kerne und weitere Ziele benötigen eine eigene Validierung. V5 dient dem historischen Vergleich. C-Gegenprobe mit diff = 0 und PASS bleibt Pflicht.
 
 Nach 100 Warmups unter Forbid() 100 Messungen durchführen. CCC per MOVEC mit dem Registernamen lesen. Im separaten PERF-Lauf CCC, IEP1/2/3, DCH, DCM, BPC und BPW erfassen. IPC ist die Summe der drei IEP geteilt durch CCC. Die Pipe-Anteile beziehen sich auf die IEP-Summe. Bei Nenner null bleibt die Kennzahl unbestimmt.
 
-Quellen · [09-harness.md](09-harness.md) · [../AGENTS.md](../AGENTS.md) · [harness-v5.asm](harness-v5.asm)
+V4 nur für aktive Hardwarearbeit einschalten. Nach dem Nutzungsblock auch bei Abbruch RAM bereinigen, Schreibzugriffe abschließen und über das bestätigte COM4-Relais ausschalten. Bei anderweitiger Nutzung oder unklarer Zuordnung zuerst klären.
+
+Quellen · [v7/migration/README.md](v7/migration/README.md) · [v7/release.json](v7/release.json) · [V4-OPERATIONS.md](V4-OPERATIONS.md) · [09-harness.md](09-harness.md) · [../AGENTS.md](../AGENTS.md) · [harness-v5.asm](harness-v5.asm)
 
 <a id="bp-safety-152-v1"></a>
 
@@ -1469,21 +1473,23 @@ Quellen · [30-memory-string-sorting.md](30-memory-string-sorting.md) · [cores/
 
 ### Sicherheit und Messung
 
-<a id="bp-safety-101-v4"></a>
+<a id="bp-safety-101-v5"></a>
 
-#### v5 und v6 getrennt auswerten
+#### Harness v5, v6 und v7 getrennt auswerten
 
-[BP-SAFETY-101 v4](knowledge/safety/bp-safety-101-v4.md) · **Warnung · Übergreifend · documented**
+[BP-SAFETY-101 v5](knowledge/safety/bp-safety-101-v5.md) · **Warnung · Übergreifend · documented**
 
-Für neue Messungen gilt weiterhin Harness v5 nach AGENTS.md. HANDOFF.md nennt v6 als Nachfolger. Historische v6-Werte mit zehn inneren Wiederholungen und eigener Baseline kennzeichnen. Rohzyklen, Nettozyklen und Kosten je Operation immer getrennt vergleichen.
+V5 ist historisch. Für die begrenzte Freigabe von v7 mit einer Kopie gilt BP-SAFETY-100. Historische v6-Werte mit zehn inneren Wiederholungen und eigener Baseline kennzeichnen. Rohzyklen, Nettozyklen und Kosten je Operation immer getrennt vergleichen.
 
 Auf Core 11350 ergaben 24 Vergleichsläufe für FFT-902 gegenüber FFT-901 in beiden Versionen einen Takt mehr pro Kern. DCT-011 blieb in v5 bei 127 Rohtakten, in v6 schwankte der Fenstermedian je Kern zwischen 189,95 und 295,05 Rohtakten. Beide PERF-Pfade überschreiben den Scratch-Zeiger A0 vor dem Messpass. v6 initialisiert Register innerhalb der IEP-Baseline asymmetrisch. IPC und Pipe-Anteile sind keine isolierten Nutzcodewerte.
 
-Der v7-Versuch auf Core 11350 bestätigt die v5-Rohmediane bei einfacher Ausführung. 5C und v7 zählen für die geprüften geradlinigen Kerne die erwarteten Nutzbefehle. Bei 6C bleiben Abweichungen. Bei zehn entrollten Kopien DCT-011 in v7 überschreiten neun von 800 Fenstern den Median um mehr als fünf Prozent. Die 10.240 separaten C-Vergleiche bestehen. Keine allgemeine Freigabe für andere Sequenzen oder Cores. V5 bleibt die Pflichtmessung.
+Der v7-Versuch auf Core 11350 bestätigt die v5-Rohmediane bei einfacher Ausführung. 5C und v7 zählen für die geprüften geradlinigen Kerne die erwarteten Nutzbefehle. Bei 6C bleiben Abweichungen. Bei zehn entrollten Kopien DCT-011 in v7 überschreiten neun von 800 Fenstern den Median um mehr als fünf Prozent. Die 10.240 separaten C-Vergleiche bestehen. Keine allgemeine Freigabe für andere Sequenzen oder Cores. Die Zehnfachvariante bleibt experimentell.
 
 Auf der V4 Standalone mit Core 11350 stimmen bei 20 weiteren Kernen die Rohmediane von v5 und v7 mit einer Kopie überein. V7 trifft die IEP-Summe in 80 von 80 Läufen, die unveränderte v5 in keinem. Bei der DCT-Gegenprobe mit zehn Kopien sinkt die Zahl der Fenster über 5000 Takte von sechs auf null bei je 1600 Fenstern mit offenen bzw. kurz gesperrten Interrupts. Kleinere Abweichungen nehmen zu. Keine pauschale Interruptsperre oder automatische Migration der 288 noch ungeprüften Sequenzen.
 
-Quellen · [v7/extended/README.md](v7/extended/README.md) · [v7/extended/comparison.csv](v7/extended/comparison.csv) · [v7/README.md](v7/README.md) · [v7/counters.md](v7/counters.md) · [v7/results/reference.json](v7/results/reference.json) · [tests/harness-comparison/README.md](tests/harness-comparison/README.md) · [09-harness.md](09-harness.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [HANDOFF.md](HANDOFF.md)
+V4 nur für aktive Hardwarearbeit einschalten. Nach dem Nutzungsblock auch bei Abbruch RAM bereinigen, Schreibzugriffe abschließen und über das bestätigte COM4-Relais ausschalten. Bei anderweitiger Nutzung oder unklarer Zuordnung zuerst klären.
+
+Quellen · [v7/migration/README.md](v7/migration/README.md) · [v7/release.json](v7/release.json) · [V4-OPERATIONS.md](V4-OPERATIONS.md) · [v7/extended/README.md](v7/extended/README.md) · [v7/extended/comparison.csv](v7/extended/comparison.csv) · [v7/README.md](v7/README.md) · [v7/counters.md](v7/counters.md) · [v7/results/reference.json](v7/results/reference.json) · [tests/harness-comparison/README.md](tests/harness-comparison/README.md) · [09-harness.md](09-harness.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [HANDOFF.md](HANDOFF.md)
 
 <a id="bp-safety-129-v1"></a>
 
@@ -1711,6 +1717,16 @@ Quellen · [tests/butterfly/exception/range-result.txt](tests/butterfly/exceptio
 
 ### Sicherheit und Messung
 
+<a id="bp-safety-100-v1"></a>
+
+#### Harness v5 als Pflichtmessung
+
+[BP-SAFETY-100 v1](knowledge/safety/bp-safety-100-v1.md) · **Warnung · Übergreifend · documented**
+
+Nach 100 Warmups unter Forbid() 100 Messungen durchführen. CCC per MOVEC mit dem Registernamen lesen. Im separaten PERF-Lauf CCC, IEP1/2/3, DCH, DCM, BPC und BPW erfassen. IPC ist die Summe der drei IEP geteilt durch CCC. Die Pipe-Anteile beziehen sich auf die IEP-Summe. Bei Nenner null bleibt die Kennzahl unbestimmt.
+
+Quellen · [09-harness.md](09-harness.md) · [../AGENTS.md](../AGENTS.md) · [harness-v5.asm](harness-v5.asm)
+
 <a id="bp-safety-101-v1"></a>
 
 #### v5 und v6 getrennt auswerten
@@ -1746,6 +1762,22 @@ Auf Core 11350 ergaben 24 Vergleichsläufe für FFT-902 gegenüber FFT-901 in be
 Der v7-Versuch auf Core 11350 bestätigt die v5-Rohmediane bei einfacher Ausführung. 5C und v7 zählen für die geprüften geradlinigen Kerne die erwarteten Nutzbefehle. Bei 6C bleiben Abweichungen. Bei zehn entrollten Kopien DCT-011 in v7 überschreiten neun von 800 Fenstern den Median um mehr als fünf Prozent. Die 10.240 separaten C-Vergleiche bestehen. Keine allgemeine Freigabe für andere Sequenzen oder Cores. V5 bleibt die Pflichtmessung.
 
 Quellen · [v7/README.md](v7/README.md) · [v7/counters.md](v7/counters.md) · [v7/results/reference.json](v7/results/reference.json) · [tests/harness-comparison/README.md](tests/harness-comparison/README.md) · [09-harness.md](09-harness.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [HANDOFF.md](HANDOFF.md)
+
+<a id="bp-safety-101-v4"></a>
+
+#### v5 und v6 getrennt auswerten
+
+[BP-SAFETY-101 v4](knowledge/safety/bp-safety-101-v4.md) · **Warnung · Übergreifend · documented**
+
+Für neue Messungen gilt weiterhin Harness v5 nach AGENTS.md. HANDOFF.md nennt v6 als Nachfolger. Historische v6-Werte mit zehn inneren Wiederholungen und eigener Baseline kennzeichnen. Rohzyklen, Nettozyklen und Kosten je Operation immer getrennt vergleichen.
+
+Auf Core 11350 ergaben 24 Vergleichsläufe für FFT-902 gegenüber FFT-901 in beiden Versionen einen Takt mehr pro Kern. DCT-011 blieb in v5 bei 127 Rohtakten, in v6 schwankte der Fenstermedian je Kern zwischen 189,95 und 295,05 Rohtakten. Beide PERF-Pfade überschreiben den Scratch-Zeiger A0 vor dem Messpass. v6 initialisiert Register innerhalb der IEP-Baseline asymmetrisch. IPC und Pipe-Anteile sind keine isolierten Nutzcodewerte.
+
+Der v7-Versuch auf Core 11350 bestätigt die v5-Rohmediane bei einfacher Ausführung. 5C und v7 zählen für die geprüften geradlinigen Kerne die erwarteten Nutzbefehle. Bei 6C bleiben Abweichungen. Bei zehn entrollten Kopien DCT-011 in v7 überschreiten neun von 800 Fenstern den Median um mehr als fünf Prozent. Die 10.240 separaten C-Vergleiche bestehen. Keine allgemeine Freigabe für andere Sequenzen oder Cores. V5 bleibt die Pflichtmessung.
+
+Auf der V4 Standalone mit Core 11350 stimmen bei 20 weiteren Kernen die Rohmediane von v5 und v7 mit einer Kopie überein. V7 trifft die IEP-Summe in 80 von 80 Läufen, die unveränderte v5 in keinem. Bei der DCT-Gegenprobe mit zehn Kopien sinkt die Zahl der Fenster über 5000 Takte von sechs auf null bei je 1600 Fenstern mit offenen bzw. kurz gesperrten Interrupts. Kleinere Abweichungen nehmen zu. Keine pauschale Interruptsperre oder automatische Migration der 288 noch ungeprüften Sequenzen.
+
+Quellen · [v7/extended/README.md](v7/extended/README.md) · [v7/extended/comparison.csv](v7/extended/comparison.csv) · [v7/README.md](v7/README.md) · [v7/counters.md](v7/counters.md) · [v7/results/reference.json](v7/results/reference.json) · [tests/harness-comparison/README.md](tests/harness-comparison/README.md) · [09-harness.md](09-harness.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [HANDOFF.md](HANDOFF.md)
 
 <a id="wiederherstellung"></a>
 
@@ -7858,6 +7890,69 @@ Nach 100 Warmups unter Forbid() 100 Messungen durchführen. CCC per MOVEC mit de
 
 ~~~~
 
+<!-- file safety/bp-safety-100-v2.md 1914 9ab4db47b0ae0f56671850f11281e0740d0e4c94cafc0e0ecf7f3c2040ab105f -->
+~~~~markdown
+---
+title: Harness v7 für validierte Sequenzen, v5 als historischer Vergleich
+type: pitfall
+owner: Rudi7503
+status: reviewed
+origin: ai-assisted
+basis:
+- other
+components:
+- cpu-68080
+applies_to:
+  core: any
+  os:
+  - any
+  board:
+  - any
+tags:
+- harness
+- counters
+- warmup
+sources:
+- v7/migration/README.md
+- v7/release.json
+- V4-OPERATIONS.md
+- 09-harness.md
+- ../AGENTS.md
+- harness-v5.asm
+apollo68080db:
+  schema: 1
+  id: BP-SAFETY-100
+  version: 2
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+---
+
+# Harness v7 für validierte Sequenzen, v5 als historischer Vergleich
+
+**Warnung** · Methodik
+
+Nur auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 gilt Harness v7 mit einer Kernkopie für die 23 geprüften Quellstände. Vor dem Build release.py mit der konkreten ID prüfen. Andere Quellen, geänderte Kerne und weitere Ziele benötigen eine eigene Validierung. V5 dient dem historischen Vergleich. C-Gegenprobe mit diff = 0 und PASS bleibt Pflicht.
+
+Nach 100 Warmups unter Forbid() 100 Messungen durchführen. CCC per MOVEC mit dem Registernamen lesen. Im separaten PERF-Lauf CCC, IEP1/2/3, DCH, DCM, BPC und BPW erfassen. IPC ist die Summe der drei IEP geteilt durch CCC. Die Pipe-Anteile beziehen sich auf die IEP-Summe. Bei Nenner null bleibt die Kennzahl unbestimmt.
+
+V4 nur für aktive Hardwarearbeit einschalten. Nach dem Nutzungsblock auch bei Abbruch RAM bereinigen, Schreibzugriffe abschließen und über das bestätigte COM4-Relais ausschalten. Bei anderweitiger Nutzung oder unklarer Zuordnung zuerst klären.
+
+## Quellen und Grenzen
+
+- [Freigabeverfahren](../../v7/migration/README.md)
+- [Quellstände und Binärprüfsummen](../../v7/release.json)
+- [Abschalten](../../V4-OPERATIONS.md#abschalten)
+
+- [09-harness.md](../../09-harness.md)
+- [../AGENTS.md](../../../AGENTS.md)
+- [harness-v5.asm](../../harness-v5.asm)
+
+~~~~
+
 <!-- file safety/bp-safety-101-v1.md 1053 9f271a5ad94629a682301524e413e9bda662338b6d0aac6b3021a8080ce8922c -->
 ~~~~markdown
 ---
@@ -8093,6 +8188,89 @@ Der v7-Versuch auf Core 11350 bestätigt die v5-Rohmediane bei einfacher Ausfüh
 Auf der V4 Standalone mit Core 11350 stimmen bei 20 weiteren Kernen die Rohmediane von v5 und v7 mit einer Kopie überein. V7 trifft die IEP-Summe in 80 von 80 Läufen, die unveränderte v5 in keinem. Bei der DCT-Gegenprobe mit zehn Kopien sinkt die Zahl der Fenster über 5000 Takte von sechs auf null bei je 1600 Fenstern mit offenen bzw. kurz gesperrten Interrupts. Kleinere Abweichungen nehmen zu. Keine pauschale Interruptsperre oder automatische Migration der 288 noch ungeprüften Sequenzen.
 
 ## Quellen und Grenzen
+
+- [Erweiterter Vergleich und Inventar](../../v7/extended/README.md)
+- [Auswertung](../../v7/extended/comparison.csv)
+
+- [V7-Versuchsaufbau](../../v7/README.md)
+- [Performance-Zähler](../../v7/counters.md)
+- [C-Vergleiche](../../v7/results/reference.json)
+
+- [Vergleich und Rohprotokolle](../../tests/harness-comparison/README.md)
+
+- [09-harness.md](../../09-harness.md)
+- [34-complete-harness-v6-reference.md](../../34-complete-harness-v6-reference.md)
+- [../AGENTS.md](../../../AGENTS.md)
+- [HANDOFF.md](../../HANDOFF.md)
+
+~~~~
+
+<!-- file safety/bp-safety-101-v5.md 3430 75f3a4660f0a3d87b9375472fae2f11226d8f906e17b56a51b3faacd12420d7b -->
+~~~~markdown
+---
+title: Harness v5, v6 und v7 getrennt auswerten
+type: pitfall
+owner: Rudi7503
+status: reviewed
+origin: ai-assisted
+basis:
+- other
+components:
+- cpu-68080
+applies_to:
+  core: any
+  os:
+  - any
+  board:
+  - any
+tags:
+- baseline
+- calibration
+sources:
+- v7/migration/README.md
+- v7/release.json
+- V4-OPERATIONS.md
+- v7/extended/README.md
+- v7/extended/comparison.csv
+- v7/README.md
+- v7/counters.md
+- v7/results/reference.json
+- tests/harness-comparison/README.md
+- 09-harness.md
+- 34-complete-harness-v6-reference.md
+- ../AGENTS.md
+- HANDOFF.md
+apollo68080db:
+  schema: 1
+  id: BP-SAFETY-101
+  version: 5
+  in_force: false
+  disputed: true
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+---
+
+# Harness v5, v6 und v7 getrennt auswerten
+
+**Offener Widerspruch** · Methodik
+
+V5 ist historisch. Für die begrenzte Freigabe von v7 mit einer Kopie gilt BP-SAFETY-100. Historische v6-Werte mit zehn inneren Wiederholungen und eigener Baseline kennzeichnen. Rohzyklen, Nettozyklen und Kosten je Operation immer getrennt vergleichen.
+
+Auf Core 11350 ergaben 24 Vergleichsläufe für FFT-902 gegenüber FFT-901 in beiden Versionen einen Takt mehr pro Kern. DCT-011 blieb in v5 bei 127 Rohtakten, in v6 schwankte der Fenstermedian je Kern zwischen 189,95 und 295,05 Rohtakten. Beide PERF-Pfade überschreiben den Scratch-Zeiger A0 vor dem Messpass. v6 initialisiert Register innerhalb der IEP-Baseline asymmetrisch. IPC und Pipe-Anteile sind keine isolierten Nutzcodewerte.
+
+Der v7-Versuch auf Core 11350 bestätigt die v5-Rohmediane bei einfacher Ausführung. 5C und v7 zählen für die geprüften geradlinigen Kerne die erwarteten Nutzbefehle. Bei 6C bleiben Abweichungen. Bei zehn entrollten Kopien DCT-011 in v7 überschreiten neun von 800 Fenstern den Median um mehr als fünf Prozent. Die 10.240 separaten C-Vergleiche bestehen. Keine allgemeine Freigabe für andere Sequenzen oder Cores. Die Zehnfachvariante bleibt experimentell.
+
+Auf der V4 Standalone mit Core 11350 stimmen bei 20 weiteren Kernen die Rohmediane von v5 und v7 mit einer Kopie überein. V7 trifft die IEP-Summe in 80 von 80 Läufen, die unveränderte v5 in keinem. Bei der DCT-Gegenprobe mit zehn Kopien sinkt die Zahl der Fenster über 5000 Takte von sechs auf null bei je 1600 Fenstern mit offenen bzw. kurz gesperrten Interrupts. Kleinere Abweichungen nehmen zu. Keine pauschale Interruptsperre oder automatische Migration der 288 noch ungeprüften Sequenzen.
+
+V4 nur für aktive Hardwarearbeit einschalten. Nach dem Nutzungsblock auch bei Abbruch RAM bereinigen, Schreibzugriffe abschließen und über das bestätigte COM4-Relais ausschalten. Bei anderweitiger Nutzung oder unklarer Zuordnung zuerst klären.
+
+## Quellen und Grenzen
+
+- [Freigabeverfahren](../../v7/migration/README.md)
+- [Quellstände und Binärprüfsummen](../../v7/release.json)
+- [Abschalten](../../V4-OPERATIONS.md#abschalten)
 
 - [Erweiterter Vergleich und Inventar](../../v7/extended/README.md)
 - [Auswertung](../../v7/extended/comparison.csv)
@@ -8422,4 +8600,4 @@ Ergänzende Quelle ist die lokale Sammlung 68080-best-practices.md vor der Migra
 
 </details>
 
-<!-- SHA256 0ec8f07e076b912b603583dd0c392f4f96c1536ec2ccc90d2eef0533b5b99cba -->
+<!-- SHA256 4acbb71851488e613da32c6be43e04b91bda97faa67b7e2f5e37d2b5b37a096c -->

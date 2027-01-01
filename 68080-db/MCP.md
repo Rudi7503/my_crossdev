@@ -65,7 +65,14 @@ den gleichnamigen Dateien ab. Vor jeder Anwendung die Warnungen lesen.
 `kb_preflight` bestätigt weder angeschlossene Hardware noch Stack, ABI oder
 Ausführbarkeit. Die [Projektregeln](../AGENTS.md) bleiben verbindlich.
 
-Messwerte stammen aus `cores/core-*/logs`, den v5/v6-Suiten von Core 11350,
+Für v7 die Parameter `harness="v7"`, `core=11350` und die Sequenz-ID
+an `kb_measurements` übergeben. `kb_sequence` akzeptiert ebenfalls v7.
+Nur die [freigegebenen Quellstände](v7/release.json) mit einer Kopie
+werden zugeordnet. Die Antwort enthält die ursprüngliche ID und den Log-Tag.
+Experimentelle Serien mit zehn Kopien sind separat archiviert.
+Nach Aktualisierung des Servers laufende MCP-Prozesse neu laden.
+
+Historische Messwerte stammen aus `cores/core-*/logs`, den v5/v6-Suiten von Core 11350,
 `measurements/v5-files` und `log-v6`. Der Leser erwartet das Format von
 [check_log.py](tools/check_log.py) mit genau einer PERF-Zeile. Abgelehnte
 Dateien stehen in `rejected`. Bei fehlender eindeutiger Zuordnung bleibt

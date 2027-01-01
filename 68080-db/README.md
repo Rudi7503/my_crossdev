@@ -1,5 +1,7 @@
 # 68080 Best-Practice-Datenbank & Performance-Archiv
 
+**Aktuell:** [V7 ×1 für 23 geprüfte Sequenzen, V5 als historischer Vergleich](v7/migration/README.md)
+
 [Harness v7, korrigierte Kontrollen und C-Vergleich auf Core 11350](v7/README.md)
 
 [Hardwarevergleich v5/v6 auf Core 11350 und Grenzen der PERF-Zähler](tests/harness-comparison/README.md)
@@ -8,7 +10,7 @@
 
 [A6000 ADPCM auf Core 12900 – MEM-978 und MEM-979](47-a6000-adpcm.md)
 
-Kuratierte, quellenbelegte und auf echter Hardware gemessene Optimierungsmuster für den Apollo-Core **68080** (Vampire V4) – mit dem kanonischen **Harness v5**, das jeden Eintrag mit vasm baut, unter `Forbid()` 100-mal misst (nach 100 Warmup-Läufen) und die Rohdaten über stdout, SAGA und die direkte UART (`SERDAT`/`SERPER`, 115200 8N1) ausgibt.
+Kuratierte, quellenbelegte und auf echter Hardware gemessene Optimierungsmuster für den Apollo-Core **68080** (Vampire V4) – mit dem historischen **Harness v5**, das jeden Eintrag mit vasm baut, unter `Forbid()` 100-mal misst (nach 100 Warmup-Läufen) und die Rohdaten über stdout, SAGA und die direkte UART (`SERDAT`/`SERPER`, 115200 8N1) ausgibt.
 
 > **Serielle Verbindung ist optional.** Kanonisch sind die Dateilogs unter
 > `Ram Disk:LOGS/<ID>.runNN.log`; die UART ist nur ein zweiter Diagnosekanal.

@@ -159,9 +159,10 @@ def preflight(root, core, board):
     return dict(core=core, board=board, exact_profile_found=known, execution_authorized=False,
                 rules=["AGENTS.md und Hardwareidentität vor Ausführung prüfen.",
                        "C mit GCC 6.5: -O2 -m68020 -m68881 -ffast-math -fomit-frame-pointer -noixemul.",
-                       "ASM: vasm -m68080. Kein BFLYW. PADDW und PSUBW verwenden.",
+                       "ASM: vasm -m68080. BFLYW nur gemäß BP-AMX-011, sonst PADDW und PSUBW.",
                        "Registerplan, Stack, Argumente, D2–D7/A2–A6/FP2–FP7 und Sprungziele prüfen.",
-                       "C-Vergleich diff = 0, Harness v5, 100 Warmups und 100 Messungen unter Forbid().",
+                       "C-Vergleich diff = 0. Harness v7 x1 nur nach release.py auf V4 Standalone Core 11350 ApolloOS 9.5. V5 historisch.",
+                       "100 Warmups und 100 Messungen unter Forbid(). V4 nach Gebrauch über COM4 ausschalten.",
                        "CCC, IEP1/2/3, DCH/DCM, BPC/BPW, IPC und Pipe-Anteile dokumentieren."],
                 warnings=scoped["warnings"], cross_core_review=conflicts(root)["cross_core_review"])
 
@@ -180,16 +181,35 @@ def checked(root, path):
 
 def caution(ident):
     return {"AMX-009": "Skalares Maximum, kein PAVGB-Nachweis.",
-            "AMX-011": "PACKSSWB, kein BFLYW-Nachweis. BFLYW bleibt gesperrt.",
+            "AMX-011": "PACKSSWB, kein BFLYW-Nachweis. BFLYW nur gemäß BP-AMX-011.",
             "W3-T16": "Korrigierte Fassung wartet auf Nachmessung. Alte Messung ungültig."}.get(ident)
 
 
+def released_v7(root, ident):
+    registry = root / "v7/release.json"
+    if not registry.is_file():
+        return None
+    item = json.loads(checked(root, registry).read_text(encoding="utf-8")).get(ident)
+    if not item:
+        return None
+    require(item["tag"] in ("H701"+ident, "X7"+ident), "Unexpected v7 tag")
+    require(item["path"] in ("seq/"+ident+".i", "tests/butterfly/seq/"+ident+".i"),
+            "Unexpected v7 source")
+    raw = checked(root, root / item["path"]).read_bytes().replace(b"\r\n", b"\n")
+    require(sha256(raw).hexdigest() == item["sha256_lf"], "v7 source changed")
+    return item
+
+
 @tool("kb_sequence", "Read assembly source by sequence ID (e.g. FUS-001), without executing it.",
-      {"id": STRING, "harness": dict(STRING, enum=["v5", "v6"])}, ["id"])
+      {"id": STRING, "harness": dict(STRING, enum=["v5", "v6", "v7"])}, ["id"])
 def sequence(root, id, harness=None):
     ident = code_id(id)
     sources = []
-    locations = ["seq", "seq-v6"]
+    locations = ["seq", "seq-v6", "tests/butterfly/seq"]
+    if harness == "v7":
+        item = released_v7(root, ident)
+        require(item, "No released v7 source")
+        locations = [str(Path(item["path"]).parent)]
     if harness == "v5":
         locations = ["seq"]
     if harness == "v6":
@@ -220,12 +240,30 @@ def counters(path):
                 pipe_percent=[100 * x / total if total else None for x in pipes])
 
 
-@tool("kb_measurements", "Read existing v5/v6 logs by sequence ID, including all PERF counters. No hardware runs.",
+@tool("kb_measurements", "Read existing v5/v6 and released v7 x1 logs by sequence ID, including all PERF counters. No hardware runs.",
       {"id": STRING, "core": NUMBER, "run": dict(NUMBER, maximum=99),
-       "harness": dict(STRING, enum=["v5", "v6"])}, ["id"])
+       "harness": dict(STRING, enum=["v5", "v6", "v7"])}, ["id"])
 def measurements(root, id, core=None, run=None, harness=None):
     ident = code_id(id)
     rows, rejected = [], []
+    if harness in (None, "v7") and core in (None, 11350):
+        item = released_v7(root, ident)
+        if item:
+            prefix = item["tag"]
+            folder = "v7/results" if prefix.startswith("H701") else "v7/extended/results"
+            for directory in (root / folder, root / "measurements/v7-files"):
+                for path in sorted(directory.glob(prefix+".run[0-9][0-9].log")):
+                    if run and int(path.stem[-2:]) != run:
+                        continue
+                    relative = path.relative_to(root).as_posix()
+                    try:
+                        row = counters(checked(root, path))
+                        require(row["id"] == prefix and row["pcr_revision_vcore"] ==
+                                ("1088", "1", "11350"), "Wrong v7 tag or target")
+                        rows.append(dict(row, id=ident, tag=prefix, path=relative,
+                                         core=11350, harness="v7", copies=1))
+                    except (ValueError, OSError) as exc:
+                        rejected.append(dict(path=relative, reason=str(exc)))
     locations = [(p, "v5", int(p.parent.name[5:])) for p in (root / "cores").glob("core-*/logs")
                  if p.parent.name[5:].isdigit()]
     locations += [(root / "measurements/v5-files", "v5", None), (root / "log-v6", "v6", None)]

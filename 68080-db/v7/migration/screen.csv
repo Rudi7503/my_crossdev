@@ -1,0 +1,312 @@
+path,old_group,stage,assembly,lines,addresses,memory_dest,postincrements,checks,sha256_lf
+seq/AMX-001.i,paired,v7-x1,ok,2,"a0,a1",a1,"a0:1,a1:1",E-inputs stride,b648c2cd54577d4dbc378ee275406a5b325e298d0aa1c23f08953c79a4d1c1f9
+seq/AMX-002.i,paired,v7-x1,ok,4,"a0,a1,a2",a2,"a0:1,a1:1,a2:1",seed-write E-inputs stride,7a40613b21b6dd1b8c38e60143f7b883dc89109b81d41f991242cb55f7a0e5d0
+seq/AMX-003.i,paired,v7-x1,ok,4,"a0,a1,a2",a2,"a0:1,a1:1,a2:1",seed-write E-inputs stride,5e2754f968bc93c8939ebf69d385c3d04db63d7741cc5f2e47bdd3aca9b866dc
+seq/AMX-004.i,fixture,reference,ok,6,"a0,a1,a2",a2,"a0:1,a1:1,a2:1",seed-write E-inputs stride,cb87d60ee9689065372e59412336e9f13c599d8ba807b8fe5cfcba01a3879edd
+seq/AMX-005.i,fixture,reference,ok,3,"a0,a1",a1,"a0:1,a1:1",E-inputs stride,b0dc2b50e20aa1dd64741cee46b3f650fcd4046be25af367bea783a03f0d69db
+seq/AMX-006.i,fixture,reference,ok,4,"a0,a1",a1,"a0:2,a1:1",E-inputs stride,99b466e026be3730fd4325f7cb546a75e3659185d7e2ff17593306a5fe24aea7
+seq/AMX-007.i,paired,v7-x1,ok,4,"a0,a1,a2",a2,"a0:1,a1:1,a2:1",seed-write E-inputs stride,e0c50c1b11de29d19def2b0cb192546ee3bf44f63262f65d2c66b4fb94dcb339
+seq/AMX-008.i,fixture,reference,ok,6,"a0,a1,a2",a2,"a0:1,a1:1,a2:1",seed-write E-inputs stride,e897a9f2dd894426963b77d43f92ea82c99b3ca98d4fdc7752e1575d0f957c83
+seq/AMX-009.i,fixture,reference,ok,44,"a0,a1,a2",a2,"a0:4,a1:4,a2:4",seed-write stride,4da60b6e660da6990fea5141a3c07f5058d2ecae3ea45e66cbff4ad20f087498
+seq/AMX-010.i,fixture,reference,ok,5,"a0,a1",a1,"a0:2,a1:1",E-inputs stride,54ab0f2b898edbf889fae27d7137b0ab3f18912233fdc9c90674f90aad6eb1a5
+seq/AMX-011.i,fixture,reference,ok,10,"a0,a1",a1,"a0:4,a1:2",E-inputs stride,0554dafd6d2a4721d4a05af42bb7774ba1d3b66cfff495e6ec172cacf8e385e1
+seq/ANTI-001.i,paired,v7-x1,ok,3,,,,,445c797a5a3fbceadbdd4d9e7f40d99e387b6d4e18c1e4877df75bf1711e7130
+seq/ANTI-002.i,paired,v7-x1,ok,3,,,,,31dd664d8c3132c57017182d99c3a8cbee212b6591c683c5e7629cf0266dcedf
+seq/ANTI-003.i,paired,v7-x1,ok,2,,,,,56cb9fe52d1943a4a6d6c92b06c4a219dd037d051c10bddf4c12048d251bfb22
+seq/ANTI-004.i,fixture,reference,ok,2,a0,a0,,seed-write,31969f47cb185aa580b7d6eeb79fe9de585be3a358e26af5c683efac8957f886
+seq/ANTI-005.i,fixture,reference,ok,2,a0,a0,,seed-write,67c0d9e8a135b589e71cae24a6833c3033bbc4748a49b4ca77feda191ad24232
+seq/ANTI-006.i,manual,review,ok,3,a0,,,isa indexed,f7d281002770d45ad2afbd8e80b0b5727c2ddeb4f5998406cb304c32a28e345d
+seq/ANTI-007.i,fixture,reference,ok,16,,,,,9dbd3150ba2e41e55e306a1daeb54fc3010b632080cd145ad5c2455097cf2e34
+seq/BLT-001.i,manual,review,ok,2,"a0,a1",a1,"a0:2,a1:2",isa special-op stride,7c322726e52f1ccb9b787eced3198cb91aedfa282b65f57c896806740e7c7fe1
+seq/BLT-002.i,fixture,reference,ok,4,"a0,a1,a2",a1,"a0:1,a1:1,a2:1",E-inputs stride,8598d3d3e3a6f07d1d423fb85ffdfdb4fc601f1fbaf4fd9a297e9f2741af88ee
+seq/BLT-003.i,fixture,reference,ok,4,"a0,a1,a2",a1,"a0:1,a1:1,a2:1",E-inputs stride,a0e6f2e5da7089a5ddde37aa3880dbb6101c94b54224abb3a0a9f69db94c8838
+seq/BLT-004.i,fixture,reference,ok,16,"a0,a1,a2",a2,"a0:4,a1:4,a2:4",seed-write E-inputs stride,883c1fa8330541daab463c082f45a991c5a39f7214663be808f5a7ab8d0fa664
+seq/BLT-005.i,fixture,reference,ok,12,"a0,a1,a2",a2,"a0:4,a1:4,a2:4",seed-write E-inputs stride,eaa34dff9642cb8b638033232a26d1bf575cad8dfeb28be37b27622ca286a089
+seq/BND-001.i,paired,v7-x1,ok,2,,,,,e9745abf2a867f162cee6e7850d48a97222e9376040a6da60462eaaa5033778e
+seq/BND-002.i,fixture,reference,ok,2,,,,,7d24c22a24f50101868ef69648c7e7aeffb9a240ab0c947b6820e8c48ff2faae
+seq/BND-003.i,paired,v7-x1,ok,2,,,,,77dda5e880f9338dbb5c7f9d1ae79317e358d4a37e4ef87390654988f3d5c05e
+seq/BND-004.i,fixture,reference,ok,2,a0,a0,,seed-write,93a5cd01ef7e93272cc54ae4f5dc4567598b6cdaa7a58d851bc7a9fcb150a061
+seq/BND-005.i,paired,v7-x1,ok,3,,,,,25b7411a715a11bb84ef54ca4b35314a885b71438a5d03c70625a6c1bb9b50da
+seq/DCT-001.i,manual,review,ok,24,"a0,a1,a2",a2,,floating special-op seed-write,9fc177746aae9939f52150ba85274ff0a8f647d819d06fae0163083720703144
+seq/DCT-002.i,fixture,reference,ok,36,"a0,a1,a2",a2,,seed-write,0fe7dc1149e30ecf6700858b6868f254cdc30184af500dfccb77c49299194933
+seq/DCT-003.i,fixture,reference,ok,20,"a0,a1,a2",a2,,seed-write E-inputs,e577d1c33f654ba37873ecb370f6b9cf3fc502263c3488196947407a251a9871
+seq/DCT-004.i,fixture,reference,ok,16,"a0,a1",a1,,E-inputs,92668b146994453a4c73e44ac6636fc79d33fc17f746d36a116b75f7490da273
+seq/DCT-005.i,manual,review,ok,44,"a0,a1",a1,,floating special-op,5ddbc6fc7db474de20de2eaebb0e0a829b373f9b0d669b42c203913f19c19612
+seq/DCT-006.i,fixture,reference,ok,49,"a0,a1,a2",a1,,E-inputs,92c792513ce9f26a8118f68df4b1e2b6d455b7c4002d81b8a223a63228c5eb96
+seq/DCT-007.i,fixture,reference,ok,64,"a0,a1",a1,,E-inputs,4ae7a85dac1115f8e7f96d2da27e22b6feac3dadb1f6a7bdf0d36b7b61b5fa66
+seq/DCT-008.i,fixture,reference,ok,80,"a0,a1,a2",a1,,E-inputs,419419083b257b3973305763c1c39f92dd8a006ede03f9e7bc8ff21b81cb604a
+seq/DCT-009.i,fixture,reference,ok,22,"a0,a1,a2",a2,,seed-write E-inputs,6b5a10871869134865cfae59e7c461ec7b3a41dbf34bc6fa9d5801fc12dec60c
+seq/DCT-010.i,fixture,reference,ok,100,"a0,a1,a2","a1,a2",,seed-write E-inputs,06f22c62926d4bdaf50f8ac6a971e40f6dd9f4bf648067e3568fff31201bb87f
+seq/DCT-011.i,prior,v7-x1,ok,124,"a0,a1,a2,a3","a1,a3",,E-inputs,e1654be5b63111655e7c350a5ba852bf408c8331ff8b4f240f9418b1207b8e9b
+seq/DCT-012.i,fixture,reference,ok,32,"a0,a1",a1,,E-inputs,cefcf71898b9861edeb4c26934aadc8fa3be50ee317e52753ca57a8885cc222d
+seq/FFT-001.i,manual,review,ok,20,"a0,a1,a2,a3,a4","a3,a4",,floating special-op,366c3437dc8945409ddd6a6b639cf47530e639730c2d4ad7a37894df25c6c131
+seq/FFT-002.i,fixture,reference,ok,38,"a0,a1,a2,a3,a4","a3,a4",,,f0c2f846bfaa78c1c2748acce9cf202b5994fc3cdd411c011dfcdeeae57f70aa
+seq/FFT-003.i,manual,review,ok,16,"a0,a1,a2,a3,a4","a3,a4",,isa E-inputs,206769de0ffc3c413b39b6e0a6cad7b8e174ec52f3e62068d093970ebec30bac
+seq/FFT-004.i,manual,review,ok,15,a0,a0,,isa seed-write E-inputs,683fe0def649dbb6cb18b6da91e6dd01d90a296b928b22c20926e19be2c211e5
+seq/FFT-005.i,manual,review,ok,6,"a0,a1",a0,a1:2,indexed seed-write stride,6521349bfc3e97142787db67d732b3d515f3f54010b7ef295806e6ebd3f32815
+seq/FFT-006.i,manual,review,ok,13,a0,a0,,isa seed-write E-inputs,ec1df4611241466fe30b8b564938be7347642dbe6678fa5075b4cfa70c4acb9f
+seq/FIX-001.i,fixture,reference,ok,16,"a0,a1,a2",a2,,seed-write E-inputs,c585892b58650d0c8a08ef1805f3aebf399782adced7a8efd2b5ca3b304445b7
+seq/FIX-002.i,fixture,reference,ok,33,"a0,a1,a2",a2,,seed-write E-inputs,6b99715173f102c2201ef65ca6c80adbaf076d5672e2575084db1cb756e7d205
+seq/FIX-003.i,fixture,reference,ok,56,"a0,a1,a2",a2,,seed-write E-inputs,2a8cdc42c8293d83f7cf827383dad7f11086fc470c849c03b4654995bae8e601
+seq/FUS-001.i,paired,v7-x1,ok,2,,,,,81ec32765165470dbeba81dd60e1661925f3b97e2089a7ad9a67b68473cfb46f
+seq/FUS-002.i,paired,v7-x1,ok,2,,,,,5d6dbb5f9897cf89153e3f2fb3cd8f2ee5d69db046cd467ec5cafd59549e6a4a
+seq/FUS-003.i,paired,v7-x1,ok,2,,,,,11e63fada3053c8adad771de08b1159fa1c3578474ca4020d78c49639fb6999a
+seq/FUS-004.i,paired,v7-x1,ok,2,"a0,a1",a1,"a0:2,a1:2",stride,5f3cb42a6eb82ac435c19f7ca3ab7dc9d6465050b4c2284f8e4a164c8f47e801
+seq/FUS-005.i,fixture,reference,ok,2,a0,a0,a0:2,seed-write stride,6a35413e23d9b756a7914b7b32cb199556d44db116edde81c476742ad1432ecc
+seq/HUR-001.i,fixture,review,ok,24,"a0,a1",a1,"a0:1,a1:1",special-op stride,0384abd24017257f107dac519f8033d24d54e33b151b9154af8d9296b88a1006
+seq/HUR-002.i,fixture,reference,ok,30,"a0,a1",a1,"a0:1,a1:1",stride,4a78723c2f138b38b82f601af959b72a98e3de9e6958b85142ecdedfc61b39a8
+seq/HUR-003.i,manual,review,ok,14,"a0,a1,a2,a3,a4",a1,"a0:1,a1:1",indexed stride,921a6079f450c9c7e250e73a0863915c0c11c966d302d900327cca99f4008d24
+seq/HUR-004.i,fixture,reference,ok,26,"a0,a1,a2,a3,a4",a3,"a0:1,a2:1,a3:1",stride,9777ea125664cb5be85ca0da21185fe3cab20b71ddf476446296a1fded572911
+seq/HUR-005.i,fixture,reference,ok,41,"a0,a2,a3",a3,"a0:1,a2:1,a3:1",E-inputs stride,b0f7ff3420a779a23bedc73213bc5fcc5e44a4558c2cc4a391bb5afcb78215f8
+seq/HUR-006.i,manual,review,ok,12,"a0,a1",a0,"a0:1,a1:1",control seed-write stride,a1d128fdbbf9b87b4902f90ddde4a02fb0210388e06d4868af513007eb41b983
+seq/HUR-007.i,fixture,reference,ok,10,"a0,a1",a0,"a0:1,a1:1",seed-write E-inputs stride,b5d62e30f8da6f11f8524068066dee86db3029b5a5d210796b262e754684317c
+seq/HUR-008.i,fixture,reference,ok,20,"a0,a1",a0,"a0:2,a1:2",seed-write E-inputs stride,acb64f3cb129f03b0989a0e2ddaf857a473ed3ceeb2601ab3af835c6ec1c0fd8
+seq/HUR-009.i,manual,review,ok,33,"a0,a1",a1,a0:1,control address-result stride,a1a78e54bd7430b4102a68eda4cdb61b17e1e98cbce767e5f05c68bbe0bb39fe
+seq/HUR-010.i,fixture,reference,ok,22,"a0,a1",a1,"a0:1,a1:1",E-inputs stride,1a61157baa409c85e6bd10e89741f245c96fe8c75dfaec9f438bc6853096f84c
+seq/HUR-011.i,manual,review,ok,22,"a0,a1",a1,a0:1,control address-result stride,5137def6113da384e2099dd20d2e2c47d66a1d223d278830774c6978485518ac
+seq/HUR-012.i,fixture,reference,ok,33,"a0,a1",a1,"a0:1,a1:1",E-inputs stride,ad3172928770435f49bef07481034199e40722bac5020c1d8eef5273af998436
+seq/HUR-013.i,manual,review,ok,19,"a0,a1,a2",a1,"a0:1,a1:1",control indexed stride,669b482874a386b557b1cc90ad09858de63a746891754bd6d8778b829f94b5df
+seq/HUR-014.i,fixture,reference,ok,26,"a0,a1",a1,"a0:1,a1:1",E-inputs stride,f6d539b3f2f9bdcbd41a74178cbf940ca727a64bfd27e84f88e61eaa8724d6ee
+seq/HUR-015.i,fixture,review,ok,10,"a0,a1",a1,"a0:3,a1:1",special-op stride,af304a2df3a9014c51a830447b9ba5819d1d2300931f9f7f204cc030d242ee38
+seq/HUR-016.i,fixture,reference,ok,18,"a0,a1",a1,"a0:3,a1:1",stride,8d1cb8525b307bcfb9556f51bb0cdd736d34c4bb80560f3f0f5857975c80abde
+seq/HUR-017.i,manual,review,ok,8,"a0,a1,a2,a3,a4","a3,a4","a0:1,a4:1",indexed address-result stride,7e32e0f3a0c7b2d09cd2cd677a3ef8ca1e3866cbb93d8b475a7792f56a5c7a20
+seq/HUR-018.i,manual,review,ok,8,"a0,a1,a2,a4",a4,"a0:1,a4:1",indexed address-result stride,339f6c8361873f53381e8dcb1772a5d8b0df21337a492d47a676cf1ef4dcfef0
+seq/HUR-019.i,manual,review,ok,13,"a0,a1,a2,a4",a4,"a0:1,a4:1",indexed address-result stride,12ae510e4b637819686db2b47f43a68cfda2a2bc585635c40ba3146524cd1ad1
+seq/HUR-020.i,fixture,review,ok,5,"a0,a1",a1,"a0:2,a1:1",special-op stride,39bb942a414034ffc72c11780b02f88b05d5b4d1146d3fb292f446008c1d0768
+seq/HUR-021.i,fixture,reference,ok,11,"a0,a1",a1,"a0:2,a1:1",stride,d2a5773c584794b74170c208a50adb7c8bae0a16fca538af9dd18f76995efe0d
+seq/HUR-022.i,manual,review,ok,14,"a0,a1,a2,a3",a3,a3:1,control special-op address-result stride,88ce87d79b4a8c38973e14d2f05d34761d3c64a726422dcfb9d3b989916acb30
+seq/HUR-023.i,fixture,reference,ok,3,"a2,a3",a3,a3:1,address-result stride,39cb29a2ddc53a3ed354e9eb32d72b11f6ae4eaea906e68f5f8e7d44e6ac2009
+seq/HUR-024.i,manual,review,ok,9,"a0,a1,a2",a1,a1:1,control address-result stride,f24c881d07717ae7754b7f7e1340867e30bd3e98f88c1dfed9ad475497480e4d
+seq/HUR-025.i,manual,review,ok,5,"a0,a1",a1,a1:1,control address-result stride,2ac85859d4ca6d209ce70cbaa5acf56d66e198453915bfc1115c0a2502cd22ad
+seq/HUR-026.i,manual,review,ok,23,"a0,a1",a1,a0:1,control address-result stride,19e425769d026f751f6b0cc9070419d6cafac53237a78d0e05d0c49276c9371b
+seq/HUR-027.i,fixture,reference,ok,16,"a0,a1",a1,"a0:1,a1:1",E-inputs stride,30e3465cb6853edae2da5d388802bab4f8dcfb5c5060fc11260528945a57fdbb
+seq/HUR-028.i,manual,review,ok,32,"a0,a1",a1,"a0:1,a1:1",control stride,a4394ee32300cebfb76a8b93ff88cbf3ff025c398be9761d184b0a09ef9f5f29
+seq/HUR-029.i,fixture,reference,ok,19,"a0,a1",a1,"a0:1,a1:1",E-inputs stride,a1819466715895027e84355a2bf178b7291bef6bca9768ca1a1930eeae7d1e42
+seq/HUR-030.i,fixture,reference,ok,28,"a0,a1",a1,"a0:4,a1:4",stride,87739c5c378c8b30626970d59267c01c93864756aa91324391e498c4fd4e25b9
+seq/HUR-031.i,fixture,reference,ok,12,"a0,a1",a1,"a0:2,a1:2",E-inputs stride,e22ba37fdd272c0308275c8c4f77df0f09ecec9d64ccff1e4af3cff97a6076d3
+seq/HUR-032.i,manual,review,ok,18,"a0,a1,a2",a1,"a0:2,a1:1",control indexed stride,46dc59e490b6045f6480ef10fbd801fd6f1c2b7140e34b2b8117f02c8a2078fc
+seq/HUR-033.i,manual,review,ok,15,"a0,a1",a1,"a0:2,a1:1",control stride,883657f57dc721cc79a179b3b43ab6a13068969982297519e9ea9bfcaa078176
+seq/HUR-034.i,manual,review,ok,24,"a0,a1",a1,a1:2,reserved state predec address-result stride,7e2c122b77a3866e4451ce576e4d15c9b5d318a68b7770ccf92d5f17b69a507a
+seq/HUR-035.i,fixture,reference,ok,12,"a0,a1",a1,a1:2,address-result stride,f9b10eab542d012d39b3850c01196d4e5a0794841a601b27642f2448b702a4b3
+seq/HUR-036.i,fixture,reference,ok,14,"a0,a1,a2",a1,"a0:2,a1:1",stride,b2ce0be4bdfcc4686ea214b4738d8d16bb71b3b931631ac134b229e357006fba
+seq/HUR-037.i,fixture,reference,ok,10,"a0,a1",a1,a1:1,address-result stride,702e90a2711307342fcc268e8ccc21cfd05a331935fbbbfbfae16ee9194bb94a
+seq/HUR-038.i,fixture,reference,ok,10,a1,a1,a1:10,stride,545ef13265cd5adead60e81a3d5e7a60e03cd0ada733ff61a4ef1d5607974451
+seq/HUR-039.i,fixture,reference,ok,5,a1,a1,a1:5,E-inputs stride,5f7729e67162a42287e4a74f3c8c731045b7f2a7908020a2a71107fdeec2d470
+seq/HUR-040.i,fixture,review,ok,3,"a0,a1",a1,"a0:1,a1:1",special-op stride,99c681f8b92364fa70bf962e5292cb2e1071c5108634a0a5ab83ec024dcc2493
+seq/HUR-041.i,fixture,reference,ok,7,"a0,a1",a1,"a0:1,a1:1",stride,cfd58311f6a75668c1d1e31c2a386536d25c200ee9123163e2a0a7ef78b2af40
+seq/HUR-042.i,manual,review,ok,44,"a0,a1,a2,a3,a4",a3,"a2:5,a3:5",control indexed expand address-result E-inputs stride,cc9d03f4ee2db19192437a72450dfcef3796dccdba8acf03ecd55c4d2a556241
+seq/HUR-043.i,manual,review,ok,49,"a0,a1,a2,a3,a4",a1,"a0:5,a1:5",control indexed expand address-result E-inputs stride,c184a7a8293a5fb3c95ed1535fc4a469af423cb253ff54a117763d342e0ce500
+seq/HUR-044.i,manual,review,ok,45,"a0,a1,a2,a3,a4",a3,"a2:3,a3:3",control indexed expand address-result E-inputs stride,eaa99b864f2e39f0d76623f0e6b8e10ccc89d1ef3fada67ae4efc29e6898f0bb
+seq/HUR-045.i,manual,review,ok,48,"a0,a1,a2,a3,a4",a1,"a0:3,a1:3",control indexed expand address-result E-inputs stride,c9be7f27a37c7ef4988b9596741a88ad64c1a4e356693875c7bcf04fedc84d86
+seq/HUR-046.i,manual,review,ok,63,"a0,a1,a2,a3,a4",a3,"a2:3,a3:3",control indexed expand address-result E-inputs stride,f2f5a5d90fcc665e7c46c5c44d21d47412f37b5961ce250d50299aca962df574
+seq/HUR-047.i,manual,review,ok,66,"a0,a1,a2,a3,a4",a1,"a0:3,a1:3",control indexed expand address-result E-inputs stride,69d1c385f74357fec3009d91e7b266414db85e0de558e174ee78096a36bc6c8e
+seq/HUR-048.i,fixture,reference,ok,16,"a0,a1",a1,"a0:1,a1:1",E-inputs stride,a236eea2a485d7785cedd22966630d58464b8e2657083df94bfd283b6679286b
+seq/HUR-049.i,fixture,reference,ok,15,"a0,a1",a1,"a0:1,a1:1",E-inputs stride,b4e6068e7831915f5b8e7ffa21a44bb85c0807eae9b83509364214f10ab8e1b1
+seq/HUR-050.i,manual,review,ok,54,"a0,a1,a2,a3,a4",a3,"a2:1,a3:1",control indexed expand address-result E-inputs stride,2de88429dcce27a0c8105fc710e994e4d35722520e0afbba968de65e14183c5b
+seq/HUR-051.i,manual,review,ok,56,"a0,a1,a2,a3,a4",a1,"a0:1,a1:1",control indexed expand address-result E-inputs stride,fa936cae02e1b6d2ac4f965fcd1f696cae03a99135504843a782f99d9af7005a
+seq/HUR-052.i,manual,review,ok,12,"a0,a1",,,indexed special-op,7562a9371b20ffd11162ae55b6039fb9576ee1efbc883ce74fdba6173bd21623
+seq/HUR-053.i,manual,review,ok,16,"a0,a1",,,control indexed expand,0e2ba21bcca4822aca0b32eab38f2df657ceeeb8ab3167c5c0b18f5fd768f278
+seq/HUR-054.i,manual,review,ok,12,"a0,a1,a2",a1,a1:1,indexed special-op address-result stride,36854a37d7fe6627a78331cbe52f97912b7177299d5c4b63ad5deac30af67be8
+seq/HUR-055.i,manual,review,ok,7,"a0,a1,a2",a1,a1:1,indexed address-result stride,1e380bb879038c178585d74f48258e220518811bdffbacac71c125cd8d1f6136
+seq/HUR-056.i,fixture,reference,ok,16,"a0,a1",a1,"a0:2,a1:2",E-inputs stride,92e04f2035d753feca64fd14964c22b88cc2ee091e5b225513ceed516fbe269f
+seq/HUR-057.i,manual,review,ok,31,"a0,a1",a1,"a0:2,a1:2",control expand address-result E-inputs stride,24d23b4116d96cb77ea2e742c4d0741dfc721f917cb4f8213f554d6b3785ed84
+seq/HUR-058.i,manual,review,ok,32,"a0,a1",a1,"a0:2,a1:2",control expand address-result E-inputs stride,2488c3c4c541d172ccd95ea7d13851c555336cbbbd0cd8fac47cfadb1fd4e5ca
+seq/HUR-059.i,fixture,reference,ok,6,"a0,a1",a1,"a0:2,a1:2",E-inputs stride,73a17a7c683bb7de107c39e50783b9dde03d347c035837a1c0579bcd33fcd3b5
+seq/HUR-060.i,manual,review,ok,25,"a0,a1",a1,"a0:2,a1:2",control expand address-result E-inputs stride,3f421170d1ee48ffc18e9a5c99b0b49c6cfa9234a517fc8a616ddfd98d51f773
+seq/HUR-061.i,manual,review,ok,34,"a0,a1",a1,"a0:2,a1:2",control expand address-result E-inputs stride,79f4947962097ed7e8695dd60c452334cc180f7d094a99086ab3614e594c1fba
+seq/HUR-062.i,manual,review,ok,35,"a0,a1","a0,a1","a0:2,a1:2",control expand seed-write address-result E-inputs stride,02ade71658e92d94a2aab9f38f565468798b9d0cc5bd6d46acc52305a71bc8e4
+seq/HUR-063.i,fixture,review,ok,4,"a0,a1",a1,"a0:1,a1:1",special-op stride,a1db1e39181dd8f41d2ed4bf524317a749a6047d4182b5e9d2fddce82f67800a
+seq/HUR-064.i,fixture,reference,ok,10,"a0,a1",a1,"a0:1,a1:1",stride,a380da5716c154cc304227e70bbab822ca19634916fee09f9cf01e03013c2bf6
+seq/HUR-065.i,fixture,reference,ok,36,"a0,a1",a1,"a0:4,a1:4",stride,5cd7d448e85b81ad9acffa447d3b63bc05304d42836ffba3885a2e62f3624c2d
+seq/HUR-066.i,fixture,reference,ok,16,"a0,a1",a1,"a0:2,a1:2",E-inputs stride,34b583f113e249732314197e040be5a879b5b68c87aeabf607ac6acc0ba128f0
+seq/HUR-067.i,manual,review,ok,24,"a1,a4",a1,a1:1,control indexed expand E-inputs stride,4dbd53fc1777ac03b5010388ae2f6f8c7967c2debfc61a12115cda49448b13c8
+seq/HUR-068.i,manual,review,ok,33,"a1,a4",a1,a1:9,control indexed expand bank E-inputs stride,ecd44a2413b5f333e628cd0f9dd50d2805596d74937bb49cfa583a7ecdc9233b
+seq/HUR-069.i,manual,review,ok,35,"a0,a1,a4",a1,a1:1,control indexed expand address-result E-inputs stride,4856c3430842095cf5c4eb39f00cbc1bc0b8581321477b75c8dcafe49d1716ac
+seq/HUR-070.i,manual,review,ok,35,"a1,a4",a1,a1:3,control indexed expand E-inputs stride,677598190a891832e44c2bcd08fd511a7765c53c5f027eb82e78c5feb917a671
+seq/HUR-071.i,manual,review,ok,41,"a0,a1,a4",a1,a1:1,control indexed expand address-result E-inputs stride,560295fed2ebcb3f3ff774e379abd4f1a737fad4f4aefe4e8b07275cfcdc2823
+seq/HUR-072.i,manual,review,ok,47,"a1,a4",a1,a1:3,control indexed expand E-inputs stride,238e6783b3b5c6dccf413aa994240f78fb76feab2fbd19490358ed57ebf8b612
+seq/HUR-073.i,manual,review,ok,19,"a1,a4",a1,a1:1,control indexed expand E-inputs stride,a5d9436aece9536928b66e3c4e4efc0e751473a170c187bf8c238c1483af3ca3
+seq/HUR-074.i,manual,review,ok,29,"a1,a4",a1,a1:5,control indexed expand bank E-inputs stride,ed2ad965c8258c0eaa301950a9f3ea1e00f5fd76d29376f5b411ab285f5d5f0c
+seq/HUR-075.i,fixture,review,ok,23,"a0,a2,a3,a4",,,expand address-result,ac7092de66f1691ca689d4b9cef9e5546d73973ef1d431ddbc03ac1c26953825
+seq/HUR-076.i,fixture,review,ok,33,"a0,a2,a3,a4",,,expand address-result,20006fb157a40e3e0f1b54d2955be9f23d1b11a6b0756410a1c676fdb47e7310
+seq/HUR-077.i,manual,review,ok,52,,,,control expand E-inputs,1e539bada2bd56e289aba0f03cb138acae06226c6f3d994de9af3e432ce78f12
+seq/HUR-078.i,manual,review,ok,11,a4,,,indexed expand,aa5ec8424e2d14c736c5dc02b06293bcb0c5ffd76ad7d7bd117cf45b29583747
+seq/HUR-079.i,manual,review,ok,44,"a0,a1,a2,a3,a4",a3,"a0:2,a1:2",control indexed expand address-result stride,28246feb4a6d48fd49e142a10ba4f516a9d3300183f1ed1fe26c57d9e5f077e0
+seq/HUR-080.i,manual,review,ok,55,"a0,a1,a2,a3",a3,"a0:2,a1:2",control indexed expand address-result stride,5bf48e28bb8858d578ad07c3d7e58f1f121a443817d1794d433cfc6237f85f14
+seq/HUR-081.i,fixture,review,ok,22,a2,a2,a2:16,expand seed-write stride,45d897d6f30d9fcf88d980f260d4adaf8d003d7e91dfe1f2c87ed9a69b3234b5
+seq/HUR-082.i,fixture,review,ok,14,a2,a2,a2:8,expand seed-write E-inputs stride,9ee8b4d95fc4221f478d395ebf80035c6cc73f300c486e32034ec0851c350262
+seq/HUR-083.i,manual,review,ok,39,"a0,a1,a2,a4",a0,a0:1,reserved control indexed expand state predec address-result seed-write stride,f8ede0a668e63ce709a6f1f6289377008eb6fc4a6388909691452fa5f88c1d0c
+seq/HUR-084.i,manual,review,ok,38,"a0,a2,a3,a4",,,reserved control indexed expand state predec address-result,0de85aa5705da95e5cfc64640ec611d4e2a5d7b6d4081043ac12c43f80a54922
+seq/HUR-085.i,manual,review,ok,10,a2,a2,a2:2,control expand seed-write stride,742edbbac251ee9297fc8076f56e132cd29d57b5335ba4586a1591d62cb0db29
+seq/HUR-086.i,manual,review,ok,9,a2,a2,a2:1,control expand seed-write stride,1d409b55aa18ee82de60300b81ef704b58628d4b090d812a9d2ff910ecd0778b
+seq/HUR-087.i,manual,review,ok,9,a2,a2,a2:1,control expand seed-write E-inputs stride,96154fbe7025470803f1aa22c78ec4cc84497e5f0a21055b59e514a48868d6ad
+seq/HUR-088.i,manual,review,ok,66,"a0,a4",,,control expand address-result,6d960e7a9335517e3adecf62f47eb89e6f6521cf732d01cfcdeae6c148823b4b
+seq/HUR-089.i,manual,review,ok,46,"a0,a4",,,control indexed expand address-result,92d294b2e7f945f946c3a5f3e88be71be60fc0de9a7102a1faa07cdf84aa1dcb
+seq/HUR-090.i,manual,review,ok,32,"a1,a4",,,reserved control indexed expand state predec address-result,f1f4b85de10478e13656a20a7c4748e4b90c290842843bdece4309d5265fbdf9
+seq/HUR-091.i,manual,review,ok,46,"a1,a4",,,control indexed expand address-result,963325894e84aba6b282fdeb8991ce96a872afc5b4ed0b683d49a35edc0f2b31
+seq/HUR-092.i,manual,review,ok,48,"a0,a4",,,reserved control indexed expand state predec address-result,8a18a95893901a55c050f34b836be680bb74dcbee4bdf518f319227bf6ee84f9
+seq/HUR-093.i,manual,review,ok,18,"a0,a4",,,indexed expand address-result,502704993459b970a49af659344dd536ec8b1f60d49435cf0c37d25dd482fab8
+seq/HUR-094.i,manual,review,ok,33,a0,,,control indexed expand special-op address-result,2ad55fe6f91f509c723397017d4b2f508fec390d977dc0207e879bee351813df
+seq/HUR-095.i,manual,review,ok,35,a0,,,control indexed expand special-op address-result,cd46e7a4a3638a0c58586f648b841484f27ecdd374690f5572ac2ffbabddfa79
+seq/HUR-096.i,manual,review,ok,56,"a0,a2,a4","a2,a4",,control indexed expand address-result seed-write,55c051be742a53362131db06e538a2bf0fc51dad0b10e3109cd543df3127d3ff
+seq/HUR-097.i,manual,review,ok,42,"a2,a3,a4","a2,a4",,control indexed expand address-result seed-write,3e7795b0165c4f4b54bbfcbd05f09cca4e8a5b05f4e4e498776a5adad8fad6c9
+seq/HUR-098.i,manual,review,ok,95,"a0,a4",a4,,reserved control indexed expand state predec address-result,704b4e6696a556d6b5bcd84a05ce8efe55281170ba0d788a2b9601b7dea61e15
+seq/HUR-099.i,manual,review,ok,53,"a3,a4",a4,,control indexed expand address-result,6289cbe6f464f8e165751b0a7721200474450fcf6e285bf0b5324c7d60f97e3f
+seq/HUR-100.i,manual,review,ok,39,"a1,a2,a3,a4",a2,a2:2,reserved control expand address-result state predec seed-write stride,22b7836e90b802f2b8bfd9fdc1a7d0166b3a02425847a8653d4b76b5fed53813
+seq/HUR-101.i,manual,review,ok,32,"a1,a2,a3,a4",a2,,control expand address-result seed-write,eb283d4c0f14311f6aefa3d96f13521ad0a855abd7405004a47236b9081cd24f
+seq/HUR-102.i,manual,review,ok,26,,,,control expand special-op,b54e265ad7e893dee7867e18861b868d3baa73ff7406bb304cafaadeff24e334
+seq/HUR-103.i,manual,review,ok,27,,,,control expand,bc0bec9e7e9e82f1dce71e27b502a7de01e4e969f76e7a6504a7adf5aec64406
+seq/HUR-104.i,manual,review,ok,75,"a0,a1,a4","a0,a4",a0:2,control indexed expand address-result seed-write stride,a390e1067c89b5c204247fb3e67f19676f9a0c0e649830c894eaa737a271ed1d
+seq/HUR-105.i,manual,review,ok,72,"a0,a1,a4","a0,a4",a0:2,control indexed expand address-result seed-write stride,ad2e00ce7648f9b7312e4b8dfe313515ea25bc172a03e006bbb82e38b841f866
+seq/HUR-106.i,manual,review,ok,77,"a0,a1,a3,a4","a0,a1","a0:4,a1:1",reserved control indexed expand address-result seed-write state predec stride,8d732e74e9249d1ef8cb0d429f0ec1ddd71cf0755cdf7247af91624c265177eb
+seq/HUR-107.i,manual,review,ok,75,"a0,a1,a3,a4","a0,a1","a0:4,a1:1",reserved control indexed expand address-result seed-write state predec stride,ef12ba879906111ccf9faf0b7ac9fb207fb0435434e5bd31b98047f07a1e397a
+seq/HUR-108.i,manual,review,ok,66,"a0,a1,a2,a3,a4","a0,a1","a1:1,a3:1",reserved control indexed expand address-result seed-write state predec stride,24629c95d8313b4385c08c916b00ce178aa2c5869fc0e661a83ae9090188b071
+seq/HUR-109.i,manual,review,ok,60,"a0,a1,a2,a3,a4","a0,a1","a1:1,a3:1",reserved control indexed expand address-result seed-write state predec stride,b2ff3ba1171718fb6935d38c8f7b3224ecba627fad5a7235e11d97cf2e554ae4
+seq/HUR-110.i,manual,review,ok,55,"a2,a4",a2,,reserved control expand state predec address-result special-op seed-write,1ba290bf804bc7a80f5075290b645536f9277b40d4be63827d4ff7809843ae9a
+seq/HUR-111.i,manual,review,ok,80,"a2,a4",a2,,reserved control expand state predec address-result seed-write,7bb3efd2a75fbcde6a1bc826e3d0a4c6f94ab18131411f8e8801a8b340076316
+seq/HUR-112.i,manual,review,ok,23,"a0,a1",,a1:1,control expand address-result stride,24257352c24a3c0ba7ba0994ffbd3bcf5118fb1c8abde445d1a465d41075b96a
+seq/HUR-113.i,manual,review,ok,17,"a0,a1",,a1:1,control expand address-result stride,18234d55dd46e858adf6387887e34d3056e900fa26791f935cead872f790b05c
+seq/HUR-114.i,manual,review,ok,23,"a0,a1,a2,a3,a4",a4,a2:1,control expand address-result stride,083e95561c217a247cc827fd0cc4e44262b5712a03054e3ad2362d60d1c6d0af
+seq/HUR-115.i,manual,review,ok,28,"a0,a1,a3,a4",a4,,control expand address-result E-inputs,735bf18089ece6da5695d066ebafd14ada03cb0ee0d439781f28f42c4d540d09
+seq/HUR-116.i,manual,review,ok,15,"a0,a1,a2,a3",a3,"a2:2,a3:2",control expand address-result E-inputs stride,e744af328c092cfadbd76aa599b4c2183f10df8f9393756b2cd6e3f3d8ca5c14
+seq/HUR-117.i,manual,review,ok,27,"a0,a1,a2,a3",a3,"a2:8,a3:8",control expand address-result E-inputs stride,b6f265997bc11006e4d8965fd42c405855c2a6244bf7bf59ef92cd97d8657a43
+seq/HUR-118.i,manual,review,ok,17,"a1,a2",a2,a2:2,control expand address-result seed-write E-inputs stride,14b580d43280471661aa2a774f8b736dcdba6110168496eae4d3fc0a27e88a20
+seq/HUR-119.i,manual,review,ok,20,"a1,a2",a2,a2:8,control expand address-result seed-write E-inputs stride,22b44375ab0b3fbe5d896b11d221aa39d27efed7a5948e3ed8a3133eeb143da5
+seq/HUR-120.i,manual,review,ok,16,"a0,a1",a1,"a0:2,a1:1",control expand address-result E-inputs stride,59fbda0392891a17bc039e6d7964cd64351258d25b7980497e6e1ace214cbaa5
+seq/HUR-121.i,manual,review,ok,15,"a0,a1",a1,"a0:2,a1:1",control expand address-result E-inputs stride,0a041880af6ad0b423a80e0e55241fd23421c886c7e4947f0ee28e6f24cd866f
+seq/MAT-001.i,fixture,review,ok,24,"a0,a1,a2",a2,,special-op seed-write E-inputs,a4271721471aa6342a1c0a0cbff4f6512ad39234f8341eaed4063983eec13570
+seq/MAT-002.i,manual,review,ok,72,"a0,a1,a2",a2,,floating special-op seed-write E-inputs,f8aa045002e9a58d95b1cbea85eebe6fe8b351c43b7a0e5e3fec846fbcf367a0
+seq/MAT-003.i,manual,review,ok,160,"a0,a1,a2",a2,,floating special-op seed-write E-inputs,4be91893fbbf6304ed2652447fa32067d202622fca514d1756f9e3a48bdb37b9
+seq/MEM-001.i,fixture,reference,ok,2,a0,a0,,seed-write,f35aaa1b03c2efe91b41f6ddbe59c6444891487d792e66bc7363198f147909f0
+seq/MEM-002.i,manual,review,ok,2,a0,,,isa indexed,54098c16204f93e72e530e9d07545493b5537c1ade627afeecc3f6a92b919f3d
+seq/MEM-003.i,paired,v7-x1,ok,4,a0,,a0:4,stride,8bcade1d6b6220e0b211043c34a53955f9de188f6bac435605bf836c0c4d78c9
+seq/MEM-004.i,fixture,reference,ok,8,a0,,a0:8,stride,c06a50d43528a38b2200ebed5b475014c40bc0254ef17f4d2407c4da9b963927
+seq/MEM-005.i,fixture,reference,ok,2,"a0,a1",a1,"a0:1,a1:1",E-inputs stride,62a3e9b80c1d6c1b5864bd238f46f472f9105abbf8904e00bd78f52cb6959d4d
+seq/MEM-901.i,fixture,reference,ok,9,"a0,a1","a0,a1","a0:4,a1:4",seed-write E-inputs stride,0ae586e9efb75c3f067e50c415cca5604991fa27562d94a61ca97265d39c599c
+seq/MEM-902.i,fixture,reference,ok,9,"a0,a1","a0,a1","a0:4,a1:4",seed-write E-inputs stride,55a0927728502c23e18cd9e639e1d168142b7cb0c6685eb58d29a27e283fe69d
+seq/MEM-903.i,fixture,reference,ok,20,"a0,a1,a2","a1,a2","a0:4,a1:4,a2:4",seed-write stride,8f07b8dc489b2b6a5826357ce015f80d5c5210b2531ec43d2708c94b980f2e68
+seq/MEM-904.i,fixture,reference,ok,12,"a0,a1",a1,"a0:4,a1:4",stride,797a9bc58dd71f82502faf7162e0eb98758f6204dc6eb84284587de58309d50c
+seq/MEM-905.i,fixture,reference,ok,9,a1,a1,a1:8,stride,48ee52c49ba24bb0deebeb9a176c725f8ad5504f9d8170317f4d30454e80740e
+seq/MEM-906.i,paired,v7-x1,ok,5,a1,a1,a1:4,E-inputs stride,504b81281728c2e8a1db8652787d4861ba616bb7d6d96fb6b639106d93cc5caf
+seq/MEM-907.i,manual,review,ok,6,"a0,a3",,a0:1,indexed stride,43c15c0322f8d361046af5b6e8c6379555826c88a4b7b4238e84823b2696a361
+seq/MEM-908.i,manual,review,ok,7,"a0,a3",,a0:1,indexed stride,c187493c689e503de87d3823e272dff8ab35e8fe12ce7b53cb521e10797e3a76
+seq/MEM-909.i,fixture,reference,ok,10,"a0,a1",,"a0:4,a1:1",E-inputs stride,8e78ec2652378a0a3abb83814ed63d1b11a403f5d4304a1dbbbc1b0dc4388e15
+seq/MEM-910.i,fixture,reference,ok,10,"a0,a1",,"a0:4,a1:1",E-inputs stride,5a450323f65d1984417f8fee3585a3003e328d7a30c19fc891fb4d1115cf17b3
+seq/MEM-911.i,fixture,reference,ok,24,"a0,a4",,,E-inputs,479af825c8b63d27f45d7201f808c15c49aa82e37ed1409656571a77e3ad92fd
+seq/MEM-912.i,fixture,reference,ok,24,"a0,a4",,"a0:8,a4:8",E-inputs stride,1b22031d219fd5a0fae46c9e4f55ae8cec81c408b44160a7d95ee1fb4aaa7deb
+seq/MEM-913.i,fixture,reference,ok,25,"a0,a1",,"a0:8,a1:8",E-inputs stride,618e56188e9138e6d1aafa5d521dd42956f278b4996ab0f2569fc04dcda32f79
+seq/MEM-914.i,fixture,reference,ok,23,"a0,a1",,"a0:8,a1:8",E-inputs stride,dca5b99805e6ad281e411b9c29e4be3f17e5df6b4eed0389efd5eeb8f6214b8c
+seq/MEM-915.i,fixture,reference,ok,23,"a0,a1",,"a0:8,a1:8",E-inputs stride,9dcb7f55dfba6945093ca5d26b118cb2b39f98dcfe124189923f99c22f25420d
+seq/MEM-916.i,fixture,reference,ok,35,"a0,a1",a1,"a0:3,a1:3",stride,237cbae514cd7882e336dfd719d3bdcef9616fe8a1bbb1cfe3c21ef0484ffe00
+seq/MEM-917.i,fixture,reference,ok,25,"a0,a1",a1,"a0:3,a1:3",stride,6ec0e4e43d1b90231e0b4719c3a8bdbebdf5d6c11f3a3d2df6bbb8b5dc8d47ae
+seq/MEM-918.i,manual,review,ok,6,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,e2c6c5b62ed5d5d648dd1139e5f0915647fe676668573e5f4aa21ee23c137c19
+seq/MEM-919.i,manual,review,ok,22,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,7d8863f80054f18b60d0046d202d820eddffe7293f4ce1358e29fdc8b2ebba9d
+seq/MEM-920.i,manual,review,ok,22,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,9238cd28f5b44865bedcdf598cf699e845d8c4fc508266dab565166b23ce61aa
+seq/MEM-921.i,manual,review,ok,22,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,17879facea31c5021a99f194d3e1454d75b7a233807f49f266816238946c1929
+seq/MEM-922.i,manual,review,ok,38,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,71ad3228a45fcf9229ba99fa293fdbd91fc442e0d18a57cc14e6931f98e7885d
+seq/MEM-923.i,manual,review,ok,38,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,195cedc3fc8a3da317bd1f77520b630aeef3bad28f3c8edbc645f3b361d5415d
+seq/MEM-924.i,manual,review,ok,22,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,dfd4ab7b2b829093f6475d89208209198594ad23ef6731b5e186ceab842c6df2
+seq/MEM-925.i,manual,review,ok,38,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,8c6a3107de90a4afa5478413958b8388686763389e034527fe8f0a924747eb5c
+seq/MEM-926.i,manual,review,ok,38,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,3893b6da0ad52a133720c6f0d565aa48cba71d86c8df94a01f042fce662ea978
+seq/MEM-927.i,manual,review,ok,22,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,9a6be14575c9fb52b12c2d4d66c65857303d210d067dfaec3d7acaf169968064
+seq/MEM-928.i,manual,review,ok,38,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,92aee466d5b0712f6e95f8302677e1e26ef2981117b05c763739f91af9ce1302
+seq/MEM-929.i,manual,review,ok,38,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,05b95cefdb557a29e6eb099c52d913ce476cf948b8c374ea0a5e2d5432bb0258
+seq/MEM-930.i,manual,review,ok,38,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,4882046d1bbb59fe93c0071f7aa79e9dcb2472b79c405ab91f3c6a3ff5a758ee
+seq/MEM-931.i,manual,review,ok,38,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,0ca35fa41eea2eaa12cb4e28d325b8b4d48b7e362971c08d07852abab8f56b8a
+seq/MEM-932.i,manual,review,ok,38,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,490cf38ea5df59e9bc9b0cb342252b3db4fe7563895ee688183165bdf600ee05
+seq/MEM-933.i,manual,review,ok,14,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,28021964c2ba93fe0e4cf852cdeb40727f9b36ca2e86b691d7b8fd7136ea5f88
+seq/MEM-934.i,manual,review,ok,18,"a0,a1,a2,a3,a4",,"a0:4,a2:4",isa address-result special-op E-inputs stride,be2d2e578dcacd1165a6c854b1f57f55912a62a3e317195d2d8a43f13a820239
+seq/MEM-935.i,manual,review,ok,38,"a0,a1,a2,a3,a4",,,isa address-result special-op E-inputs,a9b39913071f06a178101262ffcfa1f708fabf65fcfcfc84cc23f3841779ed45
+seq/MEM-936.i,manual,review,ok,31,"a0,a1,a2,a3,a4",,"a0:8,a4:8",indexed address-result E-inputs stride,9214558a8b91fdbf20d555fdc87906ca01e8b26b25653786a95ca6a48e2cb597
+seq/MEM-937.i,manual,review,ok,31,"a0,a1,a2,a3,a4",,"a0:8,a4:8",indexed address-result E-inputs stride,d7b669180f25860434eb9eb9c5aa30d67eb4a20c54f1d89563a7d725e5792ee8
+seq/MEM-938.i,manual,review,ok,31,"a0,a1,a2,a3,a4",,"a0:8,a4:8",indexed address-result E-inputs stride,99dfe7a3f7cf7efc062f8448ccdd3e95352f1cab34a99200ac0d5f9265c3d085
+seq/MEM-939.i,fixture,reference,ok,18,a1,a1,a1:2,stride,17fabaa8ba72aa228c225d601c641a9387fee69ff35958968933fe15c17aca2b
+seq/MEM-940.i,fixture,reference,ok,12,a1,a1,a1:2,stride,769d33eb2b66542086aaae7eaffceed46cbd615a2d02c7a0c881c246758b1ce6
+seq/MEM-941.i,manual,review,ok,10,"a0,a1,a4",a1,"a0:1,a1:2",indexed address-result E-inputs stride,fd0db28d0abff41a6b77fc4948fa10593b124e514137610ab6f35b9132a72522
+seq/MEM-942.i,fixture,reference,ok,24,"a0,a1,a3",,a0:10,address-result E-inputs stride,9f5638fc4a11a06cb927a410d8d3307187459aebbb1ec481ce6955bd3b2d4326
+seq/MEM-943.i,fixture,reference,ok,24,"a0,a1,a3",,a0:10,address-result E-inputs stride,28dd88e76d2e62d7234e36b6a98d06ac5b326c10019eaffcc974baa178c0248a
+seq/MEM-944.i,manual,review,ok,28,"a0,a1",,a0:2,isa address-result special-op E-inputs stride,72c57122e2033877e50c16077d4fce3556bed824cf25249b52fb3dbbf225d4e6
+seq/MEM-945.i,fixture,reference,ok,29,"a0,a1,a2,a3,a4",,"a0:8,a4:8",address-result E-inputs stride,ce8039d4024a838dd716e83328ffd9e3240c8c6b35d1dd66178a3d40bf17c893
+seq/MEM-946.i,fixture,reference,ok,60,"a0,a1,a2,a3",a1,"a0:12,a1:6",address-result stride,e0b9cc5635c6bba6f0caff34e2a3eae47c7a7d15a6a373c9084133268036d0d5
+seq/MEM-947.i,fixture,reference,ok,35,"a0,a1,a2,a3",a1,"a0:6,a1:6",address-result stride,5f398b06e23a5ed097bf72db1ec3f679ac5a74f9e1a491d0d26b71c903139802
+seq/MEM-948.i,fixture,reference,ok,37,"a0,a1",,a0:16,address-result E-inputs stride,3b18c280e0376f354213885efd29dd57eafdcf7f398714ee86aee413cd7aab62
+seq/MEM-949.i,fixture,reference,ok,37,"a0,a1",,a0:16,address-result E-inputs stride,ced63a71622b7267b51c9fb9b408b8c83268c10450286cfb70d73138e474d782
+seq/MEM-950.i,fixture,reference,ok,37,"a0,a1",,a0:16,address-result E-inputs stride,03acd7b1a15f43367906b7c7953c7fb97afaa450046a899f72812c7fa7de159d
+seq/MEM-951.i,manual,review,ok,31,"a0,a1,a2,a3,a4",,"a0:8,a4:8",indexed address-result E-inputs stride,4a1ad54e6def09895eed7db32779fa281f06fdae49a8795f7f7329c56d417439
+seq/MEM-952.i,fixture,reference,ok,18,"a0,a1,a2",,a0:5,address-result E-inputs stride,ca2d1ab27e5b70de0e2649f6a334eacc2593161a592230abeef7eedff4d3f67e
+seq/MEM-953.i,fixture,reference,ok,8,"a0,a1,a2",,a0:5,address-result E-inputs stride,f46882f94b00f71a228dccda07c9516e46e17b79029090327de2ca9a8123c5e5
+seq/MEM-954.i,fixture,reference,ok,42,a4,a4,,E-inputs,b2ed2b22bb2dda23700adcf1937aff9b319ddcc992bd6fa03e902b147024e7fc
+seq/MEM-955.i,fixture,reference,ok,41,a4,a4,,E-inputs,5ce0d550e19bca9ec6169ec6b4b0ebf449f485abfa15762400c1e081d58ce231
+seq/MEM-956.i,manual,review,ok,23,"a0,a1,a2,a4",a1,,indexed address-result E-inputs,0497aa130fe6c66c57da2bb2c1a7903bd47f13dbceee45637b777337fabba92d
+seq/MEM-957.i,manual,review,ok,19,"a0,a2,a4",,,indexed address-result E-inputs,8924a96d05ac2e780e4b25c2613c67a014d8fafd344ac0b2ddfe3b06c68fe3e6
+seq/MEM-958.i,manual,review,ok,61,"a0,a2,a3,a4",,"a0:16,a4:16",indexed address-result E-inputs stride,38fc38a1c5d58aa8432ebe2d7aa625fb11aa74bdf67cf1df4eb8f571d7ad78e9
+seq/MEM-959.i,manual,review,ok,51,"a0,a2,a3,a4",,"a0:8,a4:16",indexed address-result E-inputs stride,21e8ed0f0eab42a0dab3dbce5b702e07c2c40b1702a9f1290dcdd9a341282467
+seq/MEM-960.i,fixture,reference,ok,31,"a0,a1,a2,a3,a4",,"a0:8,a4:8",address-result E-inputs stride,a2745ae4bce34164f64fef305e132682559306522367bb678199f1cdcb1781d9
+seq/MEM-961.i,fixture,reference,ok,31,"a0,a1,a2,a3,a4",,"a0:8,a4:8",address-result E-inputs stride,f466eb0ae16b8fe1707e9f1988b2a40eb6f1de38aa69c99d8706fc9af5ded5b2
+seq/MEM-962.i,fixture,reference,ok,31,"a0,a1,a2,a3,a4",,"a0:8,a4:8",address-result E-inputs stride,154b83ca8a299bf2320cfd5c78b00ab68d2c7216f7c568a81a8f57ed3ff1662e
+seq/MEM-963.i,fixture,reference,ok,31,"a0,a1,a2,a3,a4",,"a0:8,a4:8",address-result E-inputs stride,3c8a91e422d9cc7c99e03f83e23c7b47355da794db3b38375435eaf2edf34f83
+seq/MEM-964.i,fixture,reference,ok,29,"a0,a1,a2,a3,a4",,"a0:8,a4:8",address-result E-inputs stride,dcc2fb0d3cad1391fabce2bb40eebdce978c020b2cef96e2c56ac9e98c7f658f
+seq/MEM-965.i,manual,review,ok,52,"a0,a2,a3,a4",,"a0:8,a4:16",indexed address-result E-inputs stride,e88f20dbccfe047474543a00ebac078a3c2ecd36c8a4569b135ce93e5bc28f2f
+seq/MEM-966.i,manual,review,ok,51,"a0,a1,a2,a3,a4",,"a0:4,a4:8",indexed address-result E-inputs stride,1072b8d45d35bbd0660fea9dd28dac26063ef64b6713464050e2cb18cef2239c
+seq/MEM-967.i,manual,review,ok,60,"a0,a2,a3,a4",,"a0:16,a4:16",indexed address-result E-inputs stride,54387519314999a271e04008b0771b71e9b7b9d2411148099d1a048eed77376b
+seq/MEM-968.i,manual,review,ok,57,"a0,a2,a3,a4",,"a0:16,a4:16",indexed address-result E-inputs stride,d15742ef737e5150d9c7978ef1fef00f9d5056d3d4565f099bc9799b2a9dcdf2
+seq/MEM-969.i,fixture,reference,ok,52,"a0,a1,a3,a4",,"a0:16,a4:16",address-result E-inputs stride,4a0ed6e551a2937c9873cd752a7c0b422376422f75029244783d56abd8c6fdd9
+seq/MEM-970.i,fixture,reference,ok,42,"a0,a1,a3,a4",,"a0:8,a4:8",address-result E-inputs stride,edadd1caa1167a32445cf4908ce865b8d75cc9a33d8f1d72a5ee0be3c7097836
+seq/MEM-971.i,fixture,reference,ok,43,"a0,a1,a2,a3,a4",,"a0:8,a2:8,a4:8",address-result E-inputs stride,834e760c9f3ee9ba7d915ad54440ce2221bca3068dfd84b5fad51e58fea4bf92
+seq/MEM-972.i,manual,review,ok,92,"a0,a2,a3,a4",,"a0:16,a4:16",indexed address-result E-inputs stride,5724240d7e8dcf5ff51de799df4fbce33fae510b8d987adb6ccd442069be666f
+seq/MEM-973.i,manual,review,ok,93,"a0,a1,a2,a3,a4",,"a0:16,a1:16,a4:16",indexed address-result E-inputs stride,f995d6b23e844bc9928c56f2fcf0370bdc1ea1819bde70496682dca1ab05b8a2
+seq/MEM-974.i,fixture,reference,ok,16,a0,,,E-inputs,83666cec311fc05fbc6652489a154b5226d2868faeabcdcdbdab3c7911df1d64
+seq/MEM-975.i,fixture,reference,ok,14,a0,,,E-inputs,b8a6d3a86469a05a04d72aab919ebc47e4d7160e466f5477dafe5df91293c620
+seq/MEM-976.i,fixture,reference,ok,17,,,,,c46c0e1920ddf27d6a9ba01797b816f48e2474ef7491cc24acca3e0bcac271e4
+seq/MEM-977.i,manual,review,ok,12,"a0,a1",,,indexed address-result,291cb67370f7f64c2962e8b5bf2ed524730874b3f025ba601722bb5da2321640
+seq/MEM-978.i,manual,review,ok,12,a1,,,indexed expand,1cbc0a3c3acc4e2d437c595356ab2e4bce6d10b372eb6e60475ea81abbe4874a
+seq/MEM-979.i,manual,review,ok,9,a1,,,indexed expand,898b539dd08f2781007e8d68de37e5cbf7762cc6e99194dd5d23b1d351e580b7
+seq/PAT-001.i,paired,v7-x1,ok,4,"a0,a1",a1,"a0:4,a1:4",stride,ff406411b83255af67651711bb94ec2873bfa92bf2816ea6b2e6cfb2001be7f4
+seq/PAT-002.i,fixture,reference,ok,2,a0,a0,a0:2,seed-write stride,3f522e56769604e1d063ad7aabba260ff8b3283aaf2a9dfe1a1e69fb9965646c
+seq/PAT-003.i,paired,v7-x1,ok,2,"a0,a1",,,address-result,3682157ab04b64595a270f206c52bd86bba36475b8a98eabecd630929889c739
+seq/PAT-004.i,fixture,reference,ok,6,"a0,a1,a2",a2,"a0:1,a1:1,a2:1",seed-write E-inputs stride,ba29e7e34dff5802caae318853ab93dea9e857952c586f78a75d799fff528d2b
+seq/PAT-005.i,fixture,reference,ok,8,"a0,a1",a1,"a0:8,a1:8",stride,e175a06d5488641eec4ff192c437965830b83a4edf2a5e7cad2dbe7da0cd0c6f
+seq/REG-001.i,fixture,reference,ok,2,,,,E-inputs,a2cc0fa30b59ecd7db22b42d8118f258287db6639cd53e4e8a3ca7533c97024e
+seq/REG-002.i,fixture,review,ok,3,a0,,,bank E-inputs,a4b524dcbdb7c2bea62127ccf192463033ed89e9ff055cda43e6884e41393b75
+seq/REG-003.i,fixture,reference,ok,2,,,,,d954c52ab6d3626eab0b7a2474a19e77ea38b4199b01570114bac131033d0e0d
+seq/REG-004.i,fixture,reference,ok,1,"a0,a1",,,address-result,1eac4acf1bb856568e8c69cc4e87e766fb1ac9a0090e5e3f6c4421f744b02b00
+seq/REG-005.i,fixture,reference,ok,2,,,,,2ae94c93db2b21ff7d60913f2bf266ea042a189b35493c9724835ce659ad7781
+seq/TIM-001.i,paired,v7-x1,ok,2,,,,,9fbba0ef769f8e211e9e46510f495bc87940b0e33225ea3c19ec402c2ab2159a
+seq/TIM-002.i,fixture,reference,ok,1,"a0,a1",,,address-result,23ba003f00fa328bb5b52b51970981b83e87c55c3b68bfa5efb25cc72bd63f87
+seq/TIM-003.i,paired,v7-x1,ok,2,a0,,,address-result,e26bc79311cb28957d0f469dbf5d7bc16b511fa93b9886da1d1cd08513e1a22f
+seq/TIM-004.i,fixture,reference,ok,1,a0,a0,,seed-write,617e3e6fd290c40b2e3e524f83154329d61f2f3fc0568c468ccd6aae529f9f40
+seq/TIM-005.i,manual,review,ok,1,"a0,a1",a1,"a0:1,a1:1",isa special-op stride,09146fa781090c9c47ec3dd10fd22fd97dd3588163745846e43350a493132886
+seq-v6/LAMP-PMULA.i,manual,review,ok,16,"a0,a1",a1,"a0:2,a1:1",other-core control expand address-result E-inputs stride,622db684e500c11137e4c93b0d1e6b2c7a5d8886972295eabedf4297fcf2de54
+seq-v6/LAMP-SHIFT.i,manual,review,ok,25,"a0,a1",a1,a1:2,other-core isa control expand address-result E-inputs stride,15bd7fcdbe6e0f339bf39213081afc9e90ee1bbdad2ae3a27393c5c27396302d
+seq-v6/MAT-004.i,manual,review,ok,130,"a0,a1,a2,a3,a4",a2,,other-core isa special-op address-result seed-write,49c3f7cfc021982ddf7f1657995a663692199ae0955b31debd6b7c2058ba9e91
+seq-v6/MAT-005.i,manual,review,ok,256,"a0,a1,a2",a2,,other-core seed-write,7f1833a028bdb0f4edd0123af341b9f9bf499c683c3d478e4eeb379745725bf6
+seq-v6/MAT-006.i,manual,review,ok,304,"a0,a1,a2",a2,,other-core seed-write,52c6761160723c31920469e406a9c362c7096fd2300b531fab1abdde4934a56c
+seq-v6/MAT-FPU0.i,manual,review,ok,29,"a0,a1,a2,a3",a2,a2:1,other-core reserved control floating expand state predec address-result special-op seed-write stride,89f2103c6f45c90f9a1ced1233330ddb7414a1338aa60840554e5e0e745c5c68
+seq-v6/MAT-GCC.i,manual,review,ok,33,"a0,a1,a2,a3,a4",a2,"a0:1,a1:1,a2:1",other-core reserved control floating expand state predec address-result special-op seed-write stride,82e24accbd06cfe734422a9540dc6f0d939509123c00558c303b0e3c2e04b2c4
+seq-v6/MF-M16.i,manual,review,ok,19,"a0,a1",,,other-core isa control expand address-result special-op,9891d0b173fd2beb6bc98a24f27b8617f81993df74b1bc617738f71ead156538
+seq-v6/MF-M32.i,manual,review,ok,19,"a0,a1",,,other-core isa control expand address-result special-op,3dbf77bb5af3626100944a37317584acc818e01255600d31e8f7f34224087ce6
+seq-v6/MF-M8.i,manual,review,ok,19,"a0,a1",,,other-core isa control expand address-result special-op,c76a91d02841583a391d485b2a63a4460d033165313e21648cac209f60c31b2f
+seq-v6/MF-R16.i,manual,review,ok,20,"a0,a1",,,other-core isa control expand address-result special-op,b45f8c8ea6f053068cd3ddbf794de5487611409bab117d0db9d4fa15f4388cb7
+seq-v6/MF-R32.i,manual,review,ok,20,"a0,a1",,,other-core isa control expand address-result special-op,4ba25b6fc6a04fe1c4861625e1286424f78b68a78fc5ccc3c2cdb7115185536f
+seq-v6/MF-R8.i,manual,review,ok,20,"a0,a1",,,other-core isa control expand address-result special-op,cb9f56f0394c19ec67a1cb5ed0870b90821fa107081472297bd6079ecbd81682
+seq-v6/V128-DUAL.i,manual,review,ok,29,"a0,a1",a1,a1:16,other-core control expand address-result E-inputs stride,666697004b15fbb8db8c96c9cfdbee190116f58d1d3c44febcd352316c1e2e34
+seq-v6/V128-MEM.i,manual,review,ok,19,"a0,a1",,,other-core isa control expand address-result special-op,dba98efde2117ce6583c953d4b695d3d5a325ed7c28f0ecf3ad8ca498f1a8b4f
+seq-v6/V128-REG.i,manual,review,ok,20,"a0,a1",,,other-core isa control expand address-result special-op,fdf59ed81f3194608ff5e4a1a132e1156ba30d5dd31a1560a184acf1e907b8c8
+seq-v6/W2-G16.i,manual,review,ok,37,"a2,a3,a4",a3,"a2:8,a3:4,a4:8",other-core control expand address-result E-inputs stride,1b33ec13c305b55790d631e5ab204034d5d4074682210ef0e0edd442c1302023
+seq-v6/W2-G4.i,manual,review,ok,19,"a2,a3,a4",a3,"a2:2,a3:1,a4:2",other-core control expand address-result E-inputs stride,887b4be2081df0629bc33d45fd912b900ab1fdf5161231166edb694057b54663
+seq-v6/W2-G8.i,manual,review,ok,25,"a2,a3,a4",a3,"a2:4,a3:2,a4:4",other-core control expand address-result E-inputs stride,c58d2942a71511ece5dd807f1a535561e9c7f629ad08bdf005792be74e46af3d
+seq-v6/W2-P16.i,manual,review,ok,37,"a2,a3,a4",a3,"a2:8,a3:4,a4:8",other-core control expand address-result E-inputs stride,ca7ab51aa3d7e130bc68451edf6c9cdbca434d87d8f4b35a931f4e44302c9869
+seq-v6/W2-P8.i,manual,review,ok,25,"a2,a3,a4",a3,"a2:4,a3:2,a4:4",other-core control expand address-result E-inputs stride,c58d2942a71511ece5dd807f1a535561e9c7f629ad08bdf005792be74e46af3d
+seq-v6/W2-W1.i,manual,review,ok,29,"a2,a3,a4",,"a2:2,a4:2",other-core isa control expand address-result special-op E-inputs stride,d64acd5b67248b7a95050c9d1d66f283a94c3815c1ed78a70dd201cb79c28e8d
+seq-v6/W3-G16.i,manual,review,ok,37,"a2,a3,a4",a3,"a2:8,a3:4,a4:8",other-core control expand address-result E-inputs stride,1b33ec13c305b55790d631e5ab204034d5d4074682210ef0e0edd442c1302023
+seq-v6/W3-T16.i,manual,review,ok,43,"a2,a3,a4",a3,"a2:8,a3:4,a4:8",other-core isa control indexed expand address-result E-inputs stride,d21c90581c8a665c466e64428b93226c4580dbb738b9aa2233cba7b06a3d693f
+seq-v6/W4-BASE.i,manual,review,ok,37,"a2,a3,a4",a3,"a2:8,a3:4,a4:8",other-core control expand address-result E-inputs stride,6150ab3f54627c66b32ed2a421aad009b9b4d8f488254d1abbf993f803c8fc84
+seq-v6/W4-PAIR.i,manual,review,ok,78,"a2,a3,a4",a3,"a2:2,a4:2",other-core control expand address-result E-inputs stride,3396ac7c7d335732414501acca0fa6bbfebb00cb7d70ddad0a1376b6043ca5bf
+seq-v6/W4-REUSE.i,manual,review,ok,78,"a2,a3,a4",a3,"a2:2,a4:2",other-core control expand address-result E-inputs stride,0e58c57a358534ce682397172182cf7d8fc427db1b2b87609572734b3b3b1ee3
+seq-v6/W5-BASE.i,manual,review,ok,37,"a2,a3,a4",a3,"a2:8,a3:4,a4:8",other-core control expand address-result E-inputs stride,1b33ec13c305b55790d631e5ab204034d5d4074682210ef0e0edd442c1302023
+seq-v6/W5-DRAW.i,manual,review,ok,28,"a2,a3",a3,"a2:8,a3:4",other-core control expand address-result E-inputs stride,06714905e1bcc8ffe8cba85f97fa4276fe53d7008e5860c97ac7dfd1f9a8e982
+seq-v6/W5-MIX.i,manual,review,ok,28,"a0,a1,a2",a2,"a0:4,a1:4,a2:4",other-core control expand address-result seed-write E-inputs stride,6d4ad1693ee6fd04cfd4df016821a288358cae6d638d83ead539445f7c6e7a83
+seq-v6/W6-SPLIT.i,manual,review,ok,90,"a0,a1,a2,a3",a3,"a2:22,a3:11",other-core control expand address-result E-inputs stride,21cb81bb34f4b2991810fabbb791c84eb6fecee69c2ffabb2f539ffac6c0b61b
+seq-v6/W6-TILE.i,manual,review,ok,46,"a0,a1,a2,a3",a3,"a2:10,a3:5",other-core control expand address-result E-inputs stride,d132fc260884e2be86f01985763b8c8e742f73ebaa1001578ee6e8e7597f9949
+tests/butterfly/seq/FFT-901.i,prior,v7-x1,ok,2,,,,E-inputs,69d3d50dc8efe729804f468a3b607441871b1bb9bb5587c4066318a50e9a2afc
+tests/butterfly/seq/FFT-902.i,prior,v7-x1,ok,3,a0,,,E-inputs,f0d1576e96170e0197883248349e810493f5ce8d2925a5730ba646b34b1f7aac

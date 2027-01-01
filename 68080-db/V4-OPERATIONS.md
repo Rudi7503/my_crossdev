@@ -59,6 +59,27 @@ Zum Verbindungstest ohne sichtbares CLI-Fenster unter Windows
 `python3 Tools/amiga_tool.py probe` und `ui-tree` prüfen.
 COM4 schaltet das Relais. Den separaten UART vor Messungen identifizieren.
 
+### Abschalten
+
+Die V4 bleibt außerhalb eines aktiven Hardwareblocks aus. Nach Abschluss,
+Fehler oder Abbruch auch vor längeren Auswertungen oder Wartezeiten die
+temporären RAM-Dateien entfernen, Schreibvorgänge abschließen und COM3
+schließen. Erst prüfen, dass niemand die V4 weiter nutzt und keine ungesicherten
+Daten oder laufenden Schreibvorgänge vorliegen. Hardwarezuordnung bestätigen.
+Das gemeinsam verwendete Relais darf nur die V4 schalten. Bei unklarer
+Zuordnung oder Nutzung nachfragen. COM4 ist der CH340 an USB 1-4.
+
+```powershell
+python -m serial.tools.list_ports -v
+python '\\wsl.localhost\Ubuntu\home\papa\relay.py' off
+```
+
+Der Öffnerkontakt unterbricht bei aktiviertem Relais die Stromversorgung.
+Das Relais muss dafür versorgt bleiben. Nach fünf Sekunden zweimal Ping
+und TCP 7846 auf 192.168.178.50 prüfen. Ein unerreichbarer Host allein
+ist kein Nachweis der Schaltstellung. Bei Fehler die Abschaltung als
+unbestätigt melden. Kein automatischer Neustart zum Test.
+
 ## 2. Fernsteuerung der GUI & Maus (amiagent)
 
 Auf der V4 läuft `C:amiagent.020` als Hintergrunddienst auf Port **7846**.

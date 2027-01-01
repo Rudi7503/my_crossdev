@@ -23,6 +23,13 @@ Ausgangsprofil. Tatsächliches Ziel vor dem Zugriff prüfen. Vor Hardwaretests d
 Störungsbehebung lesen. COM3 vor oder während des Laufs mit 115200 Baud, 8N1
 öffnen. COM4 ist das Relais. Temporäre Testprogramme und Screenshots nach dem Test von `RAM:` entfernen.
 
+**V4 bei Nichtbenutzung immer ausschalten.** Nur für tatsächlich anstehende
+Hardwarearbeit einschalten. Nach jedem Nutzungsblock auch bei Fehler oder
+Abbruch RAM aufräumen, Schreibzugriffe beenden und die V4 sofort per COM4
+ausschalten. Aus-Zustand prüfen und melden. Bei Offline-Arbeit ausgeschaltet
+lassen. Vor dem Schalten Ziel, aktive Nutzung und Relaiszuordnung prüfen.
+Siehe [Abschaltverfahren](68080-db/V4-OPERATIONS.md#abschalten).
+
 ## Compiler, ABI und Prüfung vor jedem Upload und Lauf
 
 - **GCC 6.5.0** erzeugt für C mit `-m68080 -O2` fehlerhaften Code. Diese Kombination
@@ -70,15 +77,19 @@ Störungsbehebung lesen. COM3 vor oder während des Laufs mit 115200 Baud, 8N1
 ## Messung, Dokumentation und Git
 
 - Jede ASM-Optimierung bitgenau gegen C prüfen. Nur `diff = 0` und `PASS` zählen.
-  Jede verifizierte Optimierung in die 68080-db aufnehmen. Kernfolge unter
-  `68080-db/seq/<ID>.i` anlegen und aus `68080-db/` mit `tools/build_all.sh`
-  in `harness-v5.asm` einbetten und nach `bin-v5/` bauen.
-- Immer [Harness v5](68080-db/09-harness.md) auf echter V4 unter `Forbid()`
+  Jede verifizierte Optimierung in die 68080-db aufnehmen.
+- [Harness v7](68080-db/v7/migration/README.md) mit **einer Kopie** auf
+  V4 Standalone, Core 11350, ApolloOS 9.5 ausschließlich für die geprüften
+  Quellstände verwenden. Vorher `python -B -X utf8 68080-db/v7/release.py --id <ID>`
+  prüfen. Neue oder geänderte Kerne zuerst separat mit C validieren.
+  [Harness v5](68080-db/09-harness.md) bleibt historischer Vergleich.
+  Ohne Freigabe keine automatische Migration oder Ausführung.
+- Auf echter V4 unter `Forbid()`
   mit 100 Warmup- und 100 Messläufen verwenden. CCC, IEP1, IEP2, IEP3
   (`dc.w $4e7a,$000c`), DCH, DCM, BPC und BPW erfassen und dokumentieren.
   IPC und Anteile von Anton, Bruno und Cesar in Prozent ausgeben. Superskalarität
   und mögliche Bus- oder Pipeline-Stalls anhand der Zähler beurteilen.
-- Logs unter `measurements/v5-files/<ID>.run01.log` sichern und mit
+- Neue v7-Logs unter `measurements/v7-files/<Tag>.run01.log` getrennt sichern und mit
   `tools/check_log.py` prüfen. Eigenes Kapitel schreiben und in
   [index.md](68080-db/index.md) und [README.md](68080-db/README.md) verlinken.
 - Nach erfolgreicher Prüfung und Dokumentation alle freigegebenen Änderungen

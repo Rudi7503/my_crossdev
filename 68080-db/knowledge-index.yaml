@@ -1,5 +1,5 @@
 format: 2
-digest: 93fc57a23d0787699d12bc00354618fb0cd174ea688d1dc48dc8dad8eb216d5b
+digest: e0c7743ccb63884e719b269f95c678d7e021ccac36f9be94b97a6f36d1a60b32
 articles:
 - id: BP-AMMX-120
   version: 1
@@ -3631,7 +3631,7 @@ articles:
   version: 1
   path: knowledge/safety/bp-safety-100-v1.md
   sha256: 9665bc0af6a1e728e04fe71f1a38f1633f6751ff82075d4a9c2a33646db4835b
-  selected: true
+  selected: false
   title: Harness v5 als Pflichtmessung
   status: reviewed
   type: pitfall
@@ -3646,6 +3646,41 @@ articles:
   - counters
   - warmup
   sources:
+  - 09-harness.md
+  - ../AGENTS.md
+  - harness-v5.asm
+  components:
+  - cpu-68080
+  basis:
+  - other
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-SAFETY-100
+  version: 2
+  path: knowledge/safety/bp-safety-100-v2.md
+  sha256: 9ab4db47b0ae0f56671850f11281e0740d0e4c94cafc0e0ecf7f3c2040ab105f
+  selected: true
+  title: Harness v7 für validierte Sequenzen, v5 als historischer Vergleich
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: any
+    os:
+    - any
+    board:
+    - any
+  tags:
+  - harness
+  - counters
+  - warmup
+  sources:
+  - v7/migration/README.md
+  - v7/release.json
+  - V4-OPERATIONS.md
   - 09-harness.md
   - ../AGENTS.md
   - harness-v5.asm
@@ -3764,7 +3799,7 @@ articles:
   version: 4
   path: knowledge/safety/bp-safety-101-v4.md
   sha256: 17f5432173d63ec545e551a354d14d3c188c0ca754767890e47e937a17cb20bf
-  selected: true
+  selected: false
   title: v5 und v6 getrennt auswerten
   status: reviewed
   type: pitfall
@@ -3778,6 +3813,47 @@ articles:
   - baseline
   - calibration
   sources:
+  - v7/extended/README.md
+  - v7/extended/comparison.csv
+  - v7/README.md
+  - v7/counters.md
+  - v7/results/reference.json
+  - tests/harness-comparison/README.md
+  - 09-harness.md
+  - 34-complete-harness-v6-reference.md
+  - ../AGENTS.md
+  - HANDOFF.md
+  components:
+  - cpu-68080
+  basis:
+  - other
+  in_force: false
+  disputed: true
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-SAFETY-101
+  version: 5
+  path: knowledge/safety/bp-safety-101-v5.md
+  sha256: 75f3a4660f0a3d87b9375472fae2f11226d8f906e17b56a51b3faacd12420d7b
+  selected: true
+  title: Harness v5, v6 und v7 getrennt auswerten
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: any
+    os:
+    - any
+    board:
+    - any
+  tags:
+  - baseline
+  - calibration
+  sources:
+  - v7/migration/README.md
+  - v7/release.json
+  - V4-OPERATIONS.md
   - v7/extended/README.md
   - v7/extended/comparison.csv
   - v7/README.md

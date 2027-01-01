@@ -10,6 +10,8 @@ und Hardwarediagnose. Lies den deutschen Abschnitt und nur die benötigten
 Fachartikel. Die [Projektregeln](../AGENTS.md) und die Regeln des betroffenen
 Unterprojekts gelten durchgehend.
 
+V4 nur während aktiver Hardwarearbeit betreiben. Danach [ausschalten](V4-OPERATIONS.md#abschalten).
+
 ### 1. Ziel bestimmen und suchen
 
 Board, Core, OS und Betriebsart aus der Aufgabe und den Projektdateien ermitteln.
@@ -45,7 +47,7 @@ eine Packroutine und belegt keine Freigabe von BFLYW.
   auseinanderhalten. Bei Offlinebetrieb über `kb_sync_status` den Stand prüfen.
 - `kb_sequence`, `kb_measurements` und `kb_core_diff` erwarten Sequenz-IDs wie
   `FUS-001`. Vergleiche nur dieselbe Codierung, Last, Baseline und Messmethodik.
-  Für neue ASM-Optimierungen sind C-Gegenprobe mit `diff = 0`, Harness v5,
+  Für neue ASM-Optimierungen sind C-Gegenprobe mit `diff = 0`, Harness v7 gemäß [Freigabeliste](v7/migration/README.md),
   Warmup und alle acht Hardwarezähler Pflicht. Die Klassifikation
   `documented` beschreibt einen Quellenbefund. Sie ersetzt keine Hardwareprüfung.
 - In der Antwort die tatsächlich benutzten IDs, den Ziel-Core und offene Grenzen
@@ -123,7 +125,7 @@ choosing the loop stride. Keep the finding scoped to those encodings and core.
 - Use sequence IDs such as `FUS-001` with `kb_sequence`, `kb_measurements` and
   `kb_core_diff`. Compare matching encodings, workloads, baselines and harnesses.
   New assembly optimizations require a bit-exact C comparison (`diff = 0`),
-  Harness v5, warmup and all eight hardware counters. A `documented` finding
+  Harness v7 within the [approved scope](v7/migration/README.md), warmup and all eight hardware counters. A `documented` finding
   records a source claim. Reading a log does not count as a new hardware test.
 - Cite the IDs you used, target core and remaining uncertainties. For external
   evidence link to the specific Apollo revision.

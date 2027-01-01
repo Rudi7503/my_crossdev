@@ -1,0 +1,163 @@
+{
+  "AMX-001": {
+    "path": "seq/AMX-001.i",
+    "sha256_lf": "b648c2cd54577d4dbc378ee275406a5b325e298d0aa1c23f08953c79a4d1c1f9",
+    "tag": "X7AMX-001",
+    "sha256_binary": "eb7ba0740dc2ba22a73df23784a3ba13df82e621cb7318100e656540fafc23ec",
+    "evidence": "v7/extended/results"
+  },
+  "AMX-002": {
+    "path": "seq/AMX-002.i",
+    "sha256_lf": "7a40613b21b6dd1b8c38e60143f7b883dc89109b81d41f991242cb55f7a0e5d0",
+    "tag": "X7AMX-002",
+    "sha256_binary": "34b87840ae8e251d77f69fa46ceae740bc20a3b3525dbea6323a9f276a0d03f9",
+    "evidence": "v7/extended/results"
+  },
+  "AMX-003": {
+    "path": "seq/AMX-003.i",
+    "sha256_lf": "5e2754f968bc93c8939ebf69d385c3d04db63d7741cc5f2e47bdd3aca9b866dc",
+    "tag": "X7AMX-003",
+    "sha256_binary": "d4a18a285a89fd639995ff947fa96f6f48cf35844734fc1c4caddb5186790034",
+    "evidence": "v7/extended/results"
+  },
+  "AMX-007": {
+    "path": "seq/AMX-007.i",
+    "sha256_lf": "e0c50c1b11de29d19def2b0cb192546ee3bf44f63262f65d2c66b4fb94dcb339",
+    "tag": "X7AMX-007",
+    "sha256_binary": "91ce472d9ee6efc8734e66efb6f3be5ca59c16275add6604ffbd05129f25499a",
+    "evidence": "v7/extended/results"
+  },
+  "ANTI-001": {
+    "path": "seq/ANTI-001.i",
+    "sha256_lf": "445c797a5a3fbceadbdd4d9e7f40d99e387b6d4e18c1e4877df75bf1711e7130",
+    "tag": "X7ANTI-001",
+    "sha256_binary": "a03042e75efb82e1649d7f5514669e48892b5a2d6f1c04c56a811ac6ad22437c",
+    "evidence": "v7/extended/results"
+  },
+  "ANTI-002": {
+    "path": "seq/ANTI-002.i",
+    "sha256_lf": "31dd664d8c3132c57017182d99c3a8cbee212b6591c683c5e7629cf0266dcedf",
+    "tag": "X7ANTI-002",
+    "sha256_binary": "b43685934da57f366e0577c3300c521ec106733696e54f913ec2058e57d73d89",
+    "evidence": "v7/extended/results"
+  },
+  "ANTI-003": {
+    "path": "seq/ANTI-003.i",
+    "sha256_lf": "56cb9fe52d1943a4a6d6c92b06c4a219dd037d051c10bddf4c12048d251bfb22",
+    "tag": "X7ANTI-003",
+    "sha256_binary": "4c4c6b6caf1f18523e889c048815654b153c8c1ce6bfd11bc715d1cabd54766d",
+    "evidence": "v7/extended/results"
+  },
+  "BND-001": {
+    "path": "seq/BND-001.i",
+    "sha256_lf": "e9745abf2a867f162cee6e7850d48a97222e9376040a6da60462eaaa5033778e",
+    "tag": "X7BND-001",
+    "sha256_binary": "22ca007d1d2f9ce19ac2b1799cc5ba0d11c7d4a1616cc9a8502f9ad9c4f091d7",
+    "evidence": "v7/extended/results"
+  },
+  "BND-003": {
+    "path": "seq/BND-003.i",
+    "sha256_lf": "77dda5e880f9338dbb5c7f9d1ae79317e358d4a37e4ef87390654988f3d5c05e",
+    "tag": "X7BND-003",
+    "sha256_binary": "15750fadb8a7bb0aa295f7a5dfa1ff4f9fd0a86d79f8214865de097feca4b92c",
+    "evidence": "v7/extended/results"
+  },
+  "BND-005": {
+    "path": "seq/BND-005.i",
+    "sha256_lf": "25b7411a715a11bb84ef54ca4b35314a885b71438a5d03c70625a6c1bb9b50da",
+    "tag": "X7BND-005",
+    "sha256_binary": "5ffc580cc78f032678f8d8842488880b65c83aa5260f6619693c636bc06db9f5",
+    "evidence": "v7/extended/results"
+  },
+  "FUS-001": {
+    "path": "seq/FUS-001.i",
+    "sha256_lf": "81ec32765165470dbeba81dd60e1661925f3b97e2089a7ad9a67b68473cfb46f",
+    "tag": "X7FUS-001",
+    "sha256_binary": "700ff27c46a416221d87194e69c7eea5c6945674f7687901918d6c9187c5b324",
+    "evidence": "v7/extended/results"
+  },
+  "FUS-002": {
+    "path": "seq/FUS-002.i",
+    "sha256_lf": "5d6dbb5f9897cf89153e3f2fb3cd8f2ee5d69db046cd467ec5cafd59549e6a4a",
+    "tag": "X7FUS-002",
+    "sha256_binary": "9d1762f11df7568208732f514f462203b38eb800987e9d906ac392f474076dec",
+    "evidence": "v7/extended/results"
+  },
+  "FUS-003": {
+    "path": "seq/FUS-003.i",
+    "sha256_lf": "11e63fada3053c8adad771de08b1159fa1c3578474ca4020d78c49639fb6999a",
+    "tag": "X7FUS-003",
+    "sha256_binary": "ad314d0ac35cdee8f4c48dcdb2214483782c47dab35f7cd57573c3f3fee0a664",
+    "evidence": "v7/extended/results"
+  },
+  "FUS-004": {
+    "path": "seq/FUS-004.i",
+    "sha256_lf": "5f3cb42a6eb82ac435c19f7ca3ab7dc9d6465050b4c2284f8e4a164c8f47e801",
+    "tag": "X7FUS-004",
+    "sha256_binary": "4787223487d3289296d61482763cf0c56920ba4b64587db9aeecf3bb0f2f02a1",
+    "evidence": "v7/extended/results"
+  },
+  "MEM-003": {
+    "path": "seq/MEM-003.i",
+    "sha256_lf": "8bcade1d6b6220e0b211043c34a53955f9de188f6bac435605bf836c0c4d78c9",
+    "tag": "X7MEM-003",
+    "sha256_binary": "c0189c91f419d576b457e90b37b4aa1cfa1a49bec1bfa38bb4154e6956145d8b",
+    "evidence": "v7/extended/results"
+  },
+  "MEM-906": {
+    "path": "seq/MEM-906.i",
+    "sha256_lf": "504b81281728c2e8a1db8652787d4861ba616bb7d6d96fb6b639106d93cc5caf",
+    "tag": "X7MEM-906",
+    "sha256_binary": "01a7ad4db3511dcec4487c48c88c1a6763beb581145cd92690d34352d5933d26",
+    "evidence": "v7/extended/results"
+  },
+  "PAT-001": {
+    "path": "seq/PAT-001.i",
+    "sha256_lf": "ff406411b83255af67651711bb94ec2873bfa92bf2816ea6b2e6cfb2001be7f4",
+    "tag": "X7PAT-001",
+    "sha256_binary": "0f6e4a76e250d69cc02531f956c009811c4063eaff101f639f4e63680ae1a6ce",
+    "evidence": "v7/extended/results"
+  },
+  "PAT-003": {
+    "path": "seq/PAT-003.i",
+    "sha256_lf": "3682157ab04b64595a270f206c52bd86bba36475b8a98eabecd630929889c739",
+    "tag": "X7PAT-003",
+    "sha256_binary": "30f74f14478711eeb346cee4baa289f4c3b6929f80a9374b3a166c02aef915e6",
+    "evidence": "v7/extended/results"
+  },
+  "TIM-001": {
+    "path": "seq/TIM-001.i",
+    "sha256_lf": "9fbba0ef769f8e211e9e46510f495bc87940b0e33225ea3c19ec402c2ab2159a",
+    "tag": "X7TIM-001",
+    "sha256_binary": "789bfe721d7c2651ac6e284687b3f15d2d68ddcdce49625d9fe198b6283dea9d",
+    "evidence": "v7/extended/results"
+  },
+  "TIM-003": {
+    "path": "seq/TIM-003.i",
+    "sha256_lf": "e26bc79311cb28957d0f469dbf5d7bc16b511fa93b9886da1d1cd08513e1a22f",
+    "tag": "X7TIM-003",
+    "sha256_binary": "fbc3efa9346374209d1664ed8462ecde87a270bac5706d3943ec461044b5610f",
+    "evidence": "v7/extended/results"
+  },
+  "FFT-901": {
+    "path": "tests/butterfly/seq/FFT-901.i",
+    "sha256_lf": "69d3d50dc8efe729804f468a3b607441871b1bb9bb5587c4066318a50e9a2afc",
+    "tag": "H701FFT-901",
+    "sha256_binary": "9225a93d6e2960ab5e99ab6dfc259576f59295cfa3ff5a26e9e18f62f4d7244e",
+    "evidence": "v7/results"
+  },
+  "FFT-902": {
+    "path": "tests/butterfly/seq/FFT-902.i",
+    "sha256_lf": "f0d1576e96170e0197883248349e810493f5ce8d2925a5730ba646b34b1f7aac",
+    "tag": "H701FFT-902",
+    "sha256_binary": "827eb69a9d9053866a2b7a52102f229cb5e28c0abf3d85393be8fc96d896a44f",
+    "evidence": "v7/results"
+  },
+  "DCT-011": {
+    "path": "seq/DCT-011.i",
+    "sha256_lf": "e1654be5b63111655e7c350a5ba852bf408c8331ff8b4f240f9418b1207b8e9b",
+    "tag": "H701DCT-011",
+    "sha256_binary": "003eadcf0becfc52c51cbc6e079023dcdca3a8fcd4ae3036ad04cfed80a22db3",
+    "evidence": "v7/results"
+  }
+}

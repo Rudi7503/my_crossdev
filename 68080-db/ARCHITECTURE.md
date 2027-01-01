@@ -63,7 +63,7 @@ Historie gehören in die versionierten Artikel.
    auseinanderhalten. Bei Hardwaremessungen Sequenz, Log, Referenzprüfung und
    Messverfahren verlinken. Mikrotest und Gesamtanwendung getrennt bewerten.
 3. **Prüfen.** Für neue ASM-Optimierungen gelten [AGENTS.md](../AGENTS.md) und
-   [Harness v5](09-harness.md) mit 100 Warmups, 100 Messläufen unter `Forbid()`,
+   die [begrenzte Freigabe für Harness v7](v7/migration/README.md) mit 100 Warmups, 100 Messläufen unter `Forbid()`,
    CCC, IEP1/2/3, DCH, DCM, BPC, BPW, IPC und Anteilen für Anton, Bruno und Cesar.
    Bitgleichheit erfordert `diff = 0` gegen C. Ein Toleranztest oder ein schneller
    Lauf allein genügt dafür nicht. V6-Ergebnisse behalten ihre eigene Methodik.

@@ -1,9 +1,11 @@
 # Harness v7 · Vergleich auf der V4 Standalone
 
+**Aktuell:** [V7 ×1 für 23 geprüfte Sequenzen, V5 als historischer Vergleich](migration/README.md)
+
 [Erweiterter Vergleich von 20 Kernen, Inventar und MPEG-Gegenprobe](extended/README.md)
 
 Stand 01.01.2027, ApolloOS 9.5, 92 MHz, Core 11350, PCR 1088/1.
-V7 ist ein Versuchskandidat. V5 bleibt die Pflichtmessung. Für neue
+Historischer Versuchsstand vor der Teilfreigabe. Für neue
 Diagnosen zuerst v7 mit einer Wiederholung parallel zur v5 betrachten.
 Keine pauschale Migration alter Messwerte oder Übertragung auf die A6000.
 

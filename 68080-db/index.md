@@ -1,5 +1,7 @@
 # Index aller Einträge
 
+**Aktuell:** [V7 ×1 für 23 geprüfte Sequenzen, V5 als historischer Vergleich](v7/migration/README.md)
+
 [Harness v7, korrigierte Kontrollen und C-Vergleich auf Core 11350](v7/README.md)
 
 [Hardwarevergleich v5/v6 auf Core 11350 und Grenzen der PERF-Zähler](tests/harness-comparison/README.md)
