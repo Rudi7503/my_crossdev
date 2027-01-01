@@ -156,10 +156,22 @@ def preflight(root, core, board):
     scoped = kb.search(root=root, core=core, board=board, source="local", in_force=False, limit=1_000_000)
     known = any(x["applies_to"]["core"] == f"Core {core}" and
                 board in x["applies_to"]["board"] for x in scoped["results"])
-    return dict(core=core, board=board, exact_profile_found=known, execution_authorized=False,
+    migration = root / "v7/migration/catalog.json"
+    v7 = {"status": "unavailable", "execution_authorized": False}
+    if migration.is_file():
+        records = json.loads(checked(root, migration).read_text(encoding="utf-8"))["records"]
+        base = board == "v4-standalone" and core == 11350
+        v7.update(status="check-os-clock-and-release" if base else "target-review",
+                  source_count=len(records), legacy_op_sources=sum(
+                      bool(item["legacy_ops"]) for item in records.values()),
+                  baseline={"board": "v4-standalone", "core": 11350, "os": "ApolloOS 9.5",
+                            "mhz": 92, "copies": 1},
+                  review="v7/migration/CORE-CHANGE.md",
+                  requires_harness_review=not base)
+    return dict(core=core, board=board, exact_profile_found=known, execution_authorized=False, v7=v7,
                 rules=["AGENTS.md und Hardwareidentität vor Ausführung prüfen.",
                        "C mit GCC 6.5: -O2 -m68020 -m68881 -ffast-math -fomit-frame-pointer -noixemul.",
-                       "ASM: vasm -m68080. BFLYW nur gemäß BP-AMX-011, sonst PADDW und PSUBW.",
+                       "ASM: vasm -m68080. ISA und Decoder des Ziel-Cores prüfen. BFLYW nur gemäß BP-AMX-011.",
                        "Registerplan, Stack, Argumente, D2–D7/A2–A6/FP2–FP7 und Sprungziele prüfen.",
                        "C-Vergleich diff = 0. Harness v7 x1 nur nach release.py auf V4 Standalone Core 11350 ApolloOS 9.5. V5 historisch.",
                        "100 Warmups und 100 Messungen unter Forbid(). V4 nach Gebrauch über COM4 ausschalten.",

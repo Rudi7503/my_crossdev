@@ -1,0 +1,63 @@
+path,reason,detail
+log-v5/DCT-010.log,unknown,DCT-010
+log-v5/DCT-011.log,unknown,DCT-011
+log-v5/DCT-012.log,unknown,DCT-012
+cores/core-11350/suites/Hurrican_Kernels.log,format,first line is not BEGIN;<ID>
+cores/core-11350/suites/SpriteBlit.log,format,first line is not BEGIN;<ID>
+cores/core-11350/suites/SpriteTransAMMX.log,format,first line is not BEGIN;<ID>
+cores/core-11350/suites/TiledBlit.log,format,first line is not BEGIN;<ID>
+log-v6/HUR-104.log,format,SUMMARY AVG 12426 != computed 68281.7
+log-v6/HUR-105.log,format,SUMMARY AVG 47242 != computed 67974.5
+log-v6/SAGA-BW-001.log,format,first line is not BEGIN;<ID>
+cores/core-11350/suites_v6/bfly_v6_logs/BFLY-001.run01.log,no-source,BFLY-001
+cores/core-11350/suites_v6/bfly_v6_logs/BFLY-002.run01.log,no-source,BFLY-002
+cores/core-11350/suites_v6/bfly_v6_logs/BFLY-003.run01.log,no-source,BFLY-003
+cores/core-11350/suites_v6/bfly_v6_logs/BFLY-004.run01.log,no-source,BFLY-004
+cores/core-11350/suites_v6/bfly_v6_logs/BFLY-005.run01.log,no-source,BFLY-005
+cores/core-11350/suites_v6/bfly_v6_logs/BFLY-006.run01.log,no-source,BFLY-006
+measurements/v5-files/AA-BASE.run01.log,no-source,AA-BASE
+measurements/v5-files/AA-BASE.run02.log,no-source,AA-BASE
+measurements/v5-files/AA-POST.run01.log,no-source,AA-POST
+measurements/v5-files/AA-POST.run02.log,no-source,AA-POST
+measurements/v5-files/AB-LB.run01.log,no-source,AB-LB
+measurements/v5-files/AB-LB.run02.log,no-source,AB-LB
+measurements/v5-files/AB-LP.row01.log,no-source,AB-LP
+measurements/v5-files/AB-LP.row02.log,no-source,AB-LP
+measurements/v5-files/AB-LP.run01.log,no-source,AB-LP
+measurements/v5-files/AB-LP.run02.log,no-source,AB-LP
+measurements/v5-files/AB-MB.run01.log,no-source,AB-MB
+measurements/v5-files/AB-MB.run02.log,no-source,AB-MB
+measurements/v5-files/AB-MP.row01.log,no-source,AB-MP
+measurements/v5-files/AB-MP.row02.log,no-source,AB-MP
+measurements/v5-files/AB-MP.run01.log,no-source,AB-MP
+measurements/v5-files/AB-MP.run02.log,no-source,AB-MP
+measurements/v5-files/AR-LD.row01.log,no-source,AR-LD
+measurements/v5-files/AR-LD.row02.log,no-source,AR-LD
+measurements/v5-files/AR-LR.row01.log,no-source,AR-LR
+measurements/v5-files/AR-LR.row02.log,no-source,AR-LR
+measurements/v5-files/AR-MD.row01.log,no-source,AR-MD
+measurements/v5-files/AR-MD.row02.log,no-source,AR-MD
+measurements/v5-files/AR-MR.row01.log,no-source,AR-MR
+measurements/v5-files/AR-MR.row02.log,no-source,AR-MR
+measurements/v5-files/D6-BASE.run01.log,no-source,D6-BASE
+measurements/v5-files/D6-BASE.run02.log,no-source,D6-BASE
+measurements/v5-files/D6-POST.run01.log,no-source,D6-POST
+measurements/v5-files/D6-POST.run02.log,no-source,D6-POST
+measurements/v5-files/LAMP160-BNE.run01.log,no-source,LAMP160-BNE
+measurements/v5-files/LAMP160-DBRA.run01.log,no-source,LAMP160-DBRA
+measurements/v5-files/LINE0-POST.post1.log,no-source,LINE0-POST
+measurements/v5-files/LINE0-POST.post2.log,no-source,LINE0-POST
+measurements/v5-files/LINE0-PRE.post1.log,no-source,LINE0-PRE
+measurements/v5-files/LINE0-PRE.post2.log,no-source,LINE0-PRE
+measurements/v5-files/NK-BASE.run01.log,no-source,NK-BASE
+measurements/v5-files/NK-BASE.run02.log,no-source,NK-BASE
+measurements/v5-files/NK-POST.run01.log,no-source,NK-POST
+measurements/v5-files/NK-POST.run02.log,no-source,NK-POST
+measurements/v5-files/WF-GLOWB.run01.log,no-source,WF-GLOWB
+measurements/v5-files/WF-GLOWB.run02.log,no-source,WF-GLOWB
+measurements/v5-files/WF-GLOWP.run01.log,no-source,WF-GLOWP
+measurements/v5-files/WF-GLOWP.run02.log,no-source,WF-GLOWP
+measurements/v5-files/WF-MIXB.run01.log,no-source,WF-MIXB
+measurements/v5-files/WF-MIXB.run02.log,no-source,WF-MIXB
+measurements/v5-files/WF-MIXP.run01.log,no-source,WF-MIXP
+measurements/v5-files/WF-MIXP.run02.log,no-source,WF-MIXP

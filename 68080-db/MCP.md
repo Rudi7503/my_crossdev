@@ -1,5 +1,7 @@
 # Lokaler MCP-Server für die 68080-db
 
+[Core-Wechsel, v7-Katalog und getrennte Hardwarefreigaben](v7/migration/CORE-CHANGE.md)
+
 Der [Server](mcp/server.py) läuft als Python-Prozess für die jeweilige Sitzung.
 Er verwendet die [lokale Suche](KNOWLEDGE-SEARCH.md), SQLite FTS5 und PyYAML.
 Ein zusätzliches SDK ist nicht erforderlich. Alle Beispiele beginnen im

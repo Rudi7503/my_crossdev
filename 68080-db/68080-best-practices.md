@@ -1,7 +1,7 @@
 <!-- 68080-db markdown v1 -->
 # 68080 Best Practices
 
-**117 Wissens-IDs · 125 Fassungen**
+**117 Wissens-IDs · 126 Fassungen**
 
 Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pflegen. Dokumentierte Messwerte gelten für den jeweiligen Versuchsaufbau. Bei Konflikten haben die [Sicherheitsregeln](../AGENTS.md) Vorrang.
 
@@ -15,7 +15,7 @@ Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pfle
 
 - [Entwürfe](#gruppe-2) · 11
 
-- [Historische und ersetzte Fassungen](#gruppe-3) · 8
+- [Historische und ersetzte Fassungen](#gruppe-3) · 9
 
 [Wiederherstellung](#wiederherstellung)
 
@@ -28,7 +28,7 @@ Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pfle
 - **Warnung** · [BP-GRAPHICS-109 v1](#bp-graphics-109-v1) · MPEG-Vollblock hat eine Fehlertoleranz (Core 11350 · v4-standalone) · Aktuelle Befunde
 - **Warnung** · [BP-MEMORY-121 v1](#bp-memory-121-v1) · Negative Nettozeit bei STR-001 (Core 11350 · v4-standalone) · Offene Widersprüche
 - **Warnung** · [BP-MEMORY-132 v1](#bp-memory-132-v1) · MOVE32 kopiert in den geprüften Formen 16 Bytes (Core 12900 · v4-unicorn) · Aktuelle Befunde
-- **Warnung** · [BP-SAFETY-100 v2](#bp-safety-100-v2) · Harness v7 für validierte Sequenzen, v5 als historischer Vergleich (Übergreifend) · Aktuelle Befunde
+- **Warnung** · [BP-SAFETY-100 v3](#bp-safety-100-v3) · Harness v7 für validierte Sequenzen, v5 als historischer Vergleich (Übergreifend) · Aktuelle Befunde
 - **Warnung** · [BP-SAFETY-101 v5](#bp-safety-101-v5) · Harness v5, v6 und v7 getrennt auswerten (Übergreifend) · Offene Widersprüche
 - **Warnung** · [BP-SAFETY-129 v1](#bp-safety-129-v1) · W3-T16 braucht einen neuen Hardwarelauf (Core 12900 · v4-unicorn) · Offene Widersprüche
 - **Warnung** · [BP-SAFETY-149 v1](#bp-safety-149-v1) · Skalierte Indizes in Huffman und Dequant prüfen (Core 12900 · v4-unicorn) · Entwürfe
@@ -1379,11 +1379,11 @@ Quellen · [05-timing.md](05-timing.md) · [seq/TIM-005.i](seq/TIM-005.i) · [co
 
 ### Sicherheit und Messung
 
-<a id="bp-safety-100-v2"></a>
+<a id="bp-safety-100-v3"></a>
 
 #### Harness v7 für validierte Sequenzen, v5 als historischer Vergleich
 
-[BP-SAFETY-100 v2](knowledge/safety/bp-safety-100-v2.md) · **Warnung · Übergreifend · documented**
+[BP-SAFETY-100 v3](knowledge/safety/bp-safety-100-v3.md) · **Warnung · Übergreifend · documented**
 
 Nur auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 gilt Harness v7 mit einer Kernkopie für die 23 geprüften Quellstände. Vor dem Build release.py mit der konkreten ID prüfen. Andere Quellen, geänderte Kerne und weitere Ziele benötigen eine eigene Validierung. V5 dient dem historischen Vergleich. C-Gegenprobe mit diff = 0 und PASS bleibt Pflicht.
 
@@ -1391,7 +1391,9 @@ Nach 100 Warmups unter Forbid() 100 Messungen durchführen. CCC per MOVEC mit de
 
 V4 nur für aktive Hardwarearbeit einschalten. Nach dem Nutzungsblock auch bei Abbruch RAM bereinigen, Schreibzugriffe abschließen und über das bestätigte COM4-Relais ausschalten. Bei anderweitiger Nutzung oder unklarer Zuordnung zuerst klären.
 
-Quellen · [v7/migration/README.md](v7/migration/README.md) · [v7/release.json](v7/release.json) · [V4-OPERATIONS.md](V4-OPERATIONS.md) · [09-harness.md](09-harness.md) · [../AGENTS.md](../AGENTS.md) · [harness-v5.asm](harness-v5.asm)
+Vor jedem Core-Wechsel die skalaren Kontrollen auf dem alten und dem neuen Ziel getrennt prüfen. Der Standardrahmen setzt selbst AMMX LOAD ein. Selbst reine Integer-Sequenzen benötigen deshalb einen geeigneten Rahmen. Neue Profile übernehmen keine Freigaben aus 11350. Der Offline-Katalog umfasst 414 Quellen einschließlich der zusätzlichen Projektsequenzen. Ein Build oder eine historische ID ist kein Nachweis der Hardwarekompatibilität.
+
+Quellen · [v7/migration/CORE-CHANGE.md](v7/migration/CORE-CHANGE.md) · [v7/migration/catalog.json](v7/migration/catalog.json) · [v7/migration/scalar.json](v7/migration/scalar.json) · [v7/migration/README.md](v7/migration/README.md) · [v7/release.json](v7/release.json) · [V4-OPERATIONS.md](V4-OPERATIONS.md) · [09-harness.md](09-harness.md) · [../AGENTS.md](../AGENTS.md) · [harness-v5.asm](harness-v5.asm)
 
 <a id="bp-safety-152-v1"></a>
 
@@ -1726,6 +1728,20 @@ Quellen · [tests/butterfly/exception/range-result.txt](tests/butterfly/exceptio
 Nach 100 Warmups unter Forbid() 100 Messungen durchführen. CCC per MOVEC mit dem Registernamen lesen. Im separaten PERF-Lauf CCC, IEP1/2/3, DCH, DCM, BPC und BPW erfassen. IPC ist die Summe der drei IEP geteilt durch CCC. Die Pipe-Anteile beziehen sich auf die IEP-Summe. Bei Nenner null bleibt die Kennzahl unbestimmt.
 
 Quellen · [09-harness.md](09-harness.md) · [../AGENTS.md](../AGENTS.md) · [harness-v5.asm](harness-v5.asm)
+
+<a id="bp-safety-100-v2"></a>
+
+#### Harness v7 für validierte Sequenzen, v5 als historischer Vergleich
+
+[BP-SAFETY-100 v2](knowledge/safety/bp-safety-100-v2.md) · **Warnung · Übergreifend · documented**
+
+Nur auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 gilt Harness v7 mit einer Kernkopie für die 23 geprüften Quellstände. Vor dem Build release.py mit der konkreten ID prüfen. Andere Quellen, geänderte Kerne und weitere Ziele benötigen eine eigene Validierung. V5 dient dem historischen Vergleich. C-Gegenprobe mit diff = 0 und PASS bleibt Pflicht.
+
+Nach 100 Warmups unter Forbid() 100 Messungen durchführen. CCC per MOVEC mit dem Registernamen lesen. Im separaten PERF-Lauf CCC, IEP1/2/3, DCH, DCM, BPC und BPW erfassen. IPC ist die Summe der drei IEP geteilt durch CCC. Die Pipe-Anteile beziehen sich auf die IEP-Summe. Bei Nenner null bleibt die Kennzahl unbestimmt.
+
+V4 nur für aktive Hardwarearbeit einschalten. Nach dem Nutzungsblock auch bei Abbruch RAM bereinigen, Schreibzugriffe abschließen und über das bestätigte COM4-Relais ausschalten. Bei anderweitiger Nutzung oder unklarer Zuordnung zuerst klären.
+
+Quellen · [v7/migration/README.md](v7/migration/README.md) · [v7/release.json](v7/release.json) · [V4-OPERATIONS.md](V4-OPERATIONS.md) · [09-harness.md](09-harness.md) · [../AGENTS.md](../AGENTS.md) · [harness-v5.asm](harness-v5.asm)
 
 <a id="bp-safety-101-v1"></a>
 
@@ -7953,6 +7969,81 @@ V4 nur für aktive Hardwarearbeit einschalten. Nach dem Nutzungsblock auch bei A
 
 ~~~~
 
+<!-- file safety/bp-safety-100-v3.md 2654 ea3f4b34f9ec38e3e3a9480a51012dc44601f9646da91efa99ee13739a0ae175 -->
+~~~~markdown
+---
+title: Harness v7 für validierte Sequenzen, v5 als historischer Vergleich
+type: pitfall
+owner: Rudi7503
+status: reviewed
+origin: ai-assisted
+basis:
+- other
+components:
+- cpu-68080
+applies_to:
+  core: any
+  os:
+  - any
+  board:
+  - any
+tags:
+- core-change
+- migration
+- v7
+- harness
+- counters
+- warmup
+sources:
+- v7/migration/CORE-CHANGE.md
+- v7/migration/catalog.json
+- v7/migration/scalar.json
+- v7/migration/README.md
+- v7/release.json
+- V4-OPERATIONS.md
+- 09-harness.md
+- ../AGENTS.md
+- harness-v5.asm
+apollo68080db:
+  schema: 1
+  id: BP-SAFETY-100
+  version: 3
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+---
+
+# Harness v7 für validierte Sequenzen, v5 als historischer Vergleich
+
+**Warnung** · Methodik
+
+Nur auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 gilt Harness v7 mit einer Kernkopie für die 23 geprüften Quellstände. Vor dem Build release.py mit der konkreten ID prüfen. Andere Quellen, geänderte Kerne und weitere Ziele benötigen eine eigene Validierung. V5 dient dem historischen Vergleich. C-Gegenprobe mit diff = 0 und PASS bleibt Pflicht.
+
+Nach 100 Warmups unter Forbid() 100 Messungen durchführen. CCC per MOVEC mit dem Registernamen lesen. Im separaten PERF-Lauf CCC, IEP1/2/3, DCH, DCM, BPC und BPW erfassen. IPC ist die Summe der drei IEP geteilt durch CCC. Die Pipe-Anteile beziehen sich auf die IEP-Summe. Bei Nenner null bleibt die Kennzahl unbestimmt.
+
+V4 nur für aktive Hardwarearbeit einschalten. Nach dem Nutzungsblock auch bei Abbruch RAM bereinigen, Schreibzugriffe abschließen und über das bestätigte COM4-Relais ausschalten. Bei anderweitiger Nutzung oder unklarer Zuordnung zuerst klären.
+
+Vor jedem Core-Wechsel die skalaren Kontrollen auf dem alten und dem neuen Ziel getrennt prüfen. Der Standardrahmen setzt selbst AMMX LOAD ein. Selbst reine Integer-Sequenzen benötigen deshalb einen geeigneten Rahmen. Neue Profile übernehmen keine Freigaben aus 11350. Der Offline-Katalog umfasst 414 Quellen einschließlich der zusätzlichen Projektsequenzen. Ein Build oder eine historische ID ist kein Nachweis der Hardwarekompatibilität.
+
+## Quellen und Grenzen
+
+- [Core-Wechsel und Prüfumfang](../../v7/migration/CORE-CHANGE.md)
+- [Buildkatalog](../../v7/migration/catalog.json)
+- [Skalare Kontrollserie](../../v7/migration/scalar.json)
+
+- [Freigabeverfahren](../../v7/migration/README.md)
+- [Quellstände und Binärprüfsummen](../../v7/release.json)
+- [Abschalten](../../V4-OPERATIONS.md#abschalten)
+
+- [09-harness.md](../../09-harness.md)
+- [../AGENTS.md](../../../AGENTS.md)
+- [harness-v5.asm](../../harness-v5.asm)
+
+~~~~
+
 <!-- file safety/bp-safety-101-v1.md 1053 9f271a5ad94629a682301524e413e9bda662338b6d0aac6b3021a8080ce8922c -->
 ~~~~markdown
 ---
@@ -8600,4 +8691,4 @@ Ergänzende Quelle ist die lokale Sammlung 68080-best-practices.md vor der Migra
 
 </details>
 
-<!-- SHA256 4acbb71851488e613da32c6be43e04b91bda97faa67b7e2f5e37d2b5b37a096c -->
+<!-- SHA256 1f51241c23a560042dbb5218d0f00239c2fad685a427f5dffa54ac9efff817e6 -->

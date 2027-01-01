@@ -1,5 +1,7 @@
 # V7-Freigabe und Migration
 
+[Core-Wechsel, v7-Katalog und getrennte Hardwarefreigaben](CORE-CHANGE.md)
+
 **Geltungsbereich** · V4 Standalone, Core 11350, ApolloOS 9.5, 92 MHz,
 eine Kopie je Fenster. V5 bleibt der historische Vergleich. V6, zehnfach
 entrollte Fenster, andere Cores und neue oder geänderte Kerne erhalten

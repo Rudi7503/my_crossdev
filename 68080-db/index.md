@@ -1,5 +1,7 @@
 # Index aller Einträge
 
+[Core-Wechsel, v7-Katalog und getrennte Hardwarefreigaben](v7/migration/CORE-CHANGE.md)
+
 **Aktuell:** [V7 ×1 für 23 geprüfte Sequenzen, V5 als historischer Vergleich](v7/migration/README.md)
 
 [Harness v7, korrigierte Kontrollen und C-Vergleich auf Core 11350](v7/README.md)

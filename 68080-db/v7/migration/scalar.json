@@ -1,0 +1,81 @@
+{
+  "assembler": "e185b25bf76b74351666cf850d28601f4912cd6c92856a6689c1106659f3711a",
+  "controls": {
+    "EMPTY": {
+      "asm": "801fd65542709034fed207fc938fc08b958cca8d14c4e0082cbf58f3150196a3",
+      "image": "5939fb6a76afd3e81f8d39e684ce050ef0bfe302034733a437c064abc858a308",
+      "tag": "I7-EMPTY",
+      "hardware_validated": false
+    },
+    "ANTI-001": {
+      "asm": "ae163a0565500d2d65e4e5cf0ebe4cec3d7319d799f3473bc6eb349b063490f1",
+      "image": "5ce8f850e76fa8552acee32f38c31a20660470c8b555181f44daa1e45f0dff0f",
+      "tag": "I7-ANTI-001",
+      "hardware_validated": false,
+      "reference": "1b1f7433e9f3724d379100646e5503d7e4f16f36c1643b3dbfe13cbf3996deac"
+    },
+    "ANTI-002": {
+      "asm": "0c3f12fe834008a1990f04dac00e52fd274a69a4e0a70eaadbef8dfe592e8801",
+      "image": "e0748834c24832ca274a7acc7d3353f2181979390047675663f3ea5b00067eb5",
+      "tag": "I7-ANTI-002",
+      "hardware_validated": false,
+      "reference": "e884a08aafa54839bd197f799c429f28f24779c74bd11401916a351d84ef1029"
+    },
+    "ANTI-003": {
+      "asm": "7ebc0f45cc0d64246b361436fb4c7680e538c6e7ff794140a8fcd0fe0bf1522f",
+      "image": "eb27ff7f19ff8dc250f91183af317e548a8a81136bfd8bda9ab580e27e1bb3fa",
+      "tag": "I7-ANTI-003",
+      "hardware_validated": false,
+      "reference": "67b18a1bdc9b38ede198963e9d8bc951154d57ba3443bf39c48b416e7cee751f"
+    },
+    "BND-001": {
+      "asm": "adc0b88c114e50311cd52e86d4d3aa22e6c550cb5448dbd2b39617124df49fa3",
+      "image": "3199f6b5a358d1dbed0d139db09d7a5c74243a25784089d35bd5cefdcb73b55d",
+      "tag": "I7-BND-001",
+      "hardware_validated": false,
+      "reference": "e715ad5e7b22159e57ba338d2eb4c31323178e1a3b6ef414dadfa0e2a2b46e09"
+    },
+    "BND-003": {
+      "asm": "c0de902ec626fa2feea8a0913d22c0d7418da50b23fa600fc99d71df0a85eb0c",
+      "image": "be2c6d5ce7cc8f8dc3276fa2060e0dd44bb52d8f6cc7758b9b815a0650b827c4",
+      "tag": "I7-BND-003",
+      "hardware_validated": false,
+      "reference": "f391b7504c58f64dd4a65a4d8444c1dd9ffdb8a5710790bc73639e2bb6ba7e22"
+    },
+    "BND-005": {
+      "asm": "088e87fdfe11f67964120e1c5695c6f975fc6dadf371223d0f9af1729417d2a7",
+      "image": "68c516ae8be4a55cd81fd552fe1b0cea1a5162fe001ec1ad570b5667efc76787",
+      "tag": "I7-BND-005",
+      "hardware_validated": false,
+      "reference": "764ed15fcf1e54077e46e6e7c03c1aedffe6a298b4c6400793e85e36ed3618b9"
+    },
+    "FUS-001": {
+      "asm": "36dde4de7add2f2050d4872a0764a914bc3cce015a6ace7a0f88d046247f1db7",
+      "image": "eeb37e4f8d6e24a3543e22c4f4a3f566752a8009800f60df2a0433733ec157a2",
+      "tag": "I7-FUS-001",
+      "hardware_validated": false,
+      "reference": "7f9e36dbab61af90b1e2597ce8b56382958cf944ea3e0067b516682ef4aaeae4"
+    },
+    "FUS-002": {
+      "asm": "16043f5a83c5c200cb4aca921acd086e8cc0c29620ef95d211289658d80e0994",
+      "image": "6563cdf7e3b70563be34e1550ed3aba8537809e365ff0c859866062574dd1710",
+      "tag": "I7-FUS-002",
+      "hardware_validated": false,
+      "reference": "37dde60ae7b37f920fbe81437c2ae99e208f33f68a7f101e7fc250712fd2ca03"
+    },
+    "FUS-003": {
+      "asm": "583907e40b9195712473430f4309004fd68e8d9d39a78cd8822c395957a06f0e",
+      "image": "55a3900c1bae94c530a673df826cfcc6b22a4eab821cd5b963b2fbb536f1ee2b",
+      "tag": "I7-FUS-003",
+      "hardware_validated": false,
+      "reference": "1aa74ab9f2651d3ebc89f275a75e2b8b4faae522daac3870a0c468973c1c69c5"
+    },
+    "TIM-001": {
+      "asm": "43bb8a12ffa34d847e61c3631fee3a593ad515ef7e215b64bc5a157377733a34",
+      "image": "5c6f7ead2f158d9f394fc2e75c41e894c44fb6eb1cc1d56acca958c15ef74383",
+      "tag": "I7-TIM-001",
+      "hardware_validated": false,
+      "reference": "4922c6425d90726d19e8dfb1329bdb9e0e32c5bcfe1f7d12762139435768c081"
+    }
+  }
+}

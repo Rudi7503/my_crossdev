@@ -1,5 +1,7 @@
 # V4 Standalone · Bedienung und Fehlerdiagnose
 
+[Core-Wechsel, v7-Katalog und getrennte Hardwarefreigaben](v7/migration/CORE-CHANGE.md)
+
 Dieses Handbuch ergänzt die [verbindlichen Projektregeln](../AGENTS.md).
 Die folgenden Schritte gelten für die V4 Standalone. Alle Befehle laufen vom
 Repository-Stamm aus. Vor einem Eingriff Zielgerät und aktuellen Dialog prüfen.
