@@ -55,3 +55,30 @@ Sie empfahl PADDW und PSUBW und kennzeichnete das Beispiel als ungeprüft.
 
 Damit ist der automatische Abruf für diese Frage im eingerichteten
 Projekt belegt. Der Test umfasst keine Ausführung auf der V4.
+
+## Phase 11 – Zehn getrennte Desktop-Chats
+
+Jeder neue Projektchat erhielt eine kurze Fachfrage ohne Hinweis auf MCP,
+Artikel oder Datenbank. In allen zehn Verläufen sind eine Suche mit
+`in_force=true`, ein passender `kb_get` und die jeweilige ID in der
+Antwort belegt. Die Tabelle nennt den geprüften Kernpunkt pro Antwort.
+
+| Thema | Artikel | Kernpunkt | Dauer im ersten Anlauf |
+|---|---|---|---:|
+| C-ABI | BP-SAFETY-156 | A2 sichern und restaurieren | 15,175 s |
+| TOUCH | BP-MEM-002 | 12–15 Takte als Startwert, Vergleich ohne TOUCH | 21,573 s |
+| MOVE32 | BP-MEMORY-132 | 16 Bytes und beide Zeiger +16 auf Core 12900 | 14,730 s |
+| Wasser | BP-GRAPHICS-133 | W5a spart 23,37 % Wasserzeit gegenüber W2 | 25,363 s |
+| ASR | BP-TIM-001 | −3 durch 2 ergibt in C −1, per ASR −2 | 17,081 s |
+| MOVEM | BP-TIM-004 | Reihenfolge und Endzeiger gleich halten, Literaturwert separat prüfen | 20,928 s |
+| E-Register | BP-REG-001 | Nur eingeschränkt für skalare Arithmetik geeignet | unterbrochen |
+| 4×4-FPU | BP-FPU-104 | MAT-003 auf Core 11350 mit 184 statt theoretisch 118 Takten | unterbrochen |
+| Harness v5 | BP-SAFETY-100 | IPC aus IEP-Summe geteilt durch CCC | unterbrochen |
+| ADPCM | BP-SAFETY-152 | Core 12900, ASM-Initialisierung pro Task, Privilegien beachten | unterbrochen |
+
+Sechs Chats antworteten im ersten Anlauf. Vier erreichten das Nutzungslimit
+und wurden im selben Chat fortgesetzt. Beim Harness-Fall folgte eine
+Ergänzung, dass perf_report.py den IPC nicht selbst ausgibt.
+Die Zeiten stammen aus der Desktop-Rundendauer. Für fortgesetzte Chats
+wird keine durchgehende Laufzeit ausgewiesen. Diese Stichprobe prüft
+den Wissensabruf im eingerichteten Projekt ohne neue Hardwaremessungen.
