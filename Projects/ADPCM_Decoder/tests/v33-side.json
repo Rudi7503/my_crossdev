@@ -1,0 +1,22 @@
+{
+  "params": {
+    "feedbackLookahead": true,
+    "mix": 0.5,
+    "joins": 4,
+    "windowBack": 16,
+    "windowEnds": 4,
+    "extendWindow": true,
+    "diversity": 2,
+    "variableDepth": true,
+    "modelMode": "report"
+  },
+  "shape": 2,
+  "n": 8192,
+  "rate": 44100,
+  "node": "v24.19.0",
+  "browser": "159.0.8154.113",
+  "worker": "da42f884560c3c7419c75865efcbffd03172e425a750ff4bf2833051549f56df",
+  "test": "4f4d45378aaa1eb047a9407d9242e980444f2854c2fc641de6bc097705209927",
+  "timing": "single warmed screening, fixed order, separate preparation and verification",
+  "csvSHA256": "6223292776af779825a76d8e2e1c68e0354ea01ae8cd4412dd8a7229a74fcf88"
+}

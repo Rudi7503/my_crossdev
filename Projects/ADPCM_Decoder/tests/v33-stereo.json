@@ -1,0 +1,23 @@
+{
+  "frames": 4096,
+  "node": "v24.19.0",
+  "workers": [
+    "da42f884560c3c7419c75865efcbffd03172e425a750ff4bf2833051549f56df",
+    "b1eb15f560b9df6d0e47e9f913cb2f92ce99c538ae8acb13b7c24829084bfc17"
+  ],
+  "params": {
+    "feedbackLookahead": true,
+    "mix": 0.5,
+    "joins": 4,
+    "windowBack": 16,
+    "windowEnds": 4,
+    "extendWindow": true,
+    "diversity": 2,
+    "variableDepth": true,
+    "modelMode": "report"
+  },
+  "mode": "select",
+  "shape": 2,
+  "timing": "single warmed run, diagnostic only",
+  "csvSHA256": "dfcea00f237958420e5b938db8880e589115d9c12d790f81c4dbdcb930e4875e"
+}

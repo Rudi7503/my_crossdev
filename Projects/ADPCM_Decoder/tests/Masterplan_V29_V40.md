@@ -1,6 +1,6 @@
 # ADPX Studio – Masterplan V29 bis V40
 
-**Stand** · Alle 45 Entscheidungen sind bestätigt. [V32](../Encoder_V32.html) ergänzt die [V31-Bewertung](Quality_V31_Final.md) um eine optionale Wavelet-Nachsuche. Die [V32-Messungen](Quality_V32_Wavelets.md) zeigen geringe Änderungen bei 3 Bit und keinen verlässlichen Vorteil bei 2 Bit. [V32b](../Encoder_V32b.html) ergänzt abschaltbare Versuche für Bandbreite und einzelne Spitzen. Der [Vergleich in 18 Formaten](Quality_V32b.md) spricht dafür, die volle Bandbreite und unveränderte Spitzen als Standard beizubehalten. Die Kennungen E01–E45 beziehen sich auf die Entscheidungsrunden. Offene Kästchen kennzeichnen ausstehende Arbeiten, keine offenen Grundsatzfragen.
+**Stand** · Alle 45 Entscheidungen sind bestätigt. [V32](../Encoder_V32.html) ergänzt die [V31-Bewertung](Quality_V31_Final.md) um eine optionale Wavelet-Nachsuche. Die [V32-Messungen](Quality_V32_Wavelets.md) zeigen geringe Änderungen bei 3 Bit und keinen verlässlichen Vorteil bei 2 Bit. [V32b](../Encoder_V32b.html) ergänzt abschaltbare Versuche für Bandbreite und einzelne Spitzen. Der [Vergleich in 18 Formaten](Quality_V32b.md) spricht dafür, die volle Bandbreite und unveränderte Spitzen als Standard beizubehalten. [V33](Quality_V33.md) vergleicht Stereoformate, Pfadpaare und Eingriffe in die Stereobreite. V32b bleibt die Browserfassung. Die Kennungen E01–E45 beziehen sich auf die Entscheidungsrunden. Offene Kästchen kennzeichnen ausstehende Arbeiten, keine offenen Grundsatzfragen.
 
 **Ziel** · Die wahrgenommene Qualität bei gleicher Dateigröße verbessern, besonders bei 2 und 3 Bit. Zuerst wird die Suche verbessert. Danach folgen Wahrnehmungsmodell, Signalverarbeitung, Beschleunigung, Lernen und Bedienung. Der vorhandene Player muss die Dateien ohne Änderung dekodieren können.
 
@@ -167,9 +167,11 @@ Vor der Parameterabstimmung pro Format die V28-Referenz und Einstellungen festha
 
 ### Gemeinsame Stereo- und Hybridoptimierung
 
-- [ ] **E14** · Mehrere M/S-Pfadpaare im zurückgerechneten L/R-Signal bewerten. Erst mit wenigen Partnerpfaden starten und die Paarzahl nur an auffälligen Stellen erhöhen. Unterschiedliche Bitbreiten der Mitte und Seite bei Prognose, Shaping und Pfadbudget berücksichtigen.
-- [ ] **E25** · Als eigene Kandidaten tiefe Frequenzen stärker in der Mitte bündeln, maskierte Seitenanteile vorsichtig absenken und hochfrequente Seitenbänder getrennt behandeln. Stereobreite zeitlich glätten. Den unveränderten Stereokandidaten stets mitführen.
-- [ ] **Formatwahl** · Bei gleicher Nutzbitrate 3/3 L/R oder M/S gegen 4/2 M/S sowie 4/4 gegen 5/3 M/S messen. 3/2 mit fünf Bit pro Stereoframe separat behandeln. Eine feste Formatwahl darf die Automatik nicht überschreiben.
+[Versuche und Empfehlung](Quality_V33.md) · [Formatvergleich](v33-layouts.csv) · [Messwerte](v33-summary.csv). Die zusätzlichen Pfade brachten über vollständige Titel keinen stabilen Vorteil. Die Eingriffe ins Seitensignal blieben nach dem Kurztest im Labor.
+
+- [x] **E14** · Mehrere M/S-Pfadpaare im zurückgerechneten L/R-Signal bewerten. Erst mit wenigen Partnerpfaden starten und die Paarzahl nur an auffälligen Stellen erhöhen. Unterschiedliche Bitbreiten der Mitte und Seite bei Prognose, Shaping und Pfadbudget berücksichtigen.
+- [x] **E25** · Als eigene Kandidaten tiefe Frequenzen stärker in der Mitte bündeln, maskierte Seitenanteile vorsichtig absenken und hochfrequente Seitenbänder getrennt behandeln. Stereobreite zeitlich glätten. Den unveränderten Stereokandidaten stets mitführen.
+- [x] **Formatwahl** · Bei gleicher Nutzbitrate 3/3 L/R oder M/S gegen 4/2 M/S sowie 4/4 gegen 5/3 M/S messen. 3/2 mit fünf Bit pro Stereoframe separat behandeln. Eine feste Formatwahl darf die Automatik nicht überschreiben.
 
 **Abnahme** · Neben L/R-Fehler, Clipping und Kanalbalance auch Phasenlage, Kohärenz, Monosumme und Seitenenergie bei identischen, gegenphasigen und einseitigen Kanälen kontrollieren. Eine bessere Monosumme bei kollabierendem Stereobild reicht nicht aus.
 

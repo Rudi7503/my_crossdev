@@ -32,8 +32,8 @@ function worker(script){
 }
 const base={sampleRate:44100,weightPre:1,filterIndex:-1,auto:false,adaptive:true,targeted:true,beam:12,refine:3};
 const windowColumns='window_back,ends,no_gain,extended,extension_won,other_end,overlaps,refreshed,back16,back32,back64,back128,back256,verify_ms';
-const isAdvanced=configs=>configs.some(([v])=>(v==='30c'||v==='30r'||v===31||v===32));
-const hasWindows=configs=>configs.some(([v])=>v==='30b'||(v==='30c'||v==='30r'||v===31||v===32));
+const isAdvanced=configs=>configs.some(([v])=>(v==='30c'||v==='30r'||v===31||v===32||v==='32b'));
+const hasWindows=configs=>configs.some(([v])=>v==='30b'||(v==='30c'||v==='30r'||v===31||v===32||v==='32b'));
 function columns(version){
     const {psyHeader}=require('./all-modes.cjs');
     const header='source,mode,start,frames,variant,requested,shape,bytes,ms,realtime,snr_db,segment_db,lp_snr_db,band_distance_db,peak,ms_clips,verify'+psyHeader+
@@ -102,6 +102,9 @@ function run({a,b,name,stage,configs,scripts,part,jobs,full,version,screen},writ
                         }
                     }
                 }
+            }else if(version===33){
+                // Joint search may change every M/S depth. Mono and L/R must stay exact.
+                if(!o.useMS)for(const d of out.slice(1))assert.deepEqual(d.adpxFile,out[0].adpxFile);
             }else if(version===31){
                 assert.equal(out.length,2);
                 for(const [i,d] of out.entries()){
