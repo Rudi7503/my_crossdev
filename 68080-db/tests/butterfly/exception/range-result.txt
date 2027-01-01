@@ -1,0 +1,21 @@
+2027-01-01 V4 Standalone Core 11350 ApolloOS 9.5
+V4BflyRange SHA256 4e2d40da57bf0c96bf4588883ca191820682a6d4a34c7464ae8cd0a77c90050b
+
+Return code and stdout
+0
+FE098A1D vectors=266240 control=0 butterfly=0 cross=0 diff=0 PASS
+FE4BA41D vectors=266240 control=0 butterfly=0 cross=0 diff=0 PASS
+FE4D841D vectors=266240 control=0 butterfly=0 cross=0 diff=0 PASS
+FE4DE41D vectors=266240 control=0 butterfly=0 cross=0 diff=0 PASS
+
+COM3 115200 8N1
+START;BFLY-RANGE;dev
+BEFORE;FE098A1D
+PASS
+BEFORE;FE4BA41D
+PASS
+BEFORE;FE4D841D
+PASS
+BEFORE;FE4DE41D
+PASS
+DONE;BFLY-RANGE;dev

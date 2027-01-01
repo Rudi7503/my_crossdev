@@ -1,5 +1,5 @@
 format: 2
-digest: e2a244754b729f7ab6344635f5616bfc4cab04c35c851acf951c95afa96dd60e
+digest: 0edb61d5e744c883554adc0711414bde96d804b4ebf089301f7161e3ae656836
 articles:
 - id: BP-AMMX-120
   version: 1
@@ -459,6 +459,47 @@ articles:
   version: 2
   path: knowledge/ammx/bp-amx-011-v2.md
   sha256: fbe761549a30148ca3c78d2bd0fb754cbfa72b46fa975bea0eb7bb96c56a80df
+  selected: false
+  title: BFLYW auf Core 11350 gesperrt
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - butterfly
+  - privilege
+  - AMX-011
+  - bflyw
+  - paddw
+  - psubw
+  sources:
+  - tests/butterfly/README.md
+  - tests/butterfly/exception/function.txt
+  - measurements/v5-files/FFT-903.run01.log
+  - 03-ammx.md
+  - 13-fft.md
+  - 32-harness-v6-and-bfly.md
+  - 34-complete-harness-v6-reference.md
+  - ../AGENTS.md
+  - seq/AMX-011.i
+  components:
+  - cpu-68080
+  basis:
+  - other
+  in_force: false
+  disputed: true
+  safety: prohibited
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMX-011
+  version: 3
+  path: knowledge/ammx/bp-amx-011-v3.md
+  sha256: aae42edccc41d7ade7d0eb244f0823ca094ee05438044b9e62a7abef7f7afdf8
   selected: true
   title: BFLYW auf Core 11350 gesperrt
   status: reviewed
@@ -477,6 +518,7 @@ articles:
   - paddw
   - psubw
   sources:
+  - tests/butterfly/exception/range-result.txt
   - tests/butterfly/README.md
   - tests/butterfly/exception/function.txt
   - measurements/v5-files/FFT-903.run01.log

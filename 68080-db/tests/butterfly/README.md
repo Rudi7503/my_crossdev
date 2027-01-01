@@ -4,6 +4,32 @@ Zielprofil Core 11350, ApolloOS 9.5, User-Modus. Kein BFLYW ausführen.
 Die Regeln BP-AMX-011, BP-FPU-105 und BP-SAFETY-100 bleiben gültig.
 Für die A6000 mit Core 12900 folgt daraus keine Freigabe.
 
+## Grenzwerttest der vier Registerformen
+
+Am 01.01.2027 bestanden alle vier Registerformen auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 den separat genehmigten Funktionstest nach Setzen des Apollo-Bits. Bei 4.259.840 Wortpaarprüfungen stimmten Summe und Differenz bitgenau mit C und PADDW/PSUBW überein. Die frühere Privilege Violation bleibt ungeklärt. Die Ausnahme ist beendet.
+
+| BFLYW | Opcode | Wortpaare | Abweichungen |
+|---|---|---:|---:|
+| e1,e0,e2:e3 | FE098A1D | 1.064.960 | 0 |
+| e3,e2,e12:e13 | FE4BA41D | 1.064.960 | 0 |
+| e5,e0,e12:e13 | FE4D841D | 1.064.960 | 0 |
+| e5,e6,e12:e13 | FE4DE41D | 1.064.960 | 0 |
+
+Jede Form durchlief dieselben 262.144 Vierwortvektoren und 4.096 weitere
+Vektoren aus xorshift32 mit Startwert 0x68080113. Der systematische Teil
+paarte jeden 16-Bit-Wert in beiden Reihenfolgen mit 0, 1, 2, 32766, 32767,
+−32768, −32767 und −1. Die vier Wortpositionen hatten unterschiedliche
+Anker und um 21845 versetzte Laufwerte. C verglich jeweils die unteren
+16 Bit, etwa 32767 + 1 = 0x8000 und −32768 − 1 = 0x7FFF.
+Die Zielregister enthielten vorher das Komplement des erwarteten Werts.
+
+Die Gesamtzahl enthält Wiederholungen. Der Test deckt
+weder alle 2³² Eingangspaare noch überlappende Register oder Speicheroperanden
+ab. Er liefert keine neuen Taktwerte. Keine automatische Ausführung.
+
+[C-Referenz](exception/range.c) · [Registerbelegung](exception/range.s) ·
+[Ausgabe und UART](exception/range-result.txt)
+
 ## Einmalige Ausnahme am 1. Januar 2027 · FFT-903
 
 Auf der V4 Standalone mit Core 11350, PCR 1088/1, ApolloOS 9.5 und 92 MHz
