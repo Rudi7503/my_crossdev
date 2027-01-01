@@ -4,6 +4,42 @@ Zielprofil Core 11350, ApolloOS 9.5, User-Modus. Kein BFLYW ausführen.
 Die Regeln BP-AMX-011, BP-FPU-105 und BP-SAFETY-100 bleiben gültig.
 Für die A6000 mit Core 12900 folgt daraus keine Freigabe.
 
+## Messung am 1. Januar 2027
+
+V4 Standalone, ApolloOS 9.5, 92 MHz, Core 11350 laut ApolloControl
+und VCoreRev, PCR 1088/1. Beide vasm-2.0f-Builds wurden aus den
+eingecheckten Sequenzen reproduziert. Harness v5 lief unter Forbid mit
+100 Warmups und 100 Messungen pro Variante. In beiden Läufen stimmten
+alle 107 Zeilen über COM3 (115200, 8N1) und im Dateilog nach Umwandlung
+von CR CR LF in CR LF überein. Beide Logs bestanden tools/check_log.py.
+
+| Sequenz und Rohlog | Min / Mittel / Max in Takten | Baseline | PERF-IPC | Anton / Bruno / Cesar |
+|---|---:|---:|---:|---:|
+| [FFT-901](../../measurements/v5-files/FFT-901.run01.log) | 3 / 3 / 3 | 5 | 1,33 | 100 % / 0 % / 0 % |
+| [FFT-902](../../measurements/v5-files/FFT-902.run01.log) | 4 / 4 / 4 | 5 | 1,25 | 100 % / 0 % / 0 % |
+
+Die folgenden Summen stammen aus dem gesonderten PERF-Lauf mit je 100 Wiederholungen.
+
+| ID | CCC | IEP1 | IEP2 | IEP3 | DCH | DCM | BPC | BPW |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| FFT-901 | 300 | 400 | 0 | 0 | 0 | 0 | 0 | 0 |
+| FFT-902 | 400 | 500 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Das zusätzliche LOAD erhöht den Rohwert in diesem Aufbau um einen Takt.
+Die Einmal-Baseline übersteigt beide Messwerte und darf nicht abgezogen
+werden. IPC ist die IEP-Summe geteilt durch CCC. Die Zähler erfassen
+rechnerisch vier bzw. fünf Instruktionen für zwei bzw. drei Nutzbefehle.
+Das kurze Messfenster lässt somit keine verlässliche Aussage über die
+Superskalarität des Kerns zu. Bruno und Cesar zeigen keinen Beitrag.
+Aus DCH = DCM = 0 folgt keine Cache-Trefferquote. Bus- oder Pipeline-Stalls
+lassen sich damit weder belegen noch ausschließen.
+
+Die historischen v6-Rohwerte für die getrennte Addition und Subtraktion
+betragen 36 bzw. 46 Takte für zehn Durchläufe samt Schleife. Die Richtung
+des LOAD-Unterschieds stimmt überein. Die unterschiedlichen Messfenster
+erlauben keinen belastbaren Geschwindigkeitsvergleich mit BFLYW.
+Es wurden weder BFLYW ausgeführt noch FFT-Ergebnisse gegen C verifiziert.
+
 ## Fundstellen im Projekt
 
 Mit vasm 2.0f, Backend 2.8c, `-Fhunk -m68080 -L` ermittelte Codierungen.

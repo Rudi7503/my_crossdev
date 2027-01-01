@@ -96,7 +96,11 @@ Das Python-CLI [`Tools/amiga_tool.py`](../Tools/amiga_tool.py) steuert die V4 vo
 
 ## 3. Serielles Logging & UART-Framework (RS232)
 
-- **Hardware-Schnittstelle:** Port **`COM9`** (`USB-SERIAL CH340`), 115.200 Baud, 8N1.
+- **Hardware-Schnittstelle:** Port **`COM3`** (`USB-SERIAL CH340`, USB 1-5), 115.200 Baud, 8N1.
+  COM4 (USB 1-4) bleibt dem Relais vorbehalten. Nach einem Umbau vor dem
+  Messen eine eindeutige Testkennung über `C:Echo >SER:115200/8N1 V4-Testkennung`
+  senden und auf dem bereits geöffneten PC-Port vergleichen. Beim aktuellen
+  Aufbau kamen drei verschiedene Kennungen an. SER0: und SER1: blieben stumm.
 - **Framework-Dateien:**
   - [`uart_asm.s`](../Projects/Matrix_Mul/uart_asm.s): Schreibt direkt in Custom-Chip-Register `$dff030` (`SERDAT`) mit `$dff032` (`SERPER = 30`).
   - [`lifecycle.h`](../Projects/Matrix_Mul/lifecycle.h): Stellt Makros für Testläufe bereit:
@@ -104,7 +108,7 @@ Das Python-CLI [`Tools/amiga_tool.py`](../Tools/amiga_tool.py) steuert die V4 vo
     - `test_alive("prog", n)` → Sendet `ALIVE;prog;n\n` über UART und `printf`.
     - `TEST_DONE("prog")` → Sendet `DONE;prog;dev\n`.
 - **Seriellen Port auf dem Host abfragen:**
-  Vor oder während der Programmausführung den COM-Port öffnen (z. B. via Python `serial.Serial('COM9', 115200)` oder `Projects/ADPCM_Decoder/tests/serial_log.py`), damit Daten nicht im Hardware-FIFO verfallen.
+  Vor oder während der Programmausführung den COM-Port öffnen (z. B. via Python `serial.Serial('COM3', 115200)`), damit Daten nicht im Hardware-FIFO verfallen.
 
 ---
 

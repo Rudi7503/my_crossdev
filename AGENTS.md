@@ -20,8 +20,8 @@
 Für die V4 Standalone gelten Core 11350, ApolloOS 9.5 und `192.168.178.50` als
 Ausgangsprofil. Tatsächliches Ziel vor dem Zugriff prüfen. Vor Hardwaretests das
 [V4-Handbuch](68080-db/V4-OPERATIONS.md) mit ACP, ASH, amiagent, UART und
-Störungsbehebung lesen. COM9 vor oder während des Laufs mit 115200 Baud, 8N1
-öffnen. Temporäre Testprogramme und Screenshots nach dem Test von `RAM:` entfernen.
+Störungsbehebung lesen. COM3 vor oder während des Laufs mit 115200 Baud, 8N1
+öffnen. COM4 ist das Relais. Temporäre Testprogramme und Screenshots nach dem Test von `RAM:` entfernen.
 
 ## Compiler, ABI und Prüfung vor jedem Upload und Lauf
 
