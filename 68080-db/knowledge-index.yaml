@@ -1,5 +1,5 @@
 format: 2
-digest: 1a03c3a874ad3c8058c42e95e8d09b8dea6dc9b16bfe8545af21de06f4ac2aaf
+digest: 771f54f3b0b772baa5e843e4eaa3eb99fa361857fd40856d2c0da83ba27f8878
 articles:
 - id: BP-AMMX-120
   version: 1
@@ -3698,6 +3698,47 @@ articles:
   version: 3
   path: knowledge/safety/bp-safety-100-v3.md
   sha256: ea3f4b34f9ec38e3e3a9480a51012dc44601f9646da91efa99ee13739a0ae175
+  selected: false
+  title: Harness v7 für validierte Sequenzen, v5 als historischer Vergleich
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: any
+    os:
+    - any
+    board:
+    - any
+  tags:
+  - core-change
+  - migration
+  - v7
+  - harness
+  - counters
+  - warmup
+  sources:
+  - v7/migration/CORE-CHANGE.md
+  - v7/migration/catalog.json
+  - v7/migration/scalar.json
+  - v7/migration/README.md
+  - v7/release.json
+  - V4-OPERATIONS.md
+  - 09-harness.md
+  - ../AGENTS.md
+  - harness-v5.asm
+  components:
+  - cpu-68080
+  basis:
+  - other
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-SAFETY-100
+  version: 4
+  path: knowledge/safety/bp-safety-100-v4.md
+  sha256: 7bd1b82f6d9f5290e39b98f6d2aade34a2453ca1cc069f75adf43a515e4f17a2
   selected: true
   title: Harness v7 für validierte Sequenzen, v5 als historischer Vergleich
   status: reviewed
@@ -3716,6 +3757,8 @@ articles:
   - counters
   - warmup
   sources:
+  - v7/migration/reviewed.json
+  - v7/migration/11350-20270102.md
   - v7/migration/CORE-CHANGE.md
   - v7/migration/catalog.json
   - v7/migration/scalar.json

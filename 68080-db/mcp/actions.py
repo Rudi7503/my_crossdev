@@ -204,7 +204,7 @@ def released_v7(root, ident):
     item = json.loads(checked(root, registry).read_text(encoding="utf-8")).get(ident)
     if not item:
         return None
-    require(item["tag"] in ("H701"+ident, "X7"+ident), "Unexpected v7 tag")
+    require(item["tag"] in ("H701"+ident, "X7"+ident, "M7"+ident), "Unexpected v7 tag")
     require(item["path"] in ("seq/"+ident+".i", "tests/butterfly/seq/"+ident+".i"),
             "Unexpected v7 source")
     raw = checked(root, root / item["path"]).read_bytes().replace(b"\r\n", b"\n")
@@ -212,10 +212,26 @@ def released_v7(root, ident):
     return item
 
 
-@tool("kb_sequence", "Read assembly source by sequence ID (e.g. FUS-001), without executing it.",
-      {"id": STRING, "harness": dict(STRING, enum=["v5", "v6", "v7"])}, ["id"])
-def sequence(root, id, harness=None):
+@tool("kb_sequence", "Read source by ID or use catalog_only=true for v7 metadata including unreleased projects. No execution.",
+      {"id": STRING, "harness": dict(STRING, enum=["v5", "v6", "v7"]),
+       "catalog_only": {"type": "boolean", "default": False}}, ["id"])
+def sequence(root, id, harness=None, catalog_only=False):
     ident = code_id(id)
+    if catalog_only:
+        require(harness in (None, "v7"), "Catalog covers v7 only")
+        def read(name):
+            path = checked(root, root / "v7" / name)
+            return json.loads(path.read_text(encoding="utf-8"))
+        record = read("migration/catalog.json")["records"].get(ident)
+        require(record, "Unknown catalog ID")
+        held = read("migration/reviewed.json")["held"].get(ident)
+        item = released_v7(root, ident)
+        state = "released" if item else "counter-review" if held else record["stage"]
+        return dict(id=ident, state=state, review_reason=held, warning=caution(ident),
+                    board="v4-standalone", core=11350, os="ApolloOS 9.5", mhz=92,
+                    copies=1, execution_authorized=False, source=record["path"],
+                    source_sha256_lf=record["source"], binary_sha256=record["binary"],
+                    checks=record["checks"], legacy_ops=record["legacy_ops"])
     sources = []
     locations = ["seq", "seq-v6", "tests/butterfly/seq"]
     if harness == "v7":
@@ -252,18 +268,31 @@ def counters(path):
                 pipe_percent=[100 * x / total if total else None for x in pipes])
 
 
-@tool("kb_measurements", "Read existing v5/v6 and released v7 x1 logs by sequence ID, including all PERF counters. No hardware runs.",
+@tool("kb_measurements", "Read existing v5/v6 and released v7 x1 logs (include_experimental also shows held M7 results) by sequence ID, including all PERF counters. No hardware runs.",
       {"id": STRING, "core": NUMBER, "run": dict(NUMBER, maximum=99),
+       "include_experimental": {"type": "boolean", "default": False},
        "harness": dict(STRING, enum=["v5", "v6", "v7"])}, ["id"])
-def measurements(root, id, core=None, run=None, harness=None):
+def measurements(root, id, core=None, run=None, harness=None, include_experimental=False):
     ident = code_id(id)
     rows, rejected = [], []
     if harness in (None, "v7") and core in (None, 11350):
         item = released_v7(root, ident)
-        if item:
-            prefix = item["tag"]
+        reason = None
+        if not item and include_experimental:
+            review = root / "v7/migration/reviewed.json"
+            if review.is_file():
+                reason = json.loads(checked(root, review).read_text())["held"].get(ident)
+        if item or reason:
+            prefix = item["tag"] if item else "M7"+ident
             folder = "v7/results" if prefix.startswith("H701") else "v7/extended/results"
-            for directory in (root / folder, root / "measurements/v7-files"):
+            if prefix.startswith("M7"):
+                folder = item["evidence"] if item else "measurements/v7-files/11350-20270102"
+                require(folder in ("measurements/v7-files/11350-20270102",
+                                   "measurements/v7-files/11350-20270102-scalar18"), "Invalid capture")
+            directories = [root / folder]
+            if item:
+                directories.append(root / "measurements/v7-files")
+            for directory in directories:
                 for path in sorted(directory.glob(prefix+".run[0-9][0-9].log")):
                     if run and int(path.stem[-2:]) != run:
                         continue
@@ -273,7 +302,8 @@ def measurements(root, id, core=None, run=None, harness=None):
                         require(row["id"] == prefix and row["pcr_revision_vcore"] ==
                                 ("1088", "1", "11350"), "Wrong v7 tag or target")
                         rows.append(dict(row, id=ident, tag=prefix, path=relative,
-                                         core=11350, harness="v7", copies=1))
+                                         core=11350, harness="v7", copies=1,
+                                         experimental=bool(reason), review_reason=reason))
                     except (ValueError, OSError) as exc:
                         rejected.append(dict(path=relative, reason=str(exc)))
     locations = [(p, "v5", int(p.parent.name[5:])) for p in (root / "cores").glob("core-*/logs")

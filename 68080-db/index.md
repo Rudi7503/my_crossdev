@@ -1,10 +1,12 @@
 # Index aller Einträge
 
+[Core 11350 · weitere 18 C-Prüfungen und 72 Messläufe](v7/migration/scalar18.md)
+
 [Core 11350 · 46 C-Gegenproben und 188 v7-Messläufe](v7/migration/11350-20270102.md)
 
 [Core-Wechsel, v7-Katalog und getrennte Hardwarefreigaben](v7/migration/CORE-CHANGE.md)
 
-**Aktuell:** [V7 ×1 für 23 geprüfte Sequenzen, V5 als historischer Vergleich](v7/migration/README.md)
+**Aktuell:** [V7 ×1 für einzeln geprüfte Sequenzen, V5 als historischer Vergleich](v7/migration/README.md)
 
 [Harness v7, korrigierte Kontrollen und C-Vergleich auf Core 11350](v7/README.md)
 

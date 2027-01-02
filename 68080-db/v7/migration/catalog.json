@@ -1277,9 +1277,9 @@
       "path": "seq/HUR-030.i",
       "source": "87739c5c378c8b30626970d59267c01c93864756aa91324391e498c4fd4e25b9",
       "tag": "M7HUR-030",
-      "asm": "ad086c606fd8660d53bdc5f9a67fec97cecd71dbcb7db158de75958d929c0d2d",
-      "binary": "d3c62b250ce094d31197bb6f87aa5a3b944b70eddc7bdc41cfda1b1a7c544e68",
-      "bytes": 4396,
+      "asm": "b173e31ff034c552379e6d63bf01ab4ef34252a42af1e33b4b63254205f28af0",
+      "binary": "f7071105e9d16002001b46379acea7f4db32597bbbd985699539cb56af4d3617",
+      "bytes": 4428,
       "legacy_ops": [],
       "checks": [
         "stride"
@@ -1874,9 +1874,9 @@
       "path": "seq/HUR-065.i",
       "source": "5cd7d448e85b81ad9acffa447d3b63bc05304d42836ffba3885a2e62f3624c2d",
       "tag": "M7HUR-065",
-      "asm": "2826b22da2916e8262fa269343efb514e601fd30982aa175abc41019082baf8b",
-      "binary": "9f328807f2c24398e4f4591af1880e8c2156a72a6d635c494d1be139717edf0c",
-      "bytes": 4460,
+      "asm": "65646a6b46c8e90cbf92bba1b0ef093790c38ba0b734049507cf256a6a70847c",
+      "binary": "1fa5d09c91227a9350b361ab9a8f954899a25803de8a9e20beeb00dc8eaa45f6",
+      "bytes": 4492,
       "legacy_ops": [],
       "checks": [
         "stride"

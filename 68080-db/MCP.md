@@ -100,3 +100,9 @@ Die Tests starten einen STDIO-Kindprozess und einen kurzlebigen HTTP-Server auf
 einem freien lokalen Port. Schreibtests verwenden ein temporäres Verzeichnis.
 Eine Registrierung im KI-Client und ein Test in einer neuen Sitzung sind
 separate Schritte.
+
+## Experimentelle v7-Daten
+
+Mit `kb_measurements(id="MEM-004", harness="v7", core=11350, include_experimental=true)` sind auch zurückgestellte M7-Messungen abrufbar. `experimental` und `review_reason` kennzeichnen sie. Die Ausführungsfreigabe bleibt getrennt.
+
+Für alle 414 IDs liefert `kb_sequence(id="BLT-006", catalog_only=true)` Status, Quellpfad, Prüfsummen, Register- und ISA-Hinweise für das V4-Basisprofil. Diese Abfrage liest keine fremden Projektdateien und erteilt keine Ausführungsfreigabe.

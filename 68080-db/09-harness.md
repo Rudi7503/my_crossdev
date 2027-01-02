@@ -1,6 +1,6 @@
 > **Historischer Stand vom 2026-10-30:** Damals galt ausschließlich **Harness v5**. Die alten v1–v4-Daten und Nicht-v5-Artefakte wurden aus dem Arbeitsbestand entfernt. Die historischen Abschnitte unten dokumentieren nur noch die Entwicklung, nicht den aktuellen Messbestand.
 
-**Aktuell:** [V7 ×1 für 23 geprüfte Sequenzen, V5 als historischer Vergleich](v7/migration/README.md)
+**Aktuell:** [V7 ×1 für einzeln geprüfte Sequenzen, V5 als historischer Vergleich](v7/migration/README.md)
 
 [Harness v7, korrigierte Kontrollen und C-Vergleich auf Core 11350](v7/README.md)
 

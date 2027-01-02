@@ -14,12 +14,13 @@ und Prüfstufe gespeichert. Das Assemblieren prüft keine Laufzeitsemantik.
 
 | Stufe für V4 Standalone, 11350, ApolloOS 9.5, 92 MHz | Anzahl |
 |---|---:|
-| Für v7 ×1 freigegeben und bytegleich nachgebaut | 23 |
-| C-Test und Messung abgeschlossen, Einzelprüfung offen | 36 |
-| Weitere Referenzfälle zu implementieren | 79 |
+| Für v7 ×1 freigegeben und bytegleich nachgebaut | 71 |
+| C-Test und Messung abgeschlossen, Zähler oder Zuordnung offen | 6 |
+| Weitere Referenzfälle zu implementieren | 61 |
 | Gesonderte technische Prüfung nötig | 173 |
 | Zusätzliche historische Projektquellen zu überprüfen | 103 |
 
+[Weitere 18 Einzelprüfungen](scalar18.md) ergänzen den ersten Block.
 Die 36 stammen aus den früheren Gruppen 109 und 179 (30 bzw. 6).
 Bei FFT-005 und HUR-006 stellt der Kandidat vor jedem Fenster die
 veränderlichen Eingaben wieder her. Prüfschritte vor einer Erweiterung
@@ -90,7 +91,7 @@ python3 -B -X utf8 next_core.py --vasm ../../../Compilers/vasm-2.0f/bin/vasmm68k
 ```
 
 Der Katalogbuild erzeugt die Binärdateien temporär. Mit `--out` bleiben
-die 23 geprüften und 36 experimentellen Images in getrennten Verzeichnissen.
+die 71 geprüften und 6 experimentellen Images in getrennten Verzeichnissen.
 Die skalare Vorprüfung exportiert standardmäßig nur Listings und ASM zur Prüfung.
 Nach der Prüfung dient `--export-reviewed <Verzeichnis>` zusammen mit
 `--vasm` und `--cc` zum lokalen Export. Assembler, Messprogramme und
@@ -111,3 +112,19 @@ in Takten je Fenster. Abweichende Boards, Takte, OS-Versionen, fehlende
 Core-Felder und gemischte Serien werden zurückgewiesen. Die Zuordnung
 der Images ist vom Aufzeichner zu bestätigen. Alle Zahlen der automatischen
 Vergleichstests sind synthetisch und keine Gerätemessungen.
+
+## Weitere Grenzen nach der Messung am 2. Januar 2027
+
+Die Freigabe hat keine feste Anzahl. Maßgeblich sind [Register](../release.json)
+und [Belege](reviewed.json). Die ursprüngliche Stufe in catalog.json ist ein
+historischer Eingangswert. Für den aktuellen Stand plan(BASE) oder
+kb_sequence mit catalog_only=true verwenden.
+
+Die 61 noch fehlenden Referenzen nutzen E-Register. 13 berühren auch A4.
+Der skalare Prüfer allein deckt diese Register nicht ab. Unter 173 gesondert
+zu prüfenden Quellen finden sich 100 mit Makroexpansion, 102 mit Kontrollfluss,
+32 mit anderem Core und 15 mit reservierten Registern. Die Gruppen überlappen.
+FFT-003, FFT-004 und FFT-006 enthalten BFLYW und bleiben auf 11350 gesperrt.
+Von den 103 Projektquellen haben 84 E-Register-Hinweise und 23 schreiben
+potenziell Eingabedaten. Die Zuordnung zu einer historischen ID genügt nicht.
+W3-T16 erfordert die korrigierte Quelle und neue Messungen.

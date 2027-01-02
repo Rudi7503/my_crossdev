@@ -1,6 +1,8 @@
 """Emit only v7 x1 programs that match the verified hardware binaries."""
 from pathlib import Path
 import argparse
+import json
+from catalog import candidate, HERE
 import subprocess
 import tempfile
 from screen import DB, approved, generate, digest
@@ -18,7 +20,12 @@ def build(out, vasm, ident=None):
             exe=Path(work)/tag
             listing=Path(work)/(tag+'.lst')
             source=(DB/record['path']).read_text(encoding='utf8')
-            asm.write_text(generate('7',1,source.strip(),tag),encoding='utf8')
+            if tag.startswith('M7'):
+                batch=json.loads((HERE/'batch.json').read_text())
+                code=candidate(tag[2:],source,tag,batch)
+            else:
+                code=generate('7',1,source.strip(),tag)
+            asm.write_text(code,encoding='utf8')
             subprocess.run([vasm,'-quiet','-m68080','-Fhunkexe','-L',listing,'-o',exe,asm],
                            check=True)
             if digest(exe)!=record['sha256_binary']:

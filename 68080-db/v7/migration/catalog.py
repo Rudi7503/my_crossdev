@@ -65,6 +65,18 @@ def candidate(k,src,tag,batch):
         move.l  #$00000001,(a1)
 '''
             asm=asm.replace('        lea     scratch_e,a4\n','        lea     scratch_e,a4\n'+seed)
+    if k in ('HUR-030','HUR-065'):
+        marker='        lea     scratch_e,a4\n'
+        if asm.count(marker)!=1:
+            raise ValueError('seed')
+        asm=asm.replace(marker,marker+'''\
+; Register | role
+; A1 | reset 16 bytes of read-modify-write input before every window
+        move.l  #$13572468,(a1)
+        move.l  #$deadbeef,4(a1)
+        move.l  #$a55a55aa,8(a1)
+        move.l  #$87654321,12(a1)
+''')
     return asm
 
 
@@ -84,7 +96,7 @@ def build(vasm,out=None):
             src=(DB/path).read_text(encoding='utf8')
             live=current.get(k)
             tag=live['tag'] if live else 'M7'+k
-            asm=generate('7',1,src.strip(),tag) if live else candidate(k,src,tag,batch)
+            asm=generate('7',1,src.strip(),tag) if live and not tag.startswith('M7') else candidate(k,src,tag,batch)
             if re.search(r'(?im)^\s*(include|incbin|output|section|org)\b',src):
                 raise ValueError('External directive: '+k)
             f=work/'unit.asm'
@@ -127,7 +139,7 @@ def load():
         record=records[k]
         src=(DB/row['path']).read_text(encoding='utf8')
         tag=current[k]['tag'] if k in current else 'M7'+k
-        code=generate('7',1,src.strip(),tag) if k in current else candidate(k,src,tag,batch)
+        code=generate('7',1,src.strip(),tag) if k in current and not tag.startswith('M7') else candidate(k,src,tag,batch)
         if (row['sha256_lf']!=record['source'] or row['path']!=record['path']
             or record['tag']!=tag or text_hash(code)!=record['asm']
             or (k in current and current[k]['sha256_binary']!=record['binary'])):
@@ -150,7 +162,7 @@ def plan(target,records=None):
         elif k in live:
             state='released'
         elif k in batch:
-            state='reference-built'
+            state='counter-review'
         else:
             state=item['stage']
         result[k]=dict(state=state,sha256_lf=item['source'],checks=item['checks'],

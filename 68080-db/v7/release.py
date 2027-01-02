@@ -10,6 +10,8 @@ sys.path.insert(0,str(HERE/'extended'))
 from matrix import CASES, DB, text_hash
 from review import analyze
 from validation import compare
+sys.path.insert(0,str(DB/'tools'))
+from migration.capture import audit
 
 IDS = tuple(CASES) + ('FFT-901','FFT-902','DCT-011')
 
@@ -40,6 +42,12 @@ def approved(board='v4-standalone',core=11350,os='ApolloOS 9.5',copies=1):
                        sha256_lf=text_hash(path.read_text(encoding='utf8')),
                        tag=tag,sha256_binary=data['sha256'],
                        evidence=root.relative_to(DB).as_posix())
+    evidence=audit()
+    if evidence!=json.loads((HERE/'migration/reviewed.json').read_text()):
+        raise ValueError('V4 capture changed')
+    if result.keys() & evidence['qualified'].keys():
+        raise ValueError('Duplicate release ID')
+    result.update(evidence['qualified'])
     locked=json.loads((HERE/'release.json').read_text())
     if result!=locked:
         raise ValueError('Release differs from reviewed sources or binaries')

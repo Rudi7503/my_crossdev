@@ -65,7 +65,7 @@ def classify(path, flags, lines):
 
 
 def scan(asm):
-    known=approved()
+    known={k:v for k,v in approved().items() if not v['tag'].startswith('M7')}  # original screen snapshot
     with tempfile.TemporaryDirectory() as work:
         tmp=Path(work)
         for path,group,flags,sha in inventory():

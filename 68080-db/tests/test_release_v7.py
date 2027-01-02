@@ -16,7 +16,13 @@ from matrix import source, text_hash
 class ReleaseTests(unittest.TestCase):
     def test_scope_and_mcp(self):
         items=approved()
-        self.assertEqual(len(items),23)
+        review=json.loads((DB/'v7/migration/reviewed.json').read_text())
+        self.assertEqual(set(items),set(IDS)|set(review['qualified']))
+        for ident in review['held']:
+            self.assertNotIn(ident,items)
+            rows=call('kb_measurements',dict(id=ident,harness='v7',include_experimental=True))
+            self.assertEqual(len(rows['measurements']),4)
+            self.assertTrue(all(x['experimental'] for x in rows['measurements']))
         for k,r in items.items():
             src=call('kb_sequence',dict(id=k,harness='v7'))
             self.assertEqual(src['sources'][0]['path'],r['path'])
@@ -30,6 +36,16 @@ class ReleaseTests(unittest.TestCase):
                 approved(**scope)
         for k,c in [('FFT-901',12900),('AMX-009',11350)]:
             self.assertFalse(call('kb_measurements',dict(id=k,harness='v7',core=c))['measurements'])
+
+    def test_catalog_only(self):
+        for k,state in [('DCT-002','released'),('MEM-004','counter-review'),
+                        ('BLT-006','project-review'),('FFT-003','review')]:
+            row=call('kb_sequence',dict(id=k,catalog_only=True))
+            self.assertEqual(row['state'],state)
+            self.assertFalse(row['execution_authorized'])
+            self.assertNotIn('text',row)
+        with self.assertRaises(ValueError):
+            call('kb_sequence',dict(id='BLT-006',harness='v7'))
 
     def test_inventory(self):
         with (DB/'v7/migration/screen.csv').open(encoding='utf8') as fp:

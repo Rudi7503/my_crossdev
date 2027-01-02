@@ -1,6 +1,6 @@
 # Harness v7 · Vergleich auf der V4 Standalone
 
-**Aktuell:** [V7 ×1 für 23 geprüfte Sequenzen, V5 als historischer Vergleich](migration/README.md)
+**Aktuell:** [V7 ×1 für einzeln geprüfte Sequenzen, V5 als historischer Vergleich](migration/README.md)
 
 [Erweiterter Vergleich von 20 Kernen, Inventar und MPEG-Gegenprobe](extended/README.md)
 

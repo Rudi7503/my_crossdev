@@ -42,8 +42,8 @@ class CoreChange(unittest.TestCase):
     def test_inventory(self):
         rows=plan(BASE,self.records)
         self.assertEqual(len(rows['cases']),414)
-        self.assertEqual(rows['counts']['released'],23)
-        self.assertEqual(rows['counts']['reference-built'],36)
+        self.assertEqual(rows['counts']['released'],len(json.loads((DB/'v7/release.json').read_text())))
+        self.assertEqual(rows['counts']['counter-review'],len(json.loads((HERE/'reviewed.json').read_text())['held']))
         self.assertEqual(rows['counts']['project-review'],103)
         self.assertNotIn('FFT-903',self.records)
         self.assertEqual(len({x['tag'] for x in self.records.values()}),len(self.records))

@@ -1,5 +1,7 @@
 # V7-Freigabe und Migration
 
+[Core 11350 · weitere 18 C-Prüfungen und 72 Messläufe](scalar18.md)
+
 [Core 11350 · 46 C-Gegenproben und 188 v7-Messläufe](11350-20270102.md)
 
 [Core-Wechsel, v7-Katalog und getrennte Hardwarefreigaben](CORE-CHANGE.md)
@@ -7,8 +9,8 @@
 **Geltungsbereich** · V4 Standalone, Core 11350, ApolloOS 9.5, 92 MHz,
 eine Kopie je Fenster. V5 bleibt der historische Vergleich. V6, zehnfach
 entrollte Fenster, andere Cores und neue oder geänderte Kerne erhalten
-keine automatische Freigabe. Die [23 freigegebenen Stände](../release.json)
-sind über Quell- und Binärprüfsummen gebunden. Die Liste enthält 20 Fälle
+keine automatische Freigabe. Die [freigegebenen Stände](../release.json)
+sind über Quell- und Binärprüfsummen gebunden. Die Liste enthält zusätzlich [48 einzeln geprüfte Fälle](reviewed.json). Die ursprüngliche Gruppe umfasst 20 Fälle
 aus dem [erweiterten Vergleich](../extended/README.md) und FFT-901,
 FFT-902 sowie DCT-011 aus dem [ersten Versuch](../README.md).
 Freigegeben ist die Messmethode für diese Mikrotests. Eine Optimierung
@@ -30,14 +32,14 @@ Ziel, Rohmediane und Zählerprüfung. Abweichende Profile mit `--board`,
 `--core`, `--os`, `--copies` werden abgewiesen. Das ist keine automatische
 Identifikation eines angeschlossenen Rechners. build_released.py gibt
 erst nach erfolgreichem Binärvergleich das jeweilige Programm samt Listing
-aus. Mit vasm 2.0f waren alle 23 Builds bytegleich zu den gemessenen
+aus. Mit vasm 2.0f waren alle 71 Builds bytegleich zu den gemessenen
 Programmen. Vor dem Einsatz tatsächliches Gerät und Listing prüfen.
 Für neue Läufe die Tags aus der Liste beibehalten, Logs getrennt in
 `measurements/v7-files` sichern und auf freie Laufnummern achten.
 Für die KB stehen `kb_sequence` und `kb_measurements` mit `harness="v7"`
 bereit. Beispiele und Einschränkungen stehen in [MCP.md](../../MCP.md).
 
-## Ergebnisse der Offline-Prüfung
+## Ergebnisse der ursprünglichen Offline-Prüfung (vor Einzelprüfung)
 
 [screen.csv](screen.csv) enthält den Pfad, die bisherige Gruppe, die neue
 Einordnung, den Assemblerstatus, die Anzahl nichtleerer Codezeilen,
