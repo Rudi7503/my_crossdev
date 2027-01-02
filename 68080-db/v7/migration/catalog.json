@@ -60,9 +60,9 @@
       "path": "seq/AMX-004.i",
       "source": "cb87d60ee9689065372e59412336e9f13c599d8ba807b8fe5cfcba01a3879edd",
       "tag": "M7AMX-004",
-      "asm": "e1fd79665ef376a65817e82a99edc2c82292f5b51dbc47cff33c61a59c6df630",
-      "binary": "e3ff5f7fe2dcba549100413a0f2e15321e1915ee509abe01417731ace66364fc",
-      "bytes": 4292,
+      "asm": "5f7562d4cb51e2c38615c7079f1fbbb982913459e88b353a8279ef3eebe56ed4",
+      "binary": "5c92faa99341e8b3af0376974c65682f54ba37693f7066441e50306be4392fbd",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "pcmpgtb",
@@ -79,9 +79,9 @@
       "path": "seq/AMX-005.i",
       "source": "b0dc2b50e20aa1dd64741cee46b3f650fcd4046be25af367bea783a03f0d69db",
       "tag": "M7AMX-005",
-      "asm": "e11ff01be1bd596f1d054bd3cb3ece2327c03f68f9c17d8c43baf6bd1ba908a3",
-      "binary": "77f32c6fdf1954f9d332fac171a2b427fe8659ed876b6a1d89f718862ea44818",
-      "bytes": 4268,
+      "asm": "308b0abb58eac90a38359effc442986d269109a0e46e1991fbe1dcbaf48ebb97",
+      "binary": "f04dcc151b29df85148b3c50738eef4e158db50db403c2ede0abc09b14901235",
+      "bytes": 6936,
       "legacy_ops": [
         "load",
         "store"
@@ -96,9 +96,9 @@
       "path": "seq/AMX-006.i",
       "source": "99b466e026be3730fd4325f7cb546a75e3659185d7e2ff17593306a5fe24aea7",
       "tag": "M7AMX-006",
-      "asm": "f88ae9ba39658cb6c3df11702130a7b9690d0f2af54f1d792639763972101111",
-      "binary": "d8abfe604dcfd394d6115d437a1c489cee77ba45cc7ba04f7e8573ee210b4e3a",
-      "bytes": 4276,
+      "asm": "81ada8e81df8ab5bff92b283fc05ccafa9ef06f8b26b541deb8d7a75882f834d",
+      "binary": "c550d533c21d4c5304bc8e036930680b7ae60c7b712ab58224ffbe976b9a4848",
+      "bytes": 6944,
       "legacy_ops": [
         "load",
         "store"
@@ -131,9 +131,9 @@
       "path": "seq/AMX-008.i",
       "source": "e897a9f2dd894426963b77d43f92ea82c99b3ca98d4fdc7752e1575d0f957c83",
       "tag": "M7AMX-008",
-      "asm": "e9a535a247dfc7828218b715f306a983a2815daa6f304c281d53e9b678730885",
-      "binary": "d281e8fce722e480f2b905cef947779b96faeec19655cc46f908d49c2c485046",
-      "bytes": 4292,
+      "asm": "e1176d1ac127b1c1d93c999218d1bc24adf2d0ff9147d83e53e17903911321a2",
+      "binary": "331dfdc65bc13f17b1fdebf429c7f9f2d760a4424e2a84f6b7668f7dd01454ba",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "pcmpgtw",
@@ -164,9 +164,9 @@
       "path": "seq/AMX-010.i",
       "source": "54ab0f2b898edbf889fae27d7137b0ab3f18912233fdc9c90674f90aad6eb1a5",
       "tag": "M7AMX-010",
-      "asm": "191744c0cd44253170e811991333150b236fe685e6b505b59f80a30270c091d8",
-      "binary": "8e1ec26aad94a254252d2e49759a07c22c87dfeb2ff2b5fc87c3985be9be1872",
-      "bytes": 4284,
+      "asm": "a50c2a42aa18e6f8e40421ab6b297fd6f4d3d244100bcc4802247f3d1a8d849c",
+      "binary": "7cb7b8e0983030e757bf572df969872885f9cc3bb0946f1ffbb9cf973d826b5f",
+      "bytes": 6952,
       "legacy_ops": [
         "store"
       ],
@@ -180,9 +180,9 @@
       "path": "seq/AMX-011.i",
       "source": "0554dafd6d2a4721d4a05af42bb7774ba1d3b66cfff495e6ec172cacf8e385e1",
       "tag": "M7AMX-011",
-      "asm": "1a1bd872ccea8dd117f6d6ce779425d488bba490490820ac705b8caccee64a70",
-      "binary": "e2e9937e90f317c711ab8c53b5b11ae17e8efe09ccb4c66e4dcec9eb589ad0ff",
-      "bytes": 4324,
+      "asm": "576cbb98203f3fa2fd5db1a3804e00f5de503aec6753cccd0a102a2d651a2585",
+      "binary": "bb50f6b4a07b56e4104b2d365f6b009c2c5ed31a6486bb34b2b59492e51b6281",
+      "bytes": 6992,
       "legacy_ops": [
         "store"
       ],
@@ -295,9 +295,9 @@
       "path": "seq/BLT-002.i",
       "source": "8598d3d3e3a6f07d1d423fb85ffdfdb4fc601f1fbaf4fd9a297e9f2741af88ee",
       "tag": "M7BLT-002",
-      "asm": "8babad730ae09470f064c635f1078a29d3065560963274ee5428a1560d13b780",
-      "binary": "b1f3c41b0d9abcc4da678ddc346c04b23c39e5db6e1bf00446ff834b4c34b585",
-      "bytes": 4276,
+      "asm": "3f9b14432e60fb3dbfad846b7eddec84d70ad20b98ba743f294b9373b9cc22ea",
+      "binary": "98214055cca0335df6657cebdd209691626e93b6cd9adf67b6036993de55753b",
+      "bytes": 6944,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -312,9 +312,9 @@
       "path": "seq/BLT-003.i",
       "source": "a0e6f2e5da7089a5ddde37aa3880dbb6101c94b54224abb3a0a9f69db94c8838",
       "tag": "M7BLT-003",
-      "asm": "9b07afd24055d3338650f2626a3e2bf51a9ee3d2e849ba09b487ae1c70d994f6",
-      "binary": "128eb275c9b749068dfd74145768dfe844fa970075f7429b4adbcfba13becb6d",
-      "bytes": 4276,
+      "asm": "64107f4e41613d2660b382c00bc7bed9f20aa5b0cb17ad6cae1f684232b6dea0",
+      "binary": "76c7e4ebf3e666f935d6268bc2a7cffe641d9826bde5ec939238b4aec01b6938",
+      "bytes": 6944,
       "legacy_ops": [
         "load",
         "store"
@@ -329,9 +329,9 @@
       "path": "seq/BLT-004.i",
       "source": "883c1fa8330541daab463c082f45a991c5a39f7214663be808f5a7ab8d0fa664",
       "tag": "M7BLT-004",
-      "asm": "e57eb954ce87472b83ca53ddde6f3563a2841585f0b7758fbfdb7a987dbccb42",
-      "binary": "4a916c71435078ed9d301be7d18f51a781519d623bb152a0817c4a16616babb6",
-      "bytes": 4372,
+      "asm": "b1b590aaf08502386e1d861a0c73aa415a0410717c1488926c971b1c47844761",
+      "binary": "523d2e86e64cfd2deba562cb9eb45c789fc6794a67bd0b32453112eef16f79da",
+      "bytes": 7040,
       "legacy_ops": [
         "load",
         "store"
@@ -347,9 +347,9 @@
       "path": "seq/BLT-005.i",
       "source": "eaa34dff9642cb8b638033232a26d1bf575cad8dfeb28be37b27622ca286a089",
       "tag": "M7BLT-005",
-      "asm": "9732ebef3958eb97609af0eb04da6a69e736b7be00794b62212ca17f0b8d68d4",
-      "binary": "24371bdb06894dd98ed9ca3c88602b19df06778d021225c9c02a67b3fddd5319",
-      "bytes": 4340,
+      "asm": "81c537bfd37e3cbd73b6c9d47a51dd074165fb935c7ffa992d3951cc73d6b2a9",
+      "binary": "35b806b4066fcdb9aca6146294ae89e0619793949d6eae152e0765c8b46ba60a",
+      "bytes": 7008,
       "legacy_ops": [
         "load",
         "store"
@@ -450,9 +450,9 @@
       "path": "seq/DCT-003.i",
       "source": "e577d1c33f654ba37873ecb370f6b9cf3fc502263c3488196947407a251a9871",
       "tag": "M7DCT-003",
-      "asm": "e24a754d799f62bff8054d8a55e4ef18e88f1f3e24282c4474197f06c5ec3417",
-      "binary": "f0e9156cd11b222f1c27a857074339458c66a572875cd5e3b8dbb0961c63c64c",
-      "bytes": 4440,
+      "asm": "6ce4287fa1b8c4f19e4d56e077b72b92e80c2ed708a4ccb81c3139e788a4957d",
+      "binary": "56e9180eabda05c06f077c16532461999043388f9730f5a017efaf2a2e05a715",
+      "bytes": 7108,
       "legacy_ops": [
         "load",
         "vperm"
@@ -498,9 +498,9 @@
       "path": "seq/DCT-006.i",
       "source": "92c792513ce9f26a8118f68df4b1e2b6d455b7c4002d81b8a223a63228c5eb96",
       "tag": "M7DCT-006",
-      "asm": "5215b0ad79fd3b7237d6752f7493405e9054f23d2dd0345ae7114b7040c5144f",
-      "binary": "4248bcd84fc49a6e675422aba1be77eb5e61f6539bce41af9c075fc086b72727",
-      "bytes": 4796,
+      "asm": "bdeddea6bf16b245dbd53f2e69329d00f0944508232b70bfda6e57da983d4f38",
+      "binary": "7a0d01342823a721ef72c5564bb5a45121c4ef7e3616a5d41de07b17fb798ce1",
+      "bytes": 7464,
       "legacy_ops": [
         "load",
         "store",
@@ -532,9 +532,9 @@
       "path": "seq/DCT-008.i",
       "source": "419419083b257b3973305763c1c39f92dd8a006ede03f9e7bc8ff21b81cb604a",
       "tag": "M7DCT-008",
-      "asm": "f5b66f501787defdc9f410ecd1cc263b1c0b1d43454e9ef9e24c23e75e3f5999",
-      "binary": "a40e314958539d7fca084a133a17a6710a05cacf1c9e0315b3c3463b3923eb11",
-      "bytes": 5064,
+      "asm": "b8ec6fe371e024f80d203ac6827d38126f0d857e4cf358dc2bd9bc4e201e1ca1",
+      "binary": "288b010e5d64d804f4394f781f3a85b2e813a59a793177e15a46990b156515d7",
+      "bytes": 7732,
       "legacy_ops": [
         "load",
         "store"
@@ -548,9 +548,9 @@
       "path": "seq/DCT-009.i",
       "source": "6b5a10871869134865cfae59e7c461ec7b3a41dbf34bc6fa9d5801fc12dec60c",
       "tag": "M7DCT-009",
-      "asm": "b0368e461fb633154a9fff6ad1b6433a7aae8ac44de4b57fe9021ad493103533",
-      "binary": "18029a473f13d36382ac6f1fdf908ee326a6edaf51acb5bc7f8e23f78db512c0",
-      "bytes": 4456,
+      "asm": "d52b413d15d2f4294ee0c96a3e2ffffbd70bbd38f48fc94024ada2c4822d5b0f",
+      "binary": "4f15d173e7f33f3984a1796178f29cc8379d1ed7fb19eac59fb87c1fc6861feb",
+      "bytes": 7124,
       "legacy_ops": [
         "load",
         "store"
@@ -565,9 +565,9 @@
       "path": "seq/DCT-010.i",
       "source": "06f22c62926d4bdaf50f8ac6a971e40f6dd9f4bf648067e3568fff31201bb87f",
       "tag": "M7DCT-010",
-      "asm": "b0c73fee7e5eec5c14313fa4283075872ac49b9a3c43d819860f15760841b4b2",
-      "binary": "4cbcaeb2e236311447d628bcd9326107ea8e5bd1ee8448e10ec04e4c45c95537",
-      "bytes": 5388,
+      "asm": "96b70a598c1f507448abf391f610a59a684dc998047a88483d2680ca6fc00af9",
+      "binary": "68e80242ddf332393b08a9acda27ad576558a353abb07af85039d1fc65c4bc9a",
+      "bytes": 8056,
       "legacy_ops": [
         "load",
         "store",
@@ -600,9 +600,9 @@
       "path": "seq/DCT-012.i",
       "source": "cefcf71898b9861edeb4c26934aadc8fa3be50ee317e52753ca57a8885cc222d",
       "tag": "M7DCT-012",
-      "asm": "94bffd502a3d70f5a4a23de6dbc91bcab8d64172eae5ba7b55d737406c76c610",
-      "binary": "e76570938e4eb32e161b709efd1ba315b16225a6b2855d75e2fb5d5de341d2cf",
-      "bytes": 4588,
+      "asm": "3af670d7c48c56b7320a77997f1609fac4f86717046460ff6f5fa7f59b59ec1f",
+      "binary": "8740b6093d789d16fc3a01839b051d0b96742d302e1d23912ebffa4bda992685",
+      "bytes": 7256,
       "legacy_ops": [
         "load",
         "store",
@@ -642,9 +642,9 @@
       "path": "seq/FFT-003.i",
       "source": "206769de0ffc3c413b39b6e0a6cad7b8e174ec52f3e62068d093970ebec30bac",
       "tag": "M7FFT-003",
-      "asm": "1e370e7ebd18f51befe505ae4a37d6d3a0e62ba3b9a6b13f7b9180daea6bdd9e",
-      "binary": "a452319afe8e9c652d80582dcc0240a45b00adc86afb1618328da81c02e66008",
-      "bytes": 4396,
+      "asm": "3470f53d9cc9a9085711ac9bab8456b6ec77dabe1f0f39dab289fb8ca4bc01a2",
+      "binary": "1eda67d3e9a23ab08c704ec6d8476f6e1b02566d4898817d6c7d3526a9e6b37a",
+      "bytes": 7064,
       "legacy_ops": [
         "bflyw",
         "load",
@@ -661,9 +661,9 @@
       "path": "seq/FFT-004.i",
       "source": "683fe0def649dbb6cb18b6da91e6dd01d90a296b928b22c20926e19be2c211e5",
       "tag": "M7FFT-004",
-      "asm": "ef8dcd5d910c4a3c8bc8aafb3fcaa192f636d6e4df3f014ed1f385d17ae7430f",
-      "binary": "e073ac9684ebaf4e84a86968e92e43c2ff4b07c4ccdd8a183f2cb70e7efe4c7b",
-      "bytes": 4408,
+      "asm": "94a86a17d4c48e7c0b8c90278dc175e5a4565503e2df2626b8d15f9d918da46d",
+      "binary": "5e61bffd893138b954bf4342aacd45d6489693e89fe8b8f2e2d58adbb8a94a8f",
+      "bytes": 7076,
       "legacy_ops": [
         "bflyw",
         "load",
@@ -696,9 +696,9 @@
       "path": "seq/FFT-006.i",
       "source": "ec1df4611241466fe30b8b564938be7347642dbe6678fa5075b4cfa70c4acb9f",
       "tag": "M7FFT-006",
-      "asm": "adce501257119a6e2d6ea3c28035f7696c87f739728e28554cc553b4cba8fb13",
-      "binary": "9d9721b3b3bb6a089de197dd284e44d28ba1ce9b65b2c69602e513a0e5914eae",
-      "bytes": 4368,
+      "asm": "191a92b6293bce3635393fe52669be737367e1766b263b65dffc14fb5514cfc1",
+      "binary": "3b05f3323a7ace54f432be6ff5aca8ca43190a99a5f80f7016faf4f4cac3eca4",
+      "bytes": 7036,
       "legacy_ops": [
         "bflyw",
         "load",
@@ -716,9 +716,9 @@
       "path": "seq/FIX-001.i",
       "source": "c585892b58650d0c8a08ef1805f3aebf399782adced7a8efd2b5ca3b304445b7",
       "tag": "M7FIX-001",
-      "asm": "f840fa42699d60850ec867d1a7c59469f4d41235e9d1e3197f00a28eb24f6846",
-      "binary": "a9a0aa5b1395de299c1ce964e2902017a1644abac030d9ede15a2fced3e9de0d",
-      "bytes": 4428,
+      "asm": "62ff726b4a7493700b125eb19879c9ac49a0e76c7abede5180e46fd5ed0017e9",
+      "binary": "5062e4f92c062b343ec0e36d8e95422aef96a053ab2e7281fc595594882ba7cd",
+      "bytes": 7096,
       "legacy_ops": [
         "load",
         "store",
@@ -734,9 +734,9 @@
       "path": "seq/FIX-002.i",
       "source": "6b99715173f102c2201ef65ca6c80adbaf076d5672e2575084db1cb756e7d205",
       "tag": "M7FIX-002",
-      "asm": "8bdc9b1b7931d9886bb3b84f181d54528d72ff059e257c07464287c7af302a19",
-      "binary": "4d601a565a7c31fe40ed9bad7feb0e438098837fbda17eddc850011f23b46e64",
-      "bytes": 4604,
+      "asm": "85d2cced9c42d9bc0707570a9280723a97e5bed8b6a1c182f1e96f6827f641ff",
+      "binary": "283b34b630085fc5e973301a09ae12a75dd05ad5a42488b025e85810a2b94a6b",
+      "bytes": 7272,
       "legacy_ops": [
         "load",
         "store",
@@ -752,9 +752,9 @@
       "path": "seq/FIX-003.i",
       "source": "2a8cdc42c8293d83f7cf827383dad7f11086fc470c849c03b4654995bae8e601",
       "tag": "M7FIX-003",
-      "asm": "30c482b9af8af56631bf848cd6081c6b8c9b4336db1a4d6e6cd99ebfc584e924",
-      "binary": "9d373f8200164a1c2faa562677f0b017f9b543d4c476a2aa21fb95c1be89b8f5",
-      "bytes": 4856,
+      "asm": "7288b312082ba62dc84bf0324589d74de31c8c5d2a0b71b180222bf861855c70",
+      "binary": "ab1cdfd5554bef84bdcfc8dbc7fcf304c13322a3dae80fe93a91a74b8fd6ec81",
+      "bytes": 7524,
       "legacy_ops": [
         "load",
         "store",
@@ -884,9 +884,9 @@
       "path": "seq/HUR-005.i",
       "source": "b0f7ff3420a779a23bedc73213bc5fcc5e44a4558c2cc4a391bb5afcb78215f8",
       "tag": "M7HUR-005",
-      "asm": "bd640d9c6721d0e362843a8dfc7bad756f1dd1e1062019f65bf26aa414092e17",
-      "binary": "0e86f5a6c6963d1785c7b5938e23dca66e60527ca142ba0838415f868734d5a4",
-      "bytes": 4572,
+      "asm": "e270431083893dae3509417dc65a286e819b24e201aee11e6472b4753d1e225a",
+      "binary": "58e28271d7b9ffacd313c3921542dd509d170fbc99b9a3023818a078e2e8a4e5",
+      "bytes": 7240,
       "legacy_ops": [
         "load",
         "store"
@@ -916,9 +916,9 @@
       "path": "seq/HUR-007.i",
       "source": "b5d62e30f8da6f11f8524068066dee86db3029b5a5d210796b262e754684317c",
       "tag": "M7HUR-007",
-      "asm": "6b566d5bdb5017c21ce4a5b1b0fb36334ebdae5840474b6d4abf4494930e7cd2",
-      "binary": "2e96bf08f7302f2e147344025e82811980b01ec786422da62030dbffa7419bb8",
-      "bytes": 4324,
+      "asm": "cf40caed138feb8781910f899062decb6c54f1824fdb18645e1e4d116f5dcd2b",
+      "binary": "c74971ff295bca35a4ee80f9a45d54c4af4ef7cc78566f4a9cb407f581d9036f",
+      "bytes": 6992,
       "legacy_ops": [
         "load",
         "pmaxsb",
@@ -936,9 +936,9 @@
       "path": "seq/HUR-008.i",
       "source": "acb64f3cb129f03b0989a0e2ddaf857a473ed3ceeb2601ab3af835c6ec1c0fd8",
       "tag": "M7HUR-008",
-      "asm": "aaae14955fc14fcb512fa018a174bc210839ab52222a44d887463b71b21f99ea",
-      "binary": "ca87e6b7905fd88d26a52cc2abf073bceba25d4146903b151ec14777fe4cd6a3",
-      "bytes": 4408,
+      "asm": "05d1fb44dbc18e213f65be26802343514fa2edd12cc28b5d56a6b3942d16f1c6",
+      "binary": "76b3e1733f719e8f300e6254511cb6efc15d96e1a9a478c3ef9647b80d755e6b",
+      "bytes": 7076,
       "legacy_ops": [
         "load",
         "pmaxsb",
@@ -971,9 +971,9 @@
       "path": "seq/HUR-010.i",
       "source": "1a61157baa409c85e6bd10e89741f245c96fe8c75dfaec9f438bc6853096f84c",
       "tag": "M7HUR-010",
-      "asm": "b741eca3c2239053b71d3724ea6b7a5b7268734bd80bc55e640acf27e28b567c",
-      "binary": "75bf1de4d89d5327aba95d02dcdf3d6b6c9acd30990e85e656afa09f6b9656fd",
-      "bytes": 4420,
+      "asm": "377a6cab7408275014b0b229d1498f7f56db546d1c217234c31ed9b6f551f1af",
+      "binary": "273273f836a68324f52d99f456b18d7581b68d1ea564f2f6ee32213e86d8271d",
+      "bytes": 7088,
       "legacy_ops": [
         "load",
         "pcmpeqw",
@@ -1004,9 +1004,9 @@
       "path": "seq/HUR-012.i",
       "source": "ad3172928770435f49bef07481034199e40722bac5020c1d8eef5273af998436",
       "tag": "M7HUR-012",
-      "asm": "96b97e64c7a8fc930d22dfbd45044f506edb2acfbfd455a984d33db67b6020c0",
-      "binary": "e4855cf7ca8619cde6a8401e6c7c4c120db57538ed48e9ba890451566209f624",
-      "bytes": 4508,
+      "asm": "6e54b5f0e52288ab8bf9f78c40908c6b9126d076288178650f53337f779b2a7c",
+      "binary": "32fa1039f3ee6dfa1b3ad2acb8e06d4f306dbca416d95738fa9ea1cb95e24047",
+      "bytes": 7176,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -1036,9 +1036,9 @@
       "path": "seq/HUR-014.i",
       "source": "f6d539b3f2f9bdcbd41a74178cbf940ca727a64bfd27e84f88e61eaa8724d6ee",
       "tag": "M7HUR-014",
-      "asm": "f7488b7ada4a7101e1e7388cd4ed9b25b93f303b3e21c35d2f37c79c2f77b002",
-      "binary": "cf3202e60ac2d0fb7d4f4ec6e6ea8af1c9210216cf7f6a29876d56bf3aa3bb1a",
-      "bytes": 4452,
+      "asm": "e3535b8beee799047f7ba0f826181037c917fee9a19575065b652cab3846003b",
+      "binary": "775f9f963d69766539b4493477904dbebc625455d06b294d65e879859c7bb1c1",
+      "bytes": 7120,
       "legacy_ops": [
         "load",
         "pcmpeqw",
@@ -1228,9 +1228,9 @@
       "path": "seq/HUR-027.i",
       "source": "30e3465cb6853edae2da5d388802bab4f8dcfb5c5060fc11260528945a57fdbb",
       "tag": "M7HUR-027",
-      "asm": "fe5299627695e0564aaa9aa2c769d2cc691d7a697191c2da35badda9c2e5be0f",
-      "binary": "f95d0322b2b14885596d0fc01743491a737d02559495cf12ddbf61884863cf62",
-      "bytes": 4372,
+      "asm": "8e832fd5570341f9589639718618c3a45299a9dc571198b645d30b63cff7d87e",
+      "binary": "33f22c511fc2573383aca88e563d258cffaf72a93f1d02b8b94e3fcdcb9fea19",
+      "bytes": 7040,
       "legacy_ops": [
         "load",
         "pcmpeqw",
@@ -1260,9 +1260,9 @@
       "path": "seq/HUR-029.i",
       "source": "a1819466715895027e84355a2bf178b7291bef6bca9768ca1a1930eeae7d1e42",
       "tag": "M7HUR-029",
-      "asm": "3a89132a00d0d691434ec66a72fe83b80e6baab7b80e621cb5d48d86d3daa351",
-      "binary": "b6eae4c1081c3aed80d63c0a9b344537c0102e6d148eea22a23cbc864f3255c3",
-      "bytes": 4396,
+      "asm": "b601bc310a53eded0aacf7f140b6297d2411e7c47553f8d3564d5d1b72bffb20",
+      "binary": "b2a7636e6c01da27b281837104cf4d4d89accd888955746c769f95b4c18d8219",
+      "bytes": 7064,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -1290,9 +1290,9 @@
       "path": "seq/HUR-031.i",
       "source": "e22ba37fdd272c0308275c8c4f77df0f09ecec9d64ccff1e4af3cff97a6076d3",
       "tag": "M7HUR-031",
-      "asm": "b8643c55e6fbd819f7279e5fdc9d59d0320179be3a4ce0c2dfb28e327430137f",
-      "binary": "4a9add3c5b8b9b44fd8547121c352da81b581c7e73ce0584c2b1d3c9a8748190",
-      "bytes": 4344,
+      "asm": "2bb6296d381c83342371c71f5bf1d9428fa37f15a3a1086160dbdbab5560dbe8",
+      "binary": "66e91634f69a150c9d32400ddd6f6c5d8c5daf62990e0167d45ddd4ac2581548",
+      "bytes": 7012,
       "legacy_ops": [
         "load",
         "store"
@@ -1576,9 +1576,9 @@
       "path": "seq/HUR-048.i",
       "source": "a236eea2a485d7785cedd22966630d58464b8e2657083df94bfd283b6679286b",
       "tag": "M7HUR-048",
-      "asm": "c9add5b451a55d17833e97ccf615233c7d435420e05c71837937390fc09f1815",
-      "binary": "a2854cb378e56ac39ec9c05f6faf8fb7c4aab031a41fd906add62b795ea775a9",
-      "bytes": 4372,
+      "asm": "230d8ba530a0ea71e718bc8389f11e60f3c128dc3321ef744cbb0a7da2f7b623",
+      "binary": "6412ae287f35c7f893bfc4fd9db34187869ed1cbfe650afa1abb5085ade940da",
+      "bytes": 7040,
       "legacy_ops": [
         "load",
         "store"
@@ -1593,9 +1593,9 @@
       "path": "seq/HUR-049.i",
       "source": "b4e6068e7831915f5b8e7ffa21a44bb85c0807eae9b83509364214f10ab8e1b1",
       "tag": "M7HUR-049",
-      "asm": "29caefef8b75e9ff352f00680046d2080b667fbb83cf10b177d6fe8abf59d8d3",
-      "binary": "dc23c0bc1b5f1a8d9323527ea869027ae97ff72ccc19c2b1b75f55795abbea47",
-      "bytes": 4364,
+      "asm": "3466876b993875ca79cb39e8616d47a72fa897bd0cc53654c4a729a4114d23d5",
+      "binary": "f5925cd5a2951789092bd7a96f78114ebbdd713d1778e6b72680a3c120a9c7d5",
+      "bytes": 7032,
       "legacy_ops": [
         "load",
         "store"
@@ -1712,9 +1712,9 @@
       "path": "seq/HUR-056.i",
       "source": "92e04f2035d753feca64fd14964c22b88cc2ee091e5b225513ceed516fbe269f",
       "tag": "M7HUR-056",
-      "asm": "88d7daa7945502caa7d60378f6ee20d8338569940edbbba6523a508621262d26",
-      "binary": "770acb8b7e242839669ec0c9da2b89a622a5ef08071da52812502982dfb3f124",
-      "bytes": 4376,
+      "asm": "584301e34fda97b540eb390fd3dbb4a52ca206a154b0d2dd39ea31fc65b15ebf",
+      "binary": "b955ff9ed254b67e86ed48214594b9c250c52a117b042ead4f3301c103eb12d6",
+      "bytes": 7044,
       "legacy_ops": [
         "load",
         "store"
@@ -1769,9 +1769,9 @@
       "path": "seq/HUR-059.i",
       "source": "73a17a7c683bb7de107c39e50783b9dde03d347c035837a1c0579bcd33fcd3b5",
       "tag": "M7HUR-059",
-      "asm": "cffcc5c881ede1962c5e39c898973bae5a5b6a0702f13eb9868f35ba13e55979",
-      "binary": "3e35bbd626df56e8de6c5ce73014e62bc8f8b6b5bd6a83886dd2a86cbd6b325f",
-      "bytes": 4292,
+      "asm": "7e32156b53e231d27d08872f5b8ddf229c43e068c2e3af420d3f7d5cdf2784b4",
+      "binary": "59debba4b4c91b78fa9baecc81257d82ee5ca56e95613be01622bc42f78b5349",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -1887,9 +1887,9 @@
       "path": "seq/HUR-066.i",
       "source": "34b583f113e249732314197e040be5a879b5b68c87aeabf607ac6acc0ba128f0",
       "tag": "M7HUR-066",
-      "asm": "01ea9df2e97f8e7c80a5f826db0c9c4d17c3b62be486afb132c86ec081a5e9b3",
-      "binary": "4a3790ee630dd247b57d1a5cdd367c0200f2500ac8f6c8c52648ced6e836d282",
-      "bytes": 4376,
+      "asm": "b4ea58541665ed012ef8a1beab26e54adbbf641e412a4ba238a383fce421c248",
+      "binary": "040c0f82eb4e41a519689afe8c29dff846d31de68ffe18e9c3b16c86b07ca64b",
+      "bytes": 7044,
       "legacy_ops": [
         "load",
         "store"
@@ -3129,9 +3129,9 @@
       "path": "seq/MEM-909.i",
       "source": "8e78ec2652378a0a3abb83814ed63d1b11a403f5d4304a1dbbbc1b0dc4388e15",
       "tag": "M7MEM-909",
-      "asm": "b860333e93f5509e493520cd20df679bc68723b5ff2c42cf6bbef292a77ad1f7",
-      "binary": "3eabad9467255c63d20d21887c4c73c670062f965a838fa83aa47eb379f2d856",
-      "bytes": 4332,
+      "asm": "83950b5540267580b8a82cbba7fb53fd615d8332854da288e227472f7de5df0d",
+      "binary": "22711b102999d61aa3ed4bb2ec46781ce24a4d9c15daf4308ed0defe29e79e9a",
+      "bytes": 7000,
       "legacy_ops": [
         "load",
         "vperm"
@@ -3146,9 +3146,9 @@
       "path": "seq/MEM-910.i",
       "source": "5a450323f65d1984417f8fee3585a3003e328d7a30c19fc891fb4d1115cf17b3",
       "tag": "M7MEM-910",
-      "asm": "9a3a9b0b7216b7848c4e0d7f1313c15bd940c9ec6cb52714b770060dca563d43",
-      "binary": "9ab92c5c8a7d31b9f0fa22fa04c3c84ff3fdb14efbf2b4b9ced30322802b169e",
-      "bytes": 4332,
+      "asm": "4cd54ed2f7f3af28da066126de1239d7cd14412a860b6fc6616f41c415e32906",
+      "binary": "caee74b4c31c625e1809cc16e4e81ab7fec3ff517f3bac8bb63084b2d68f5698",
+      "bytes": 7000,
       "legacy_ops": [
         "load",
         "vperm"
@@ -3163,9 +3163,9 @@
       "path": "seq/MEM-911.i",
       "source": "479af825c8b63d27f45d7201f808c15c49aa82e37ed1409656571a77e3ad92fd",
       "tag": "M7MEM-911",
-      "asm": "e295df8d74a2d7782a03a3cb0b91135c9b08e13cfe1ca5a7ff1ef36be4051ea5",
-      "binary": "4a5e5684ff04a310603401737970f4a4019a19f14da720f49b8b02c83a7f08b5",
-      "bytes": 4492,
+      "asm": "aae9f5ea2f83de4da14ab4db918ef2442d066f7743f19ac5c874f1dd331794a3",
+      "binary": "90d69648e6d2c6b19e154f5349cff69b8418e4722777e92905db34df82ca403f",
+      "bytes": 7160,
       "legacy_ops": [
         "load"
       ],
@@ -3178,9 +3178,9 @@
       "path": "seq/MEM-912.i",
       "source": "1b22031d219fd5a0fae46c9e4f55ae8cec81c408b44160a7d95ee1fb4aaa7deb",
       "tag": "M7MEM-912",
-      "asm": "f82ceabc24e3d4983422f843f7c29c4ceb25baed22791c2d871bdd074cb821a3",
-      "binary": "1e1237c664e08ebf820b8d30e96eb53b8572d0a7f98bd81a33f60c55c6c69e54",
-      "bytes": 4436,
+      "asm": "2fbcc0094d70e4b7106f96cf1abc4637ad27adc417865fcb890c9a3a60e71d8a",
+      "binary": "39adc9229e918d6d15ccf7f44edc8b14d4ee545833b3a54f8564797cb889a7e2",
+      "bytes": 7104,
       "legacy_ops": [
         "load"
       ],
@@ -3194,9 +3194,9 @@
       "path": "seq/MEM-913.i",
       "source": "618e56188e9138e6d1aafa5d521dd42956f278b4996ab0f2569fc04dcda32f79",
       "tag": "M7MEM-913",
-      "asm": "bf700094089c76138ff9716cb79b93fa8656a084b5abbc2c83635ae7a44f9ac1",
-      "binary": "fd4ecbeccf12445a09547ae7f9be77aaba4e5c371573e6f4c720f08ef8d532cf",
-      "bytes": 4444,
+      "asm": "76afeedb43904dcdfc96551b25cf2bd7581bd3aae5b59be414fccbb21fa45feb",
+      "binary": "046b98c675bcb8534da1c66c785a8090f0b340885573e4a49543fe83e470fe51",
+      "bytes": 7112,
       "legacy_ops": [
         "load"
       ],
@@ -3210,9 +3210,9 @@
       "path": "seq/MEM-914.i",
       "source": "dca5b99805e6ad281e411b9c29e4be3f17e5df6b4eed0389efd5eeb8f6214b8c",
       "tag": "M7MEM-914",
-      "asm": "7d272e4209c2f985eceaa38da5d17aa74a81f81f3f1dd5641d4dadd145a4fcdf",
-      "binary": "a102aa026498be371e3f2fb24790b9a77829e1b06635b2c121f45eeb687e930f",
-      "bytes": 4428,
+      "asm": "ba4db84fa68033a49c1369a562d8c41c4b5616c6331d353f2bfeb879e8600511",
+      "binary": "8c276838cbeb127b38e7d17caaaf56733d23b091913eba5d4b19f95552f01bf3",
+      "bytes": 7096,
       "legacy_ops": [
         "load"
       ],
@@ -3226,9 +3226,9 @@
       "path": "seq/MEM-915.i",
       "source": "9dcb7f55dfba6945093ca5d26b118cb2b39f98dcfe124189923f99c22f25420d",
       "tag": "M7MEM-915",
-      "asm": "90358fdf77c3958ed60219015e5e9f3dec8b992a7e304571a0ed096b80c68847",
-      "binary": "6f9184107abd5f13969ec2f63731c472f272840a94eb16c62d5673f94dd84d6f",
-      "bytes": 4428,
+      "asm": "2470a134fef19d692802ade69ca88a6705bcb5b1fc692a85cc3d07f6759acfa7",
+      "binary": "808cf1f8f739ffeeb18179a1561e8dacbdfa54061b95120b4682cbd2c16e96bd",
+      "bytes": 7096,
       "legacy_ops": [
         "load"
       ],
@@ -3692,9 +3692,9 @@
       "path": "seq/MEM-942.i",
       "source": "9f5638fc4a11a06cb927a410d8d3307187459aebbb1ec481ce6955bd3b2d4326",
       "tag": "M7MEM-942",
-      "asm": "d6fc7b2dfe0a54e1be16b6a120169556099f477647ace95e0d62d88ad9af46cb",
-      "binary": "5a747edd86cfa8a0086670d576d57c44792586ae9443363c1a04d939f9df4cfc",
-      "bytes": 4448,
+      "asm": "5603f09c0a7854e34788a117e817e91a69091d0ac88644f60ab473a96ae7420d",
+      "binary": "18c33320bef6c2b562b20e1b14f45d449b8fd24d9c99d1d8a35925df282a2524",
+      "bytes": 7116,
       "legacy_ops": [
         "load",
         "vperm"
@@ -3710,9 +3710,9 @@
       "path": "seq/MEM-943.i",
       "source": "28dd88e76d2e62d7234e36b6a98d06ac5b326c10019eaffcc974baa178c0248a",
       "tag": "M7MEM-943",
-      "asm": "bb30b02e7a91d5af11cece2d94357084b218f6cc9f449da6ad6d6c240bd46c91",
-      "binary": "0a2355277a19868a770520a4fb9d29051365bbde800efc0dafc324a636ab573e",
-      "bytes": 4448,
+      "asm": "1922b5a06fed7e040edff47e8c98e776ef2d78859862f9645801c9da5dbccd3c",
+      "binary": "93369d196fe0868282c8e946e9fa290dc541b24a4dbc7bd7b3c84c941d6b2032",
+      "bytes": 7116,
       "legacy_ops": [
         "load",
         "vperm"
@@ -3794,9 +3794,9 @@
       "path": "seq/MEM-948.i",
       "source": "3b18c280e0376f354213885efd29dd57eafdcf7f398714ee86aee413cd7aab62",
       "tag": "M7MEM-948",
-      "asm": "9e3ec4f247c5623e2a5d06d94174cb6aee9c18f542bd70b86e3aa17ad6ed2b91",
-      "binary": "e3c568b009d6e2afcbf1d0a1754e5281cbbec5bbc0ddd610c182987d2eb80379",
-      "bytes": 4568,
+      "asm": "50c396bca04ac1a1a8b40b882442aae022ff73ccae40adadf5ac59fdaeb44b67",
+      "binary": "2358866c7b9001b22e054d15aefdc27eb1d6f20b5bb309a4cab8546b2e94b834",
+      "bytes": 7236,
       "legacy_ops": [
         "vperm"
       ],
@@ -3811,9 +3811,9 @@
       "path": "seq/MEM-949.i",
       "source": "ced63a71622b7267b51c9fb9b408b8c83268c10450286cfb70d73138e474d782",
       "tag": "M7MEM-949",
-      "asm": "6e383d1ecc5f6f7e5c27c61b139ee1d4de04004b98aed33a8686d1d79c800321",
-      "binary": "2d862722d527936027b2505d9b1cc66810b535c81fdfa95f414c5fbe0f271781",
-      "bytes": 4568,
+      "asm": "8cdb6e27499ed56e7e83540c2d18a517cd4ab91c407cdf3082eca46fb781dc8b",
+      "binary": "30f0452787f9e8eef49b48e10979e45a921d0924f69e999f84617e143afe249f",
+      "bytes": 7236,
       "legacy_ops": [
         "vperm"
       ],
@@ -3828,9 +3828,9 @@
       "path": "seq/MEM-950.i",
       "source": "03acd7b1a15f43367906b7c7953c7fb97afaa450046a899f72812c7fa7de159d",
       "tag": "M7MEM-950",
-      "asm": "02766b87943ecaee8084867b6fb205c333e788ecdd1450d4f0aa2fb536d2941f",
-      "binary": "156091d9c4077f41e63ea813ebcb684c805e72cc05007247ac90ee86ca4b4d57",
-      "bytes": 4568,
+      "asm": "1963cbe43ceb7fc42911ecb31074ea237e1f48e2ac4418513a5db5b30d03e791",
+      "binary": "be4ae467f7c2cb14cdfb90d7922bac6b871840471ba958f1122ec16d5ed10118",
+      "bytes": 7236,
       "legacy_ops": [
         "vperm"
       ],
@@ -3863,9 +3863,9 @@
       "path": "seq/MEM-952.i",
       "source": "ca2d1ab27e5b70de0e2649f6a334eacc2593161a592230abeef7eedff4d3f67e",
       "tag": "M7MEM-952",
-      "asm": "f3cd7db3e755120c3414ad1bbef922f344c12cbf05a91cc5459cead475b49b0a",
-      "binary": "44613953598d6f46df665b7529d411d1a8acdf41c12fdf2743fdcea140cac9a0",
-      "bytes": 4392,
+      "asm": "32f17fbf9fdcecc2c0f3fd0dc3bec4db35a9c9771d0b6bad9c88510f7fda6edb",
+      "binary": "9447ca344de26ac8adecda265ee72b1eb15ca7a807a3b77d74f73a4785230b91",
+      "bytes": 7060,
       "legacy_ops": [
         "load",
         "vperm"
@@ -3881,9 +3881,9 @@
       "path": "seq/MEM-953.i",
       "source": "f46882f94b00f71a228dccda07c9516e46e17b79029090327de2ca9a8123c5e5",
       "tag": "M7MEM-953",
-      "asm": "f1a8cd2c1c5e0bca3eaeadb8b291f1550fd15c1a618f9eac451cda6681884aa8",
-      "binary": "70b005848fcb7f30ba243a867b3b6968f9d7637cf796aeeb945d9daaa22c0c67",
-      "bytes": 4312,
+      "asm": "dd84e61be9d5c918f43cc4b2abe3575b8143927dae248740e884af2dc32bba70",
+      "binary": "289c26d1b574fdc9c2649e9ec534573001af3e55823959a6c1b67ca884d79a34",
+      "bytes": 6980,
       "legacy_ops": [
         "load",
         "vperm"
@@ -3899,9 +3899,9 @@
       "path": "seq/MEM-954.i",
       "source": "b2ed2b22bb2dda23700adcf1937aff9b319ddcc992bd6fa03e902b147024e7fc",
       "tag": "M7MEM-954",
-      "asm": "2d82e719efc0fcd59ca83f512a16ef9abe8b54b3701e965282b3de9846e2917c",
-      "binary": "c453cb7b9022c498d7c7b61ad8ea66dd7efd13440b74e47d584a0acbb2e816ed",
-      "bytes": 4800,
+      "asm": "6ca9f143b1831f10bfc274ad0ea38e4ffae57e7509bfb87d632bf8cd40feab4d",
+      "binary": "e43c3207b723125048431129e8655f068a387cef80b269078719871dcc6bfc00",
+      "bytes": 7468,
       "legacy_ops": [
         "store",
         "vperm"
@@ -3915,9 +3915,9 @@
       "path": "seq/MEM-955.i",
       "source": "5ce0d550e19bca9ec6169ec6b4b0ebf449f485abfa15762400c1e081d58ce231",
       "tag": "M7MEM-955",
-      "asm": "b0eb87231b9483db1bba6089d93af24a690adece18fa5d90a4cfa694cdf2b7cc",
-      "binary": "38491480e3e3f710715ba8fbfc5879b4f799a1c12f23dec2e43fc6e5027ca8c3",
-      "bytes": 4792,
+      "asm": "4bc6bd5e5d7767a5f93ed94d3b3f125d0f84794b44e7b664938e51ea814baafb",
+      "binary": "ecab470518dda647e0a27c1d9e195de8e1f6c06d05c48b46ecb6c19dd7c60379",
+      "bytes": 7460,
       "legacy_ops": [
         "store",
         "vperm"
@@ -4003,9 +4003,9 @@
       "path": "seq/MEM-960.i",
       "source": "a2745ae4bce34164f64fef305e132682559306522367bb678199f1cdcb1781d9",
       "tag": "M7MEM-960",
-      "asm": "846eabbe7bcb89ffa8e0408a7110fd610e16daef13a11a4008f843617086bf20",
-      "binary": "269f01a789b053e5450aacf2388fc7700d8a2e3c7359d295b1b4cfaf85406fb5",
-      "bytes": 4472,
+      "asm": "d823c54a60b2d9e948844404e4bf83a00178fc95396b54b16ac0cdd3a4e81217",
+      "binary": "1eecc3894c164c27454e8d7b541e442853bc062755a03f6aee61751dd5c4881e",
+      "bytes": 7140,
       "legacy_ops": [
         "load"
       ],
@@ -4020,9 +4020,9 @@
       "path": "seq/MEM-961.i",
       "source": "f466eb0ae16b8fe1707e9f1988b2a40eb6f1de38aa69c99d8706fc9af5ded5b2",
       "tag": "M7MEM-961",
-      "asm": "0a6bbf36910d3dcdd25229fab656f0e0b25b2b1cc333604128d90a8a2023d91a",
-      "binary": "3d9db2dacb143b9e64c652a1e789ee340670a0473d2a96a92b63326d008e2c73",
-      "bytes": 4472,
+      "asm": "89cd73a503ab5d88619c6d6f17d6653c6be9dc1854742131159da5a999e774c8",
+      "binary": "d7c834beb26583caa20e231fed9c07f9291325edfbd509bb4cac50968a146ba1",
+      "bytes": 7140,
       "legacy_ops": [
         "load"
       ],
@@ -4037,9 +4037,9 @@
       "path": "seq/MEM-962.i",
       "source": "154b83ca8a299bf2320cfd5c78b00ab68d2c7216f7c568a81a8f57ed3ff1662e",
       "tag": "M7MEM-962",
-      "asm": "e80df8c973ec8176dbe4c346754b56f4400c05b0abd9652aea5d30dc2e68bb10",
-      "binary": "4b07e51d9fb28113d728e8585c1309d02fe36d7894d991a252e7fcdfb95e05b5",
-      "bytes": 4468,
+      "asm": "dca2fb2fc714257a94649f74d76a06353dad0931d35547f6a697e29586f5abd6",
+      "binary": "e24d5c34ff11f5ff8d259d7fd302dff873ea84fd65156263da097129f4c7c622",
+      "bytes": 7136,
       "legacy_ops": [
         "load"
       ],
@@ -4054,9 +4054,9 @@
       "path": "seq/MEM-963.i",
       "source": "3c8a91e422d9cc7c99e03f83e23c7b47355da794db3b38375435eaf2edf34f83",
       "tag": "M7MEM-963",
-      "asm": "17714319688b2d518bf01c9a3d0a5eaf9f4c6ba5b4618b22c776c35df479ac54",
-      "binary": "a4b8a22f24aa2c8e4c3cf0f7de50486093522cec6dc524617eacd56c0d400be7",
-      "bytes": 4468,
+      "asm": "537b51c6e54ac1bc9468ea29e71c66954de1041a04569452302f89514da125bb",
+      "binary": "f2dddd8564cb34e62841380ea21632d1dbcdbf050b4dcddf2a7b6974433c40a6",
+      "bytes": 7136,
       "legacy_ops": [
         "load"
       ],
@@ -4071,9 +4071,9 @@
       "path": "seq/MEM-964.i",
       "source": "dcc2fb0d3cad1391fabce2bb40eebdce978c020b2cef96e2c56ac9e98c7f658f",
       "tag": "M7MEM-964",
-      "asm": "71ea7f73390c7928febfa803347f24889c88a32fd9ce52f53db8e5803f3076c2",
-      "binary": "3be32612bb7f154329b094672dcac454508b82df0f7492d2fff0fe30720d4dbb",
-      "bytes": 4460,
+      "asm": "e00a9d854ae56aa1f10c76ad6969cd418b3daa035461cadd78e981800eec5d2b",
+      "binary": "fffaf13381526d02e1114c82841df6fca33062a86b46f6f9bdbd7ceded60c353",
+      "bytes": 7128,
       "legacy_ops": [
         "load"
       ],
@@ -4160,9 +4160,9 @@
       "path": "seq/MEM-969.i",
       "source": "4a0ed6e551a2937c9873cd752a7c0b422376422f75029244783d56abd8c6fdd9",
       "tag": "M7MEM-969",
-      "asm": "4428a9b249643c6ec002cb8cf804e2e9bb1431ddf5e15843b8cc43771893879a",
-      "binary": "1952a71e487db42853c90a4aaf58bc9221104f3528b4f41948edeb88354b288e",
-      "bytes": 4648,
+      "asm": "937ec9b1a8aec103aaf4a7c111aaccb822b263e6a3b7e9bd956b55dc9fc2203c",
+      "binary": "78ff63dbd6312851dd81f8e3ef3cde47fe5228b4892039c759a4a70d468dcc98",
+      "bytes": 7316,
       "legacy_ops": [
         "load"
       ],
@@ -4177,9 +4177,9 @@
       "path": "seq/MEM-970.i",
       "source": "edadd1caa1167a32445cf4908ce865b8d75cc9a33d8f1d72a5ee0be3c7097836",
       "tag": "M7MEM-970",
-      "asm": "fb4f552796a7014ca1e02f6b89877750439c358e44600b8d9a5ae3794edbcd94",
-      "binary": "6ee5e75341be72dddbbcd5958347b74bb863e94aa6e292954f28f1e1c436a1b8",
-      "bytes": 4604,
+      "asm": "d8857935164ec6b9f47939c7af47e0d0b8daf6f8bf4713c5cfdbcf17024a75d1",
+      "binary": "dd1e1d56275e3a5bc9044956fbda2e5feab42692887f99e6c4efbf4bdceebb4f",
+      "bytes": 7272,
       "legacy_ops": [
         "load"
       ],
@@ -4194,9 +4194,9 @@
       "path": "seq/MEM-971.i",
       "source": "834e760c9f3ee9ba7d915ad54440ce2221bca3068dfd84b5fad51e58fea4bf92",
       "tag": "M7MEM-971",
-      "asm": "d2a7bbaee103652ab8c81afade7e2fa271fcf3cbe8c8caed4088304bae37a4e4",
-      "binary": "0b255a64294de809c4043f47ab70cb4ff42c0ed33d0fadff1dbe318b5f68f6d3",
-      "bytes": 4580,
+      "asm": "f3ed5c08dc6c22dce215fbe7bb23b2a17063f3b62f25c1ee556b69bc3feae3dc",
+      "binary": "640f225fcedf130c283ace6f4d5d183a92d9c28383cfe04fb928bd7e8bd59429",
+      "bytes": 7248,
       "legacy_ops": [
         "load"
       ],
@@ -4247,9 +4247,9 @@
       "path": "seq/MEM-974.i",
       "source": "83666cec311fc05fbc6652489a154b5226d2868faeabcdcdbdab3c7911df1d64",
       "tag": "M7MEM-974",
-      "asm": "77acda2199e567ee3d7286f38a471c2fc9b4f32bca317f90c6573e6ad1be07fb",
-      "binary": "06bb7ffbb4a77367afa93d0dde6bf69a8ac0cba8cb39d8daba3266129de64109",
-      "bytes": 4420,
+      "asm": "f0e8d4d57e20665039cb2def53ac86fdc9e6cac9706a712612bfe4e51ca0635c",
+      "binary": "0eaa2b7050b6c0a7fa294143f72498f0b7cabe1f81906552fa33324e126ca165",
+      "bytes": 7088,
       "legacy_ops": [
         "load",
         "vperm"
@@ -4263,9 +4263,9 @@
       "path": "seq/MEM-975.i",
       "source": "b8a6d3a86469a05a04d72aab919ebc47e4d7160e466f5477dafe5df91293c620",
       "tag": "M7MEM-975",
-      "asm": "b5205b99fd1f86ad27a88aceff28a90ce5df1c1bbc82d0f1e6f36f7c2a90b6db",
-      "binary": "3a223afcce023c22dc3670ffa9d5e58e10c58e11f12f5d42610a3de67b4aad59",
-      "bytes": 4388,
+      "asm": "b588915e075927de6419a833bf25ae035b60dcd2841d1b230e4b14e69f94c88c",
+      "binary": "9d38d124711d464b57ee984e6cdd64bbab12e39962be041676557b8f0275d740",
+      "bytes": 7056,
       "legacy_ops": [
         "load",
         "vperm"
@@ -4372,9 +4372,9 @@
       "path": "seq/PAT-004.i",
       "source": "ba29e7e34dff5802caae318853ab93dea9e857952c586f78a75d799fff528d2b",
       "tag": "M7PAT-004",
-      "asm": "c114052fd0df0649846e54b221d63347e999c14113ece106a22c43d74148d96a",
-      "binary": "e41bc5c06cbb0100a8bfa45b04d9c5e9d01723c87e2750f8c5e2b68c2b4a3052",
-      "bytes": 4292,
+      "asm": "0b7a6ba1b9b9593a6a57467bddfa9743e5213d5565e496ede881a042a06fcdca",
+      "binary": "535b02154ab25a94291ecba04533d095ca755353a13cb4ef692c167d9675b053",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "pcmpgtb",
@@ -5151,9 +5151,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-006.i",
       "source": "2d67e97bf67aeafddb6e80fda93c4897e367deb22b00adb061d586acaa54f0c1",
       "tag": "M7BLT-006",
-      "asm": "de009d69887bf57ac7c5fe7f384453851541f0258516c45824ad48bd0257ec91",
-      "binary": "5b6e40a20f7fadc8e7e8404bafa765a6d832700e695700d1431fdcc0e6b50002",
-      "bytes": 4268,
+      "asm": "5543feb67a51a9ff99fe8d320b0c734345f48138c58f620d84efc4108166165a",
+      "binary": "e9e15a161442c4d119e35415b4e4282dd58dc7474c949c859cddf7671dba9e64",
+      "bytes": 6936,
       "legacy_ops": [
         "load"
       ],
@@ -5168,9 +5168,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-007.i",
       "source": "9472d2630f7ac4545d6f14d4fcc553fa44fd1e8cc437aac71a49a34bed37821d",
       "tag": "M7BLT-007",
-      "asm": "f597e5b05616ca83e7cfaddbc401b4ab89e864490803e2aebe8e73735602d146",
-      "binary": "7f9b07ec9ebf124f3c0f2d7b36dc85409ed2f85db33aa2be86699b302c4d7f1e",
-      "bytes": 4300,
+      "asm": "0eee351799a642d9efaf7f27572c31a779ce186f0d0393aea02a40e86b7a20e4",
+      "binary": "564d6a262460668c6757c93f944797d7639f378beea43c0fd9cbecc8afd1af8e",
+      "bytes": 6968,
       "legacy_ops": [
         "load",
         "store"
@@ -5186,9 +5186,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-008.i",
       "source": "01b74858335cf36913cde6e6c4f2e329889888836a4395efb78b23e00dbbbd65",
       "tag": "M7BLT-008",
-      "asm": "a9959589eac415a180498cf7875a5c80f378be48a47f172fb80c13ddc534ef02",
-      "binary": "f91d4407f531ca25d3d50ca2a5405444cc72afa6ef6c60d87727418cbe2e1d3b",
-      "bytes": 4372,
+      "asm": "4bc0bb9039ef50b265f208dd94d49de680556168fbc8cfca22cb6b3338e0e779",
+      "binary": "3ac43aee59dbfd8f7c9fefb0d7f92c082f1b0bfb129a88941ea1baee9cad7a6f",
+      "bytes": 7040,
       "legacy_ops": [
         "load",
         "store"
@@ -5204,9 +5204,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-009.i",
       "source": "cf00d3e896169a32eed921c2570d36308a7c25288bf84a17b4f75b9a5b8e1016",
       "tag": "M7BLT-009",
-      "asm": "1ccd7fb618ff34a6194ad1f0925042e7d0a80f71fed3783f618ed7bfbc4986e6",
-      "binary": "13b4fc0f1af406f9ba6ef9804dff3ecf5dcfb0b0a707b96cbba4476f1b11794c",
-      "bytes": 4356,
+      "asm": "3686234202182ed64924fc3724ee7b2fe3520349ae8097b810c74a795e5aacc7",
+      "binary": "eb3bc7a0bf62471a81853c8104bf55f75b51c0b42ab48d8c4cedd44f517b17e1",
+      "bytes": 7024,
       "legacy_ops": [
         "load",
         "store"
@@ -5222,9 +5222,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-010.i",
       "source": "5c1e59d46feb23571dd39808158ea6802257f4b20959259539948e120c31b95f",
       "tag": "M7BLT-010",
-      "asm": "48832191e84c3d10e1fe548e984b86cafb9a32dd24712d899f57e5228a74a42c",
-      "binary": "64678beb89af375f482de6aebdfb4a34a2815187041af27606b6bf145b1f88b3",
-      "bytes": 4468,
+      "asm": "c48cec8305d40199a4208045d9c81e711e419ae026ccae4f3496104ac7214a67",
+      "binary": "a11f1e25c713bcc62f1c40a43e8713f867d9a68c5b55d3869a34f93942ecd446",
+      "bytes": 7136,
       "legacy_ops": [
         "load",
         "store"
@@ -5240,9 +5240,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-011.i",
       "source": "604f2a3c0e9a04837776c54183cbe6bf39635b4c606021c881e11576967f9386",
       "tag": "M7BLT-011",
-      "asm": "23fc5045092ebdc52aa51c44cc5f7c72e4fa3e28c1048102fd03669b901615c5",
-      "binary": "6ef863e0c6441892383279c192873a620fc30eb5471dccb6cafe94067a2403f1",
-      "bytes": 4500,
+      "asm": "04f418423e04b3ac24b01361cf8af50f8c4da3ad0216a93c237a1c31194d45be",
+      "binary": "508c24a44422e5877099d5e09f488e22c9f026dde9b7c334c621f14aff70b3ac",
+      "bytes": 7168,
       "legacy_ops": [
         "load",
         "store"
@@ -5258,9 +5258,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-012.i",
       "source": "c0241953c0aa615e9ba5572d43a0e3c79007a64c4d99e7d45605d89f39a8fc83",
       "tag": "M7BLT-012",
-      "asm": "1c02bb4e1eccf733f8ada2272172f667a13ac7cadced8ea3820ba96c47161b67",
-      "binary": "a40751a13f44b7239fa240e44b6ffeabdc638936ad2dc40ee3abc5fb473f6010",
-      "bytes": 4276,
+      "asm": "f8117f9a2a1f5798b03905d2d334bf9420a2c1dbf9a64e7a25860e8c471d2555",
+      "binary": "e1bd86ba675529bc1a3014a4648f6f59a7a138a37cf3acf402baaddff1d8aa62",
+      "bytes": 6944,
       "legacy_ops": [
         "load",
         "store"
@@ -5277,9 +5277,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-013.i",
       "source": "eafc77d7fd750e84e60bd382c013ea06b4195084bb463ef381ae3e77fcca8c51",
       "tag": "M7BLT-013",
-      "asm": "9527bd71c59472eb22c2f890196f8a087d1eb809bab6ac2e8e6a8a215b0d6ae4",
-      "binary": "d8b813d6ef3303fb2a43fc5f6000bf510e906626e9adb53029d32fa4abf9eab6",
-      "bytes": 4268,
+      "asm": "5f2da913ad759a1f7a89bc9c07eef91bae926c807b4b5ee4fc3d5f4fe5100378",
+      "binary": "4710141c20c65facb5ee9b3f174c467edf61ca47feba20a7d1158ecd13e4452f",
+      "bytes": 6936,
       "legacy_ops": [
         "load",
         "store"
@@ -5296,9 +5296,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-014.i",
       "source": "6a3826b79e2bfc8b8ee8441ee0116b1648ccb6ad3628b173bb96bdb86a1ba519",
       "tag": "M7BLT-014",
-      "asm": "c8bf76f34a55e3ba43a060aed86e008ff9549efed8d2487d3712a0969d8356f7",
-      "binary": "a600a8c5c14f95549787270b3d80b6920d0892ea41cccc58bab64fd47d3e020d",
-      "bytes": 4292,
+      "asm": "d97c27332ac83cc6e63279882de4b0f878b00ebaf932aac401196175d32960ed",
+      "binary": "9e00241a87736ce053886f948f9cc2dd38ff87a2ea6783989b2c13a017b0d1b9",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "store"
@@ -5315,9 +5315,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-015.i",
       "source": "0019cef542b36ebaf72f5b0310f68fed4a46a0f7c025bf973dc9fcb7189a70d5",
       "tag": "M7BLT-015",
-      "asm": "f4267776c838715d3260857143fc93d768fef1ec2d63e90e10edbcea4f48a3f9",
-      "binary": "32556a731a0e26765e1575373289331cb6ed608fea0e9d4b368d914dbd4d3ec8",
-      "bytes": 4292,
+      "asm": "07b20a0fb019415fb81969d6f898272cc3410948ff6a5c16bb90341be66e60cf",
+      "binary": "155b90bad9ee595af4d027c14e88e91fe06635fbb79efe401fdb391b1ab41065",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -5333,9 +5333,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-016.i",
       "source": "0df8e9a19bab7c6314cca3be00cf5e73735d4d41d919f030ae74388ee6f7efbd",
       "tag": "M7BLT-016",
-      "asm": "d84b9b29dd8e6574cceb94b13112d1c6e92dbc8120878c8b279316a7f795887c",
-      "binary": "4e4ee19d95ec3932f8b8e374e47280d92c23aacadf257f00ba8862117f153271",
-      "bytes": 4356,
+      "asm": "90f2a6a1a314ce21be0ac0592dd2b5b0e6e2abcb0e81f2f48c15a53f8e7818e9",
+      "binary": "ae7e6386099e2d30fe20c596a8ecd6a5f447ee8658fbbd8f990f287875a7f453",
+      "bytes": 7024,
       "legacy_ops": [
         "load",
         "store"
@@ -5351,9 +5351,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-017.i",
       "source": "92a7c89bb63fa6891f71821bccedef7219571174f53976e60eb21b2e358fa517",
       "tag": "M7BLT-017",
-      "asm": "dad4e89513410d79d24901062183c2d8a115aff0d0c1942771e159daeab7e5f6",
-      "binary": "4e8d7578858f3ff6f6a7b03b81ab7f046168fd8952e35aae13a9516afeda81a8",
-      "bytes": 4500,
+      "asm": "7abad7c72a5f0c0173a68abe52c3330d6f2dd951e365e1d8629a6a0b10968dab",
+      "binary": "d6d4bcd2ae2b84c0a7fe60bad169fda07354bf999bbe24f36779f8fa904c27ec",
+      "bytes": 7168,
       "legacy_ops": [
         "load",
         "store"
@@ -5369,9 +5369,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-018.i",
       "source": "1a76d6e972d8acea6d8be0983be1441ef578b47a24754b3ea81805810f297ca3",
       "tag": "M7BLT-018",
-      "asm": "daa0d948350f84dfc31fc5c77531cd2f76c05f1179a842739c8c70b263840aec",
-      "binary": "e9ba16789ab5ef03890ab0b1d71954bba5e6aff6f07c0e07b6b47e5384f2d1a5",
-      "bytes": 4260,
+      "asm": "d2b14ecc08942191f69db4c23b73d03a80fb3beb0cd4cb86ea7f87795a364931",
+      "binary": "f306d960b4cabb203dd48a706b3676af020bde734e4794a0b717874aa57b251d",
+      "bytes": 6928,
       "legacy_ops": [
         "load"
       ],
@@ -5386,9 +5386,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-019.i",
       "source": "b8bc2bdbbe6741133aa70e6c971177e0f22f7a213d35d603b0eb8814218373b8",
       "tag": "M7BLT-019",
-      "asm": "9b9fc37910d6a7e7120b3ddacdc9c8fee6f7f75334145f3e7643ffe7afba399d",
-      "binary": "010fa02ed34f42f958f07f404a377964ed1d5ed22fa17b509f47db6121bdf61d",
-      "bytes": 4324,
+      "asm": "468b6e2677cb71c9175f0e7378fdd33742623f268b139998132247ecfb06d815",
+      "binary": "66ad35d7b31ad1f528451b070f3c8f981d095391afd2c21a37f1088dd2d9f12e",
+      "bytes": 6992,
       "legacy_ops": [
         "load",
         "store"
@@ -5405,9 +5405,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-020.i",
       "source": "23cb92cfb6754f574015d4aa57a0f18d31bcd9ad33edc65dedda237a5f7ab5ef",
       "tag": "M7BLT-020",
-      "asm": "b8d8d7eb29c2236cfe862508093aadb7d9b22bbdbca7b909ecad76e4a2faff57",
-      "binary": "423e322efd79974dc96fc6b8aa82cb7e0074e18c5a99dc9d19d114bec81a97b7",
-      "bytes": 4340,
+      "asm": "82933c0d65657ba9ed878b2188a0da7711b91806d8901a663de95241009b8b40",
+      "binary": "8d4f9eb2241a0e629e52586ec509de04a706a51fc2fb91368a0d55a4efc5b2a2",
+      "bytes": 7008,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -5439,9 +5439,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-022.i",
       "source": "29edaff865319d72c89f88aaab6fdd3fab19ee015473adc0ae053f04c641b0a8",
       "tag": "M7BLT-022",
-      "asm": "6cb40da5bf532f597d43a804d9793ac6545a46f18824828b5dc3bfbf59dde35c",
-      "binary": "da9222cc047318ab48cd57a81e022bb78a097483c5e3c9a13a513aadc170818c",
-      "bytes": 4308,
+      "asm": "23072e854f6b00f7c9091884d3de5bb8c17399cd5498f7d217121e60cfd9d17b",
+      "binary": "5b38e64f634a5719310e51237ee93a7c6e6659819bfde695ed91b0c0c671df2f",
+      "bytes": 6976,
       "legacy_ops": [
         "load",
         "store"
@@ -5457,9 +5457,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-023.i",
       "source": "b7e4b94563298cb4603443edeab04d71f7f4d1ec75c209408a238a79532eccb4",
       "tag": "M7BLT-023",
-      "asm": "51bd1070c8d3f784c75eb0353ddec45ff3a1eee0286df85271dd0750ddf7b352",
-      "binary": "be07947ef6183044d790aca3eb3fa10ad69d54bffaafc6a070ec6ad532166271",
-      "bytes": 4376,
+      "asm": "daf1a1f80631ac249b94d2e60312b24c803f8e3c60514f8b5ea1e1ba187a1312",
+      "binary": "0dd40c9e65cde4ef1f1bf9cdc1f27f907111d5e97921580596a47f5d23638fc4",
+      "bytes": 7044,
       "legacy_ops": [
         "load",
         "store"
@@ -5475,9 +5475,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-024.i",
       "source": "022df65cf85719d78672705f1dafa90ef4d801e7f52a4c1160012e26dbbacd08",
       "tag": "M7BLT-024",
-      "asm": "01e59dab68d31616296fa04ad9df74de4bf9477084c0ce4f82379c7da18e2863",
-      "binary": "da851c8611c3f42f0e5b276e80fabdc84827bd928adeecfd945d7cb3218d4ab6",
-      "bytes": 4316,
+      "asm": "7181f02556ba3ab2b6fc17d54ab8db0718c6fa515f51a3a154fb200fd259dbc8",
+      "binary": "a73b0cc6aff4a396db8799ad154bd960bf74d7d64f15be990cbbbfc8a8668de5",
+      "bytes": 6984,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -5493,9 +5493,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-025.i",
       "source": "80cb10d35ac97d8d6cb18c5a3184e2766e5f2eea8de2581272c0d07e4ece237f",
       "tag": "M7BLT-025",
-      "asm": "351b3ad6a86264226f42caeaf390b58ffc0cf567b35704ac851061c554bb937c",
-      "binary": "60d4184b66f565b064c513cf8f1861f3aed4db833ee783f9d54351a0450befe3",
-      "bytes": 4392,
+      "asm": "92a489cad4f35351c63fa0add039055709d00d0825749b459d424bb9a9bfaedd",
+      "binary": "3b54ee97c9d79941a7d768e7d817cfe78c5fd7f0b86f6830c48a049d1b1f844b",
+      "bytes": 7060,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -5511,9 +5511,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-026.i",
       "source": "b25e89fa8ef84a4f2720aec81953f6c11f70e30b6bfb63c4c1345a339fdab22e",
       "tag": "M7BLT-026",
-      "asm": "99afad709b3d8bc08a886040ea933c10eaf9b150912c47a85c944419c4709bcd",
-      "binary": "5be39e662cd34718d82f2d6a74208150b48daaa6be43e37c6da8b924c3ae4ab4",
-      "bytes": 4308,
+      "asm": "b59165ffad1dea7565f4afe6cd72f1b52663c03ed18d834c46afe1958035c83a",
+      "binary": "5b3bd65da0ec5a12e320045cd0c98f2880002eedf08ebff1794bf11348c69ff5",
+      "bytes": 6976,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -5529,9 +5529,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-027.i",
       "source": "d7758e25bddba3e8f84751602ede300bd92eefe21d3543119c8b665816e355c6",
       "tag": "M7BLT-027",
-      "asm": "992a22ca93531b0a6f1c81010e90475a5e289cec5be69bb9c65ce0b8d4367716",
-      "binary": "2a9e8cb2dfac71073c82c70f95d3844a23795d7594b900e522437c6491421fc3",
-      "bytes": 4468,
+      "asm": "376fb2ff1243621915312fef21c28e1d51df7a12c73bc0711fb5e0e63a7e92af",
+      "binary": "0f79819bd2c5dc151fa9de34b5dd32314866d6ee4fdfba5520359436beddacd3",
+      "bytes": 7136,
       "legacy_ops": [
         "load",
         "store"
@@ -5548,9 +5548,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-028.i",
       "source": "d8fb0b68e5fcf2b19615b22fd6a7817086854bd5f971786a08db0ef392820b7f",
       "tag": "M7BLT-028",
-      "asm": "aa663905dfef416be9110ceb473ca96f7834b094b83e6cea77f8a926270a3903",
-      "binary": "4940da7e44713bb472f68ab6cda7bfcdf9d2f78633b9ea1fe0bcb887d9cf214a",
-      "bytes": 4380,
+      "asm": "282faf1f75314bb9e253e5f918673fe95c087c535497e40680722a2531c75d5f",
+      "binary": "1451c98a603f653f2863e017dcd563e00f0b5341de458ceba1a0fc994a7b742d",
+      "bytes": 7048,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -5566,9 +5566,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-029.i",
       "source": "80682a2a67408f1bb3a84a031be43b3872e34df393809e2893ee5ab487fdab21",
       "tag": "M7BLT-029",
-      "asm": "f6c8cfbadaa1ddfa67c43cd8bc9a322c8ebe06f363f093c1c40a8681813fcdbe",
-      "binary": "4dcb1279b09cb03423dd6b1039f6ec347d6a4f81e0d78395efcdf0ff0c4b63a8",
-      "bytes": 4308,
+      "asm": "1986d21d289eb20ec0dcee1a1276dcf8330778917b6208dda0922a700329b7c3",
+      "binary": "ed6e3f0fe28702630dedd7bd57d66b97d725a005310a5ae91e9b0a7a8620bf22",
+      "bytes": 6976,
       "legacy_ops": [
         "load",
         "store"
@@ -5584,9 +5584,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-030.i",
       "source": "5fc18e400ee82f81c0ebb9dc7f60f5fb84ab3f133b070c68f8ecac72fe1fd637",
       "tag": "M7BLT-030",
-      "asm": "0d10146439f5c1bd851a08fe8e56b1bf38bc225a57d730aa3e8b543c4b2f6c24",
-      "binary": "a9f35e8f39dd91044e21e6cc3f2b7dc4e2ff7f9fb870a364c650b784d9f7586d",
-      "bytes": 4276,
+      "asm": "760478018f36cb59d57a0be8fe20d1c7d7778651e24489be0ed72f1b4b60375d",
+      "binary": "47db8f83a5e3dc736eec01bf0707d294eb0a60fc39069ee57db44e1e861be13d",
+      "bytes": 6944,
       "legacy_ops": [
         "store"
       ],
@@ -5601,9 +5601,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-031.i",
       "source": "1b8d44e5a039791f270e0f05565535126ef94caf6b9d159013a4aa3af7418b80",
       "tag": "M7BLT-031",
-      "asm": "02b458d87a219003ce79f9f31e59c8da04ec7aa75643eb2e5f3f2faf12338525",
-      "binary": "533e860e901dce6086da24f455799207f561fbe9ff3187d286c597faa0fd97d6",
-      "bytes": 4292,
+      "asm": "c0dd7da7f0ea1337954063b10704fa4125361b59fbea8f10cbbaa22493568615",
+      "binary": "de2fbf46e3f22e481dad2849167ab80d42ed8ff209ce3701b8d08040ca3b01b8",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -5619,9 +5619,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-032.i",
       "source": "b13c468196f601de60f429456afb2001742226728c93747aae13bdd635bef7b8",
       "tag": "M7BLT-032",
-      "asm": "6a587213593f7a3009b7c5f593f7e6e831c9e185b91d459b5b344863fcf3e740",
-      "binary": "5518e39364555111decd4d1c8b7c47cf5337d42e7438f4bb7caaf61e37270d20",
-      "bytes": 4340,
+      "asm": "977905d0d8efb456bd03ab6f32b3ec3eeeab57779308090122bacd32c50ce7fd",
+      "binary": "869fabf47fbfa040daa14f26c5b6541d73854ec0d685f46df5443db9983bc574",
+      "bytes": 7008,
       "legacy_ops": [
         "load",
         "pcmpeqw",
@@ -5638,9 +5638,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-033.i",
       "source": "153e31ca3b57b5ad34d7cf624e6ece675c824ec32983ace1bab86c15c8511681",
       "tag": "M7BLT-033",
-      "asm": "d7ee95db01aa11bd65d1093ea8b9472f07984beed07053029e5d1feb8740af3a",
-      "binary": "ce2db8438a0bc35f4e7eb36a8a87c431ffef503a0c7fb75448537b0e20de5212",
-      "bytes": 4276,
+      "asm": "40d83d91ae0698a6fdf58bb1b1f4437fd7b8af7f28b4d8436c7fc76c5ca305f3",
+      "binary": "a89a9e97e02b19f98a010700c546d7a6f496d0ad0b2a691feda5b77250db185a",
+      "bytes": 6944,
       "legacy_ops": [
         "load",
         "store"
@@ -5656,9 +5656,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-034.i",
       "source": "b78c811bb8a588e655f47f081f025e6f8a1f7cc9596b6b8b2226d7e4f7c39387",
       "tag": "M7BLT-034",
-      "asm": "aef64c08d6a0ab61a1ad91d4f707bb7942f91f530cee41bc1cebc383d456767c",
-      "binary": "a1291baac6761bba01a8aec282570fcfda9e177ce452e9379426df7221a97b61",
-      "bytes": 4312,
+      "asm": "d6153af687a9c15a63263e1e86f964617e75b85e6507547225d9bad8f01afca9",
+      "binary": "70f9bb4f2eba43af362291d828a5b1d5789ec7ad95641cbc2def2248ba668676",
+      "bytes": 6980,
       "legacy_ops": [
         "load",
         "store"
@@ -5674,9 +5674,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-035.i",
       "source": "c272766aac706e8b193d5f9d5f5cb2a8c62e961da214ebd725564af25fd9f069",
       "tag": "M7BLT-035",
-      "asm": "eec67920b5fb56de9823b489be2425877fee59b3d98f3a85eba0d5ee3add963a",
-      "binary": "58de350a5da8d3c00f7f4f1765594ae45294eee00f4eab6bc0c1fa4c7e45cbb2",
-      "bytes": 4328,
+      "asm": "b7a94c5d863a9c3347da9d0bc9b20dfb197aa23a1f9a5cdc92862a0dca7ecee4",
+      "binary": "fe3282fbe3dd5f3579b80d2ec4dd688fbe5187a10ed3d6c01e7fb938ac708de9",
+      "bytes": 6996,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -5692,9 +5692,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-036.i",
       "source": "57851adb27d11f630328d1316d3c87ad1519e6ba8456d987dbfb4182bf4c3014",
       "tag": "M7BLT-036",
-      "asm": "9bf0bed030ecc1b6a9aa9291c4f4b7584960a557bcf64a7c317cea523ade3f04",
-      "binary": "319a3a40290304810a17a806544cf23924c7f98b5c588fdabfb0e3ec845ff7e0",
-      "bytes": 4284,
+      "asm": "ca74e16e055549abbc5c1f083a6a5915a02e1ce073066a16c2c0ba6bfa9badba",
+      "binary": "ef22e17139058f3e4034293e33944209ece32ceffb2fa360ab57afd22451a1b8",
+      "bytes": 6952,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -5710,9 +5710,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-037.i",
       "source": "16a369543006067e85386462851fca42520ffe7bec3f3168fbf1dc7654f6e945",
       "tag": "M7BLT-037",
-      "asm": "e53e2e27de21f4022c02cb3f2da21e88066fde895b93205f7a41250973bd2bbf",
-      "binary": "2017fe5280e7821fae7ffb4ebeb9849e3866a493479c18459fc068f236ee58fe",
-      "bytes": 4292,
+      "asm": "b81424ba0888d10bdc95ddee145427b14975cb3b7d87c783a37aa0f53e85e835",
+      "binary": "c3437d2e45a8d28710b1f01df2852f642e5c7505fd3eff80f14bd2406ca6f3e7",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "store"
@@ -5728,9 +5728,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-038.i",
       "source": "32f983159e111fc3b9e1fc2383f91bd2175cc46893457c9da865fb18eb599e98",
       "tag": "M7BLT-038",
-      "asm": "a03430d142a880edde1c8ed1d56a9229dc77c83b1bcc14e08fce77b0662c5a8e",
-      "binary": "d9445c8b7438f8d993d821de3066eb6fb351a4337f12a45151a87beecd4131ba",
-      "bytes": 4268,
+      "asm": "43cb7f5208233b17edc4a6e13f48c2ef1d71c5dc959d7514b411ab937beb2684",
+      "binary": "e98b42ec28b145ecd22491dd1b3added67abe93ae8080603e41892f4d9b662a9",
+      "bytes": 6936,
       "legacy_ops": [
         "store"
       ],
@@ -5745,9 +5745,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-039.i",
       "source": "038a32db1a43012fb3cea0ed4d49f8ccf99806d4453df7a33591b94e19355ab2",
       "tag": "M7BLT-039",
-      "asm": "79795724e54ed59113f83ac9f29e714a2c1423fcef8707df0a06711502c0a116",
-      "binary": "24d100aea05b85e09d05a94b7af905a552ad5def556b5bac962a07e4227c4b59",
-      "bytes": 4308,
+      "asm": "665f4b883f775f6498632fe1961008a4c87f4ce03efe3699dcf065c30869a7ae",
+      "binary": "d9096acbd1bc72bbb6fada43d02fbf460e44bd9834af5265e5fc4e26236390f1",
+      "bytes": 6976,
       "legacy_ops": [
         "load",
         "store"
@@ -5763,9 +5763,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-040.i",
       "source": "107a1b682c314f0fd44d7ec114d6ce314b166bee613da2c6e6dba261ab0bbaea",
       "tag": "M7BLT-040",
-      "asm": "7aa830d57affac4ae5a1d6610b7a46b16d8c72b6f39ff8e1b850cab514f3f5a6",
-      "binary": "31d42871d3c335407a23fcbf87807b4bf28420cbd8c59912a06d4c352445375f",
-      "bytes": 4376,
+      "asm": "b0ba6d2ac2dd4788a83e7d4888135c888d12ed456aaae8ebbbfba9176b7fa461",
+      "binary": "dd4421b01970721bf89ad00d9e153ba59eaf0c242202f668cd97e63d0edd16f1",
+      "bytes": 7044,
       "legacy_ops": [
         "load",
         "store"
@@ -5818,9 +5818,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-043.i",
       "source": "71ad44aadc00472fa1090fefc1c083c66ed98a638cb6a658a821b978b612d65c",
       "tag": "M7BLT-043",
-      "asm": "f9d1cea7aa708d08368e99442f2872079698ee89b67c240b501c98216ecb26ae",
-      "binary": "9f857fc3f490e0423da7d835d4e252ff2ee15a61e997c7e797fcf61118c4e884",
-      "bytes": 4532,
+      "asm": "ff196a887490b5309c846bc5fec0c4c1484fcb4dc4a4d7eefc6dc269f6dfd6d3",
+      "binary": "c5fd05744e4c3ce5e897130cfcc2879f732cea63568446b723c6e992700249ce",
+      "bytes": 7200,
       "legacy_ops": [
         "load",
         "store",
@@ -5837,9 +5837,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-044.i",
       "source": "5ed9a8be07205d433f7febb6b892fac755e29c3fba0219db53dacea9c9fdcacd",
       "tag": "M7BLT-044",
-      "asm": "3752b96a08f1e00fef419f16dab82d6c42a40416554d8eb8e4396b95a0955934",
-      "binary": "17911172dbe3fefdbe4362a0a43b475e821e3a016d2fe427bdf7afd6f662b119",
-      "bytes": 4476,
+      "asm": "d0da7cedc98d99a50d563d150c4da745f91b8dda0933e32c4f099d5c6c8102ad",
+      "binary": "eb044f006664c954efe0f9fbc2f7c226b5e46b6ec3b76f978ef07ed43c023ed6",
+      "bytes": 7144,
       "legacy_ops": [
         "load",
         "store",
@@ -5856,9 +5856,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-045.i",
       "source": "971dd2b1953796ba1cd9cccd4f37de9c085c3053d82378b6aabfed19ca080120",
       "tag": "M7BLT-045",
-      "asm": "d54624520b61727816f5c7c55f004a9c04a849de27e0f145e110c3893f1dc4e2",
-      "binary": "9df28b4e1bb570841a992828d5f34c872e7e69a34d4f46a49b89a01425905ffd",
-      "bytes": 4276,
+      "asm": "0e29f66d322d6dffbc295c38fb965f11f2fc9c03ad93f91e7e940d83b064ab7d",
+      "binary": "2c73d6ed75fb2690c8fe53df7d54c14aebcfe07ef69ec4a82787e948e849e949",
+      "bytes": 6944,
       "legacy_ops": [
         "load",
         "store"
@@ -5874,9 +5874,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-046.i",
       "source": "fbc37fba16caf8dde68ffd7e531d137b4401748a8c73a9ac3bb24e8937d6c84c",
       "tag": "M7BLT-046",
-      "asm": "159c66bc05eb1e8af6cfd4a42aecadb5baced5d00e890f5a21e8dec91036c9e1",
-      "binary": "b7662e075563b809b11a1b48325396d2250addf6f6a995653479e1081aed6a4c",
-      "bytes": 4268,
+      "asm": "398122b3b7198cf275be2861d3089b4a6847f24819cd3fa839f27f940a104a4b",
+      "binary": "7ee1f97c520bf85f34b370ca62cb38e1232db8027e88d71ba9d558eaeda00ac7",
+      "bytes": 6936,
       "legacy_ops": [
         "load",
         "store"
@@ -5892,9 +5892,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-047.i",
       "source": "9e984cbd7ee56b36616b7d5e9dbc22fa38437857ee9280d38e312acf7d8900ff",
       "tag": "M7BLT-047",
-      "asm": "bbd3d0a91120187c269821bb5a9371e9f39c8c8efee8bb9c2b7fc555a8361c54",
-      "binary": "d09380fad6c0ea50fa67317dd422587a7b202166a5c3623038c07ef59af5b3bb",
-      "bytes": 4296,
+      "asm": "0fa671e2bf94bbf9b847473854405f7de42a8206e8f650fa24a2b884f8c1da83",
+      "binary": "71caa5cb092a06865a95be5df682d9629846202634376eb2f0f5c1be1b556a2b",
+      "bytes": 6964,
       "legacy_ops": [
         "load",
         "store"
@@ -5910,9 +5910,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-048.i",
       "source": "df053120595023d27a354902ea6cbb96f884f2b8fa2bafa8b63198ca33c17c8d",
       "tag": "M7BLT-048",
-      "asm": "372f17763f9fe8bc1ebe1486e0b49a44db92545a733eebfdd81c102b12b2fd29",
-      "binary": "5a9090033a41a591e14956c013605e1366f35ffaa261b906244ee069e7dc2a5a",
-      "bytes": 4292,
+      "asm": "70de8e98f5247d82f6a3707cf9168700eeff5aafc84d215c4522bcbb6fccfce7",
+      "binary": "e14322a06531a11d1bea5e07592f0a41e0b30d0b0b34ceacb8fbba6d7cdda4e9",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "store"
@@ -5928,9 +5928,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-049.i",
       "source": "20d7e65d13ca84f6575218f52f57168673d1b7a6606e944dbd1309193009fef3",
       "tag": "M7BLT-049",
-      "asm": "5dd79cac0f1a8c5337f4ad0129637781b136677fabfe88e3c5ce77462d9abc4d",
-      "binary": "84aa985076d6c32fc2f4b5ad6e28725ce87ef7c10bcac4ecb81ce653024c6185",
-      "bytes": 4308,
+      "asm": "68d1b478fcfdbece44a6e82d2f842925beb2416a6ee1c7bb9cb8afbac09507aa",
+      "binary": "8baffeddc1d1c2bce9e7b0492966ba403b5975d85e2c55befb707e7013c58897",
+      "bytes": 6976,
       "legacy_ops": [
         "load",
         "store"
@@ -5947,9 +5947,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-050.i",
       "source": "f9ef732db46a9bab77406e01106a0eea3b99ac212af0c54c0302ebca5bf128f8",
       "tag": "M7BLT-050",
-      "asm": "d490886d4d7e598fb3e391a6e0acdd53f1738e585ec30508ce04757721f76322",
-      "binary": "13a5eb4f30059024d8d72ba2a8416e91b321b310f119c925ddaf739cc2c1c00e",
-      "bytes": 4292,
+      "asm": "dc3fa5f9b79cd22936642c87eda2ae475f75be81060ac02b54011d1d1f86cd43",
+      "binary": "d7bac11b17bc1c4f83d93c30ca7c051b89e9d969b7a2051ea2d8d671d2e72834",
+      "bytes": 6960,
       "legacy_ops": [
         "store"
       ],
@@ -5964,9 +5964,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-051.i",
       "source": "3a7d83871d3dad4cec85a119b342c5077e22bd1bfe1149c6bf757057351d019f",
       "tag": "M7BLT-051",
-      "asm": "20d92fbb00b9a07880294d60b693299149e6a671f9de470b65703edaf6432bc3",
-      "binary": "05e8be84d7879739aca437a637c4159bbe2fb52bd6da6e82f56e30d1ec0c9835",
-      "bytes": 4308,
+      "asm": "efb04fd916ea713a6af665a8c5c6542944c3b16d62930a595e945ec47956ef69",
+      "binary": "418d19066a0298211ffec7428604644a2219b338cb93aaee7f148bae1e54c542",
+      "bytes": 6976,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -5982,9 +5982,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-052.i",
       "source": "a7ee120af2a6acefcc2c6807ff96788e8e2828a91dda38f5628aac1d5d6fb11a",
       "tag": "M7BLT-052",
-      "asm": "9e18746cb826043bca5be047a6c228e248d2cfb3b7bce06af1808ce0ccc0701d",
-      "binary": "d8b4b5ed2a1d72e499f8eec3d8d95ea04ac605ec4a5270504824c56af96f6aba",
-      "bytes": 4300,
+      "asm": "c74070e527d25e7ee78189cc1caa6ed3fce717dc1343ed49fc083ecae26472bc",
+      "binary": "959b53193ecffd81ed28edd658e61a536991179d4ab952ca99033d55cd1f1872",
+      "bytes": 6968,
       "legacy_ops": [
         "load",
         "pcmpeqw"
@@ -6000,9 +6000,9 @@
       "path": "../Projects/Hurrican_AMMX/BLT-053.i",
       "source": "59a07a8ffa401f7adec2cafafca123e07e85d3ced6b2ebc32ad5699af84b0b2a",
       "tag": "M7BLT-053",
-      "asm": "8383bc7ef5c01c9a41db320bae9a24980388d03eeeb318fb350660a53565f601",
-      "binary": "e32706568dc4905e5b54c8641f5438a86e5b2644f40a0467403995488d384fa9",
-      "bytes": 4292,
+      "asm": "e3236b4ffa16add1769b996d53247bd1e444c6676fd69bafb0fcc15c91666bec",
+      "binary": "71459d85ab3e79a1bf9b8317dc2464c5020dcbfcd71b45f96035c12f4e5e9982",
+      "bytes": 6960,
       "legacy_ops": [
         "pcmpeqw"
       ],
@@ -6017,9 +6017,9 @@
       "path": "../Projects/Optimization_Suite/AMX-102.i",
       "source": "be09448b68528beb13a07f2d7a43a45ecdd576981b1cb0d7a124f6ac3c3ed321",
       "tag": "M7AMX-102",
-      "asm": "53aaf4ea9eb99081f26e4af2bad7c415bad51097882919742a4b4e967eff4e03",
-      "binary": "bd3b045b0b37430d55f83316ec5361b78c1f474abf1277d44cea51626f306cbf",
-      "bytes": 4292,
+      "asm": "f5ad960268d2ecdd4b3bb751aa54ebfb8c24b361cd7185a36c9020c759b82397",
+      "binary": "7c6844084bc85841c3a0771e70d28550b0566f30ec46f8aaad2d11f1b40bbba0",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "store"
@@ -6036,9 +6036,9 @@
       "path": "../Projects/Optimization_Suite/AMX-103.i",
       "source": "99093d5e34100fabcf0be6ed5a45ec00f9ef8e8fd79f55e29184b0e3d5c3497f",
       "tag": "M7AMX-103",
-      "asm": "1a40fa11f16a43e05bd7961594d299d22e169f46285cef2cfee99b2648de8706",
-      "binary": "b1c5f1c818825bf07a38a320a70d4f5c39d0d39b4630e9926c9fecf4e866d27e",
-      "bytes": 4292,
+      "asm": "7ae5dddf71ba1af0fb97cfc2403321a1a070c0d3c7b049fa64360ad403773b2a",
+      "binary": "ce3eeab6dcc257a9c74bed9e984697e708d80f32d22b54576b48aafe3d3e3858",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "store"
@@ -6055,9 +6055,9 @@
       "path": "../Projects/Optimization_Suite/AMX-105.i",
       "source": "f4813a62402a69df52c689d774450cbe0a56370bcf482b113e86703a6fe251a6",
       "tag": "M7AMX-105",
-      "asm": "8ec9f701e0af79dc6218f8f99ce82f9ec6523631b27605ae4b1b3230af0d06fc",
-      "binary": "17dbff527145a92d60c169f869f1591cfc9d583f31eb216a5ecc8defce842944",
-      "bytes": 4292,
+      "asm": "7353bcfed13c288ecdce28a2a716946372765b1166ce7327fd8f13b72f23083f",
+      "binary": "2b35f9cb5be99c80ec35993bf758005ba564af36dfae5fc7fa8df3acfdb853d6",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "store"
@@ -6073,9 +6073,9 @@
       "path": "../Projects/Optimization_Suite/AMX-106.i",
       "source": "d1516bfb03333105b2f34d86149ea4e89226014eb11e7ba7d8759e006eaf770d",
       "tag": "M7AMX-106",
-      "asm": "900f84e43da155a28ec2d602d3b4d1e2c94f43fdf8a9650488aec48c7095e8ed",
-      "binary": "6c637dbbcde8adc6bb99d3f7959bc6ab9273241aa57237741e74eeb51abc4f8f",
-      "bytes": 4308,
+      "asm": "7740f773b7394711eabd2bdaa9bc98a28f87b5d76a282ebe59c0ce1de8cde013",
+      "binary": "d882c78da134fd852275b27df5cdcdcf60a56022bfdec58bfc1ead36dbccc478",
+      "bytes": 6976,
       "legacy_ops": [
         "load",
         "store"
@@ -6091,9 +6091,9 @@
       "path": "../Projects/Optimization_Suite/AMX-107.i",
       "source": "634a6bdfb612f0839bc162f8084bf63c47c5f3c445c0b3ffdfeaab7a9d82820f",
       "tag": "M7AMX-107",
-      "asm": "3e6fae69ca69423ab3c96ac20aded45f4f684a0346c2b0ddaf4341e173e5fa7f",
-      "binary": "c6b42e192148bace4618d383c53abe356d9ec7163c1b31f7f4940561035146e0",
-      "bytes": 4292,
+      "asm": "736dad5880311bbfd0d4ab8063e0072fb1dac1cc08c034ee2ccb5e7fe1e16100",
+      "binary": "78c08471d35e9e4ff1614be45f0790ed7f22c08d1272bc95ce16d78355a7d27d",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "store"
@@ -6110,9 +6110,9 @@
       "path": "../Projects/Optimization_Suite/AMX-108.i",
       "source": "5bd6a515f4ce890fd1e32faf86773d482988740476ba92db7a8bce7b0af1cc02",
       "tag": "M7AMX-108",
-      "asm": "48f0dda7fb2695e4b778b5d15f5dd335e17307a839e4891d194b509a00a35918",
-      "binary": "dec0c08cb6e29caee347b3314d51cd98f747266d6fe4fb57df40ed772e8f1f8b",
-      "bytes": 4340,
+      "asm": "9c5c813bc771f527f30d28233e3d258c9b7e20ea6e17b1dc3ad37a5354e6b032",
+      "binary": "01ea5a4d2cf04a96fd18e38efe78e7c87a8c63972e86340d3e8963c5960ce0c6",
+      "bytes": 7008,
       "legacy_ops": [
         "load",
         "pcmpgtw",
@@ -6146,9 +6146,9 @@
       "path": "../Projects/Optimization_Suite/DCT-109.i",
       "source": "fa392a54e8983c46df1d09bd5eddec4b81ca0316a7a17ea9749bb952e01b8e22",
       "tag": "M7DCT-109",
-      "asm": "2e215b1d37d64a3a66adcb4e346a35198c4221d27df676996236df6da787c337",
-      "binary": "5f1dbeea1ba30cc40b5af792074d2d53209e3daae6628375504a40a7aa3aee90",
-      "bytes": 4416,
+      "asm": "3333ade20191d5cda2a56f7230c5c66d09f484a63aa86206a81b157e78dbcb9a",
+      "binary": "cb9f4f6d06d4f02266ed9d22974666b8453b1316721353e8af47e8744a91a43e",
+      "bytes": 7084,
       "legacy_ops": [
         "load",
         "store"
@@ -6179,9 +6179,9 @@
       "path": "../Projects/Optimization_Suite/FIX-101.i",
       "source": "86984228a721857cc2e07d87996622bab58a4ad4e34253d8dcbc16e0cb24a1f2",
       "tag": "M7FIX-101",
-      "asm": "02529c17e11500b4b325a3743dd944dbab8aceda88341ff3baab1e0a49c48752",
-      "binary": "1d68ae0729d8d667583a1798eb7fc09479cff850df5a93ab632909c70a832962",
-      "bytes": 4428,
+      "asm": "2e901a1da9dc0f4e5d32ceb6e60129dd4a00e5ae123272f8e78cf4f321d77f7e",
+      "binary": "d84b1f1008aae48bf7cb6278278dcec29a5eedf4861f103ac0c91746f37933e9",
+      "bytes": 7096,
       "legacy_ops": [
         "load",
         "store",
@@ -6198,9 +6198,9 @@
       "path": "../Projects/Optimization_Suite/FIX-102.i",
       "source": "f067b5d5bd0f9234a0b9f1b8711cb468e3217ce6ce2dec32aff304946f84a62e",
       "tag": "M7FIX-102",
-      "asm": "8ace6eba3b7bff5720277111d915e6d0a34db91e63d885dae88ea83c1701b898",
-      "binary": "4ead8bd93000d7ad36e54aa5d44da76b76fc2451c338921ac0bdf79e20e1b4c0",
-      "bytes": 4604,
+      "asm": "f7de84945e81302ce899e2d97ef3dbad71fefca64de3f8cb59f9894549b7608e",
+      "binary": "9929ce4a7f384fb472390147e78f9ad054c9caca10ccd5863b63e71c3356534c",
+      "bytes": 7272,
       "legacy_ops": [
         "load",
         "store",
@@ -6217,9 +6217,9 @@
       "path": "../Projects/DWT_AMMX/DWT-001.i",
       "source": "10f0c7395db0bd33da575a0f5cc5b8dcf81eba8ad4493985b44fe922a38dcc7f",
       "tag": "M7DWT-001",
-      "asm": "d03bb13f413ade9490504421f5fa011eabc2e85536df90fc641e84ea9cad0984",
-      "binary": "724424e369996306a76bc7fdf964691491e44dc7961f9d3454e88705a8af7d02",
-      "bytes": 4356,
+      "asm": "9e3d5427f93366a7c96b5d320937d6a1e66eec66b601909d5172ce7f9ee94196",
+      "binary": "f29d4860632b980002a8a38c49cbd3fd7be90cb4b321d69f9024db3cb87ae96f",
+      "bytes": 7024,
       "legacy_ops": [
         "load",
         "store",
@@ -6237,9 +6237,9 @@
       "path": "../Projects/DWT_AMMX/DWT-002.i",
       "source": "0f114b4c7cabbe662442cddd415b191860bd4f8817825af07f5360085d02741f",
       "tag": "M7DWT-002",
-      "asm": "4640c9b20f3087b45da110bc5edc2f5c10508137795b3985029cc14095d924fa",
-      "binary": "8c80c44c06624b944f9dd52672e7d754a61bfe091f26c7e9b537f925acea2907",
-      "bytes": 4412,
+      "asm": "320d9eeb02a91840d3ca2d133d709f340b36ca5b8ae37b37bea60a532ab4bfeb",
+      "binary": "66abc2ebfc38713a0af228418a20e9e60821773102c51031d9a82d466ce4a4ac",
+      "bytes": 7080,
       "legacy_ops": [
         "load",
         "store",
@@ -6257,9 +6257,9 @@
       "path": "../Projects/DWT_AMMX/DWT-003.i",
       "source": "2aee66fd4be5c22c737a66baf41bf91b71b5c2e2c6646d5230a550f7a38017dd",
       "tag": "M7DWT-003",
-      "asm": "aa29b59f419169e5b6773ec75d1f4623e78315e91d3a71bb55b6f6a1d88c148d",
-      "binary": "05dff0ee68a99a98776123f393e183b4cbe4137d6db4e58e4a63f2ed52e35806",
-      "bytes": 4468,
+      "asm": "ca87fd46d706d94d7a48374b5088998dd222ecfdd5091198c58ee10e64cd04cd",
+      "binary": "45aa08747355dea52c80e14243fa87b8cb47f6b263a319ca55ccf9dee6f73f48",
+      "bytes": 7136,
       "legacy_ops": [
         "load",
         "store",
@@ -6277,9 +6277,9 @@
       "path": "../Projects/DWT_AMMX/DWT-004.i",
       "source": "514deb43a991465af4525c0ee2313a832a4c01b6f00fe0e51d951824a4312d69",
       "tag": "M7DWT-004",
-      "asm": "15ab1f2fb6ca93d9342a38a5c2921c584e8bf6456e714e8bb9c582ff4cba6696",
-      "binary": "f675d25c0a529fc60f5432bd4440604051bb83b8cdb00b0bbd3e2718286830c5",
-      "bytes": 4420,
+      "asm": "c9ccc919cf3b0abe6e2d8dbe6dd2bc02a6254b0e876e0712ddc80d8dc9ed4b97",
+      "binary": "fa0501adf122c2c81ea073474cc77eea95ef7c24683f7ecc1930bf207c80b1cb",
+      "bytes": 7088,
       "legacy_ops": [
         "load",
         "store",
@@ -6297,9 +6297,9 @@
       "path": "../Projects/DWT_AMMX/DWT-005.i",
       "source": "b34e3c77b0a6212ee26b7f9eaaeefa338b46c1ffd0684c06a543bff47e66c1bc",
       "tag": "M7DWT-005",
-      "asm": "c28cc2a9b582d2b880e413cc5b9956e4d01d5dfe301cee0612b121e9caf851f2",
-      "binary": "eaa67c6453964780d80569894fd9ef79ceaaad7efc9e5efd9855f22e301b451c",
-      "bytes": 4484,
+      "asm": "4acec7ad7ba96db4f5eb81162d7dceb3aa4fd7c6d9913aa2bf5f2e2ad1518a6c",
+      "binary": "1950945940539766c930f71d7ace0b82ec2b676a63be3aef825b36457a40f43f",
+      "bytes": 7152,
       "legacy_ops": [
         "load",
         "store",
@@ -6317,9 +6317,9 @@
       "path": "../Projects/DWT_AMMX/DWT-011.i",
       "source": "3c8a0602e909e0d7fd8b0fddca0179ac26cf49ab6dd87e2ff04845fde65c9b7b",
       "tag": "M7DWT-011",
-      "asm": "2bc0ac50544e8a815a129e43c606569b2ab2b36124437d15cc5766eae78f243d",
-      "binary": "5033402154b239ddfcabdb5820c57ae92942d17ab4fe368db1066fae0c153fce",
-      "bytes": 4468,
+      "asm": "2d24dba1e1b766e5db76ffba156230d18b71c9d2dd93136ef72ef64525c68c32",
+      "binary": "ea96f4ebe1948210c936bee418b7c6baffeb01dbdc73e5c38f3a3e6d904f8a97",
+      "bytes": 7136,
       "legacy_ops": [
         "load",
         "store",
@@ -6337,9 +6337,9 @@
       "path": "../Projects/DWT_AMMX/DWT-012.i",
       "source": "867f86785aeccead5805a0e1a825f04c68d612e373677232e30a999cc762161c",
       "tag": "M7DWT-012",
-      "asm": "3b11f15a26f26369a1c736bbbf056a98965b50cb3ca02126d974adeb8f2979a7",
-      "binary": "dd8dbe7dd3e123bc60f0382203fff0380f8e9a08705fa15d5cf36c92720ee704",
-      "bytes": 4580,
+      "asm": "6b4c1ed4d6221635c828a50ecfa2c510eac691983df652c6957e62c42efe6b79",
+      "binary": "0c1207f0ff6abe03423398192fb4fe262e117e2254e66c5a95866ff81da11de8",
+      "bytes": 7248,
       "legacy_ops": [
         "load",
         "store",
@@ -6357,9 +6357,9 @@
       "path": "../Projects/DWT_AMMX/DWT-013.i",
       "source": "2b7583c51aed2366f05191f49bf405e5c54304907fb7250511a661df0ba3cb90",
       "tag": "M7DWT-013",
-      "asm": "5398b41801d0e9760d89c8c453a85b946b1647d790389e796ed6efd3d5fae1f7",
-      "binary": "2553b82e38eb02c1b0ad1307b3c2ff053f906ea0996dbaab912dd2e3c9de4890",
-      "bytes": 4692,
+      "asm": "b3b64f2f3ea0a825c3a842d84deef12cefced00adb71da673b5789065234860f",
+      "binary": "50fd45ca84693aef974c91d9f0f81b81bf480fd4a42c411723700951f2d8e00e",
+      "bytes": 7360,
       "legacy_ops": [
         "load",
         "store",
@@ -6377,9 +6377,9 @@
       "path": "../Projects/DWT_AMMX/DWT-014.i",
       "source": "ac8b1d446eef971f57bded2ba0531fe6b703fbcc8c6cec1037ad2ff4465fcb3d",
       "tag": "M7DWT-014",
-      "asm": "08467f47582b49a5c334f6c47ca213671f364696d5a2c38f19606127fafd41c6",
-      "binary": "f3252dc41268ed9955c563eb6f88d03f7341dd9b830dfb9c240fac6bd6062ad4",
-      "bytes": 4420,
+      "asm": "c70c940f9f35e89b8f2bd130a36a8134854fcf6c831de81d709c42fc5b99d3af",
+      "binary": "364aac12ce45a86a4cd0da08e1efdf1d0b56a73c39655739cdef4799a4291df5",
+      "bytes": 7088,
       "legacy_ops": [
         "load",
         "store",
@@ -6397,9 +6397,9 @@
       "path": "../Projects/DWT_AMMX/DWT-015.i",
       "source": "f833b104f3a60293e8a1192d5ddf4465fcf3d000d7e98bfd8a11d3ab3345ed7b",
       "tag": "M7DWT-015",
-      "asm": "d45a3ec67b6890f91f702bb646202adf89d3f964568833e32691937ab2ab30be",
-      "binary": "7d70aed430ee24a9687a344cf0273eb4ffd8ce6553deac7b56aafb96e66fe32c",
-      "bytes": 4484,
+      "asm": "84ffe03d99d72c665cdc9e2aa01c039e44546bea8cc61e699156f96de01df3ac",
+      "binary": "73e837ebd4cb1e75cbf16b3eb0b6c6036bcfe77127d7ab3d113beda92ba46a9c",
+      "bytes": 7152,
       "legacy_ops": [
         "load",
         "store",
@@ -6417,9 +6417,9 @@
       "path": "../Projects/NOP_Calibration/NOP-001.i",
       "source": "fc85e2c9cb50ffdeafcdfa6a69b6afbcf3adcd9ab224e23dcb7df82c5de847ea",
       "tag": "M7NOP-001",
-      "asm": "6ef3e66171eae8a77312c9df6acd8d9f5fa6343260d7882bfae260814c563e5c",
-      "binary": "6cae9fe3bb4eed63705515536e78eccd1dcd94838ed76757a753ef6e7e4ce7a9",
-      "bytes": 4244,
+      "asm": "50ac7d800b9323613d1b9095a200584fbaa06c82f009c29fe26691489e421af2",
+      "binary": "62129c75ddc40ed98e859f233167f9838795bc4d8d508a7bcad9a73e84dc8d26",
+      "bytes": 6912,
       "legacy_ops": [],
       "checks": [
         "historical-id"
@@ -6430,9 +6430,9 @@
       "path": "../Projects/NOP_Calibration/NOP-002.i",
       "source": "a30dde17c66fcfa1d95d7575f0a6622eccd6bce1ee793a85768beef90e7ebfee",
       "tag": "M7NOP-002",
-      "asm": "2ad545b18628cc5e5f5e02735532efde67768802dea763ec0e35005d0b2373c3",
-      "binary": "098e6bcdd11eb9e1f03de0d47bdaf39c06bf918d7f9cb9d359467e9e0efebcb0",
-      "bytes": 4248,
+      "asm": "416e999f1d2ebcadee856e6ef2fc0a216f24e9fd5e5cc6ae764a9911a3e53f79",
+      "binary": "7de248d12370064a90f8d93bdc37d02f851bbee29d15851f35d089de0c08cd44",
+      "bytes": 6916,
       "legacy_ops": [],
       "checks": [
         "historical-id"
@@ -6443,9 +6443,9 @@
       "path": "../Projects/NOP_Calibration/NOP-003.i",
       "source": "be15ac059968943e1d5e5d56456d8c99d822857967fa00fca2938d89f46d65e6",
       "tag": "M7NOP-003",
-      "asm": "5eed000ac1d9ca3dac7bec4255ae50681f0588e348b171e5dccf3b8330dc48e0",
-      "binary": "1ba49eef114b5c5a5499b41bf55284b25259e4e20da718fbfb2ce754b543cf83",
-      "bytes": 4252,
+      "asm": "a57f759582b55de0dfe20d7a47dd396577012b60401ce0a85761a0558931082e",
+      "binary": "ee73e3abf290012df755b2fc5a4a7fc85667b5cac0d818997cb53d8d09020fb8",
+      "bytes": 6920,
       "legacy_ops": [],
       "checks": [
         "historical-id"
@@ -6456,9 +6456,9 @@
       "path": "../Projects/NOP_Calibration/NOP-004.i",
       "source": "5f8a8d58e9562338e055a8130a1ab06ab446bff65f94a326bda5aa4e08fbc520",
       "tag": "M7NOP-004",
-      "asm": "4063f660d7cc10d5b469a6f38d9970e997025c6fe76105e9590eccc6bb564679",
-      "binary": "184afd6f57785c4122a3adf8ff7cd2f551597bc33f608b57b43fea9579692100",
-      "bytes": 4260,
+      "asm": "fd2e2f5f29d8596870763becb28c48334d1d68910e8ed66ac9d7ef7d39d8cb1e",
+      "binary": "e4a8985e8cbfa8114277a4991f19ad621a77ad68b7b3f3325b2e57ffc62407fc",
+      "bytes": 6928,
       "legacy_ops": [],
       "checks": [
         "historical-id"
@@ -6469,9 +6469,9 @@
       "path": "../Projects/NOP_Calibration/NOP-005.i",
       "source": "d9a1510adc6c59bb49d26b22de78e8cb654950bb90001fb95ed69aee85e2e292",
       "tag": "M7NOP-005",
-      "asm": "4a8778d4e33706eec1c40ddb16e33a3c3fe25ceaa62359c14049e295d26e9f78",
-      "binary": "90194073bc489b27992de4abc9de59d675eebfbeaa409655a06c7f46c4a79fee",
-      "bytes": 4264,
+      "asm": "1f2f5d841ee73e6bb2acbe295eec1b2de469b1fb91618a7026031b6fa01b1411",
+      "binary": "280a78f9fe94291db0a3531d02f9f7d333934a56dab26776209a30766f6ced38",
+      "bytes": 6932,
       "legacy_ops": [],
       "checks": [
         "historical-id"
@@ -6482,9 +6482,9 @@
       "path": "../Projects/NOP_Calibration/NOP-006.i",
       "source": "8aea9e2e7a103709164f7cbb9002f5741d6dc6f98286e5eb029a6f2f68e23cce",
       "tag": "M7NOP-006",
-      "asm": "64c767d18273db6c6f6fae301330181ca2c61f7c473bb709dfa22a1d109d08cd",
-      "binary": "7ab12175cadb37cdd92836465f6346f3c16d7adafaf653c0ab7a68eb9743b31d",
-      "bytes": 4268,
+      "asm": "39365022bfeaea48a1baf0e289e71aa13f2ec3ddb42c8d9e7348b53de697e618",
+      "binary": "81a290dc05860133336883fd92bf15256d3354f5042e9e8020a5feb924f125bc",
+      "bytes": 6936,
       "legacy_ops": [],
       "checks": [
         "historical-id"
@@ -6495,9 +6495,9 @@
       "path": "../Projects/NOP_Calibration/NOP-007.i",
       "source": "f91b8a721594c80d06e0eae029b3d9d5dbe9174b75f04c0614d633ee5a362c52",
       "tag": "M7NOP-007",
-      "asm": "15059bd94139531d5035eb5d38468890c9d94da9a052e74d3a92a1d2d6fbc503",
-      "binary": "64ba408bb4bf8ac0f856d827a1851f2505427c85fa2ff4f31ffc6168bbfe149a",
-      "bytes": 4272,
+      "asm": "d69c567342414e13ad475dea7841d759371af5d85e88e4da90e92afbe8a7af59",
+      "binary": "e589350a6e17e55d46e773dd72f40536ed975553febff428bb46a5bdaf47ec83",
+      "bytes": 6940,
       "legacy_ops": [],
       "checks": [
         "historical-id"
@@ -6508,9 +6508,9 @@
       "path": "../Projects/NOP_Calibration/NOP-008.i",
       "source": "87e6105a8aad1b924fba881d0826e1a273916d392ff853c761932916370f4fde",
       "tag": "M7NOP-008",
-      "asm": "a0d3f3cf193f628f0c172d2e037d4c14b398c83a2606baf0385b9e708dddaae9",
-      "binary": "3644276f578f427fbe8adcda40e19075b115cd6ba50a67c9ebe8819e6403b380",
-      "bytes": 4276,
+      "asm": "8ab0ca3f9a9605c33828975317c39fbbbc6d5df90fdbedf7a20f88c6972c7b6c",
+      "binary": "7f8d71912cc19274b4999c36a2b9f174dd587a28461330086a74f4e2f88ac250",
+      "bytes": 6944,
       "legacy_ops": [],
       "checks": [
         "historical-id"
@@ -6521,9 +6521,9 @@
       "path": "../Projects/NOP_Calibration/NOP-009.i",
       "source": "639ae6ee7458453a82134788058c63fb89d8e39f5db5fc9c422b2071bd05107a",
       "tag": "M7NOP-009",
-      "asm": "ba6e92b17e780542250d6b228f977655c25fde653033762a75cba32194105b8e",
-      "binary": "c3cdf59740ca26e895daeb019a1dc3cb4face0b3eef4576ca13f9a696f25ed95",
-      "bytes": 4280,
+      "asm": "5d47fde763a893e34f863e2a0586cf0515c15ae9015574b598fcc2e43a8058a0",
+      "binary": "2b652a48fc2bb403bd2ec9034680f449e455976121b00cd0cc128974a16fe53b",
+      "bytes": 6948,
       "legacy_ops": [],
       "checks": [
         "historical-id"
@@ -6578,9 +6578,9 @@
       "path": "../Projects/Tree_Branchless/BST-004.i",
       "source": "5e5c3241a7703f3dd2f879fb153ef8eb7c40be2cf6b75e2367563f772447c152",
       "tag": "M7BST-004",
-      "asm": "0ae3b6f77ee5437c3b328625dfc1e6f12025bcfeea79b2027236a99dcd763b9b",
-      "binary": "57c01d49f855b1601841fef731fba68311315947e176f4fe8c9b7a5867dedf36",
-      "bytes": 4268,
+      "asm": "f7853bed3ef0600ffb1bb978da95693f4585e503e5381b04dac7c8047fe7252d",
+      "binary": "5445174ff4392c19ff75b71e5827dff1e4f06f81eda64c4fd233b01818f37259",
+      "bytes": 6936,
       "legacy_ops": [
         "load",
         "pcmpgtw"
@@ -6653,9 +6653,9 @@
       "path": "../Projects/String_AMMX/STR-001.i",
       "source": "1608f312e381aec13d6e674b45f315889df21319439bc94e03c4d6b8ab325f1d",
       "tag": "M7STR-001",
-      "asm": "dde4e5a5bd28ad365ba7fd870f20c3f8c3a7031feaf8b0e15ce521ae60786305",
-      "binary": "c6e3b9dc850025d1e5bb8ebdd47678a98c27e8ce8b32af7d94c379b73ebb0099",
-      "bytes": 4268,
+      "asm": "eb71c1ae159343ee27105f4d6bdd610da2b12b8145c55bdbd1789b8284876392",
+      "binary": "de554f423b8b702d265e4698bb5f84f02343cfa8a2411ecf97a500f9370095be",
+      "bytes": 6936,
       "legacy_ops": [
         "load",
         "pcmpeqb"
@@ -6671,9 +6671,9 @@
       "path": "../Projects/String_AMMX/STR-002.i",
       "source": "3c24cc1753e1bb22ce372932b8f895e4e3af28fe739f2b741844cb62a1f05d9f",
       "tag": "M7STR-002",
-      "asm": "28bd60c2418e739862816365ed5143b77e7fce550b2575be989c2b7ce4ede4f0",
-      "binary": "b3a68f99f009e77be72d46c2927ece40db0d928086a4673d15138a8b5ee22198",
-      "bytes": 4268,
+      "asm": "9d7ef8cc34f661f970e4052c063f858822de236d83474547ab1556933f7f1926",
+      "binary": "96103d80bf9f29e0d5ac06227f7bc2a6a0f478087cd74a925c7cadd6615810b0",
+      "bytes": 6936,
       "legacy_ops": [
         "load",
         "pcmpeqb"
@@ -6689,9 +6689,9 @@
       "path": "../Projects/String_AMMX/STR-003.i",
       "source": "486fb1ad6f8367aa075dd47dc93a377809a84e39eddb70c526982cb5230a1824",
       "tag": "M7STR-003",
-      "asm": "dcc429ddd50ed28688a136b737e876709a603089aa92459ee7e9556bc9f65e67",
-      "binary": "14298855667e3e30d82e1cedfa63639ef9b3bfe1bb17509cf17602dd9d20b8c7",
-      "bytes": 4292,
+      "asm": "c5e7bbbf0b687258d3c6ec1e1186c81afde5a5223f84d686f057b33551312d59",
+      "binary": "4699cb735e35644954fa7b5c12649d1e9f5a9bea5ce8c4613fb7b8dd9ee571e0",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "store",
@@ -6708,9 +6708,9 @@
       "path": "../Projects/String_AMMX/STR-004.i",
       "source": "eb890754c9dbe9b40508458cdc27c127e921e51f53f718201a0026205f578ed4",
       "tag": "M7STR-004",
-      "asm": "5ea0db8e02bde1e2dbe49632d6a191232c85f8ecaf21bd7bd70e48a854859567",
-      "binary": "3395817f36b06407aa727bb1ed0647f380993bb2ff5ff341c3c08a35d483479f",
-      "bytes": 4284,
+      "asm": "eb37578ec552b916a1c8a8c8fb01f50d981f2629f0ca0864bc504a941450e8b9",
+      "binary": "76ae16f676c7eb4c32ace8d3a4b4fd8884a2227f4698dc5f246e95ba0b7ef91c",
+      "bytes": 6952,
       "legacy_ops": [
         "load",
         "pcmpeqb",
@@ -6727,9 +6727,9 @@
       "path": "../Projects/String_AMMX/STR-011.i",
       "source": "f60a8774e6ef228e85dc0718232f4d35716ce037f0b35a2c55941db18b887f78",
       "tag": "M7STR-011",
-      "asm": "f90c3d19b5eab8aeed7be29bac29882ba8dfcc592ceab97234a29a09fd231aa6",
-      "binary": "650a81bcfa5b969c99e610ed93f0c04423a43fbededdb6407270927b0d629945",
-      "bytes": 4292,
+      "asm": "750ee216a3c2a6a00204f9bc93962a8f217419cecbeaddf26bb346c9080321f3",
+      "binary": "d6732c4658e19f5d757728a4005c2e7f9364f0bf004ce74b1c039b9964a03c1d",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "pcmpeqb"
@@ -6745,9 +6745,9 @@
       "path": "../Projects/String_AMMX/STR-012.i",
       "source": "6186870280be75e98ed4c0598e75077645f1ad8e9410508c135e8bafb749738e",
       "tag": "M7STR-012",
-      "asm": "a6a267014755543a6dce69b444a0471f287157dc10156e16ec0492113e90d115",
-      "binary": "eb02b2de3877ef59e15db44e287cd66744c98161f93bbf15326ceaec85ce140a",
-      "bytes": 4292,
+      "asm": "c128eba6414eb3edc4e923be712e54bd491d324d1902eed08676ffd59b4d36f8",
+      "binary": "beb5f6db34a6a37adebda222351d459d8d26f23cd2b7c831e6d5a94c4b81ee45",
+      "bytes": 6960,
       "legacy_ops": [
         "load",
         "pcmpeqb"
@@ -6763,9 +6763,9 @@
       "path": "../Projects/String_AMMX/STR-014.i",
       "source": "10b0f255feb9839c8adc1ed27f6ec36c2e908dc027d8b61cc8498d5a3318e9d9",
       "tag": "M7STR-014",
-      "asm": "40ab3a5d856a1b92db7a6dec955051949b0c17b3ab12f113169fb9d69ac36534",
-      "binary": "30d1bdfe8fc83f6dc0a6f6b3ddac04cedeffe781ba86492e527ec06ef7061856",
-      "bytes": 4316,
+      "asm": "ac7f2b6fc871ffdb934df56c6af6c297560d0d128da92f385800f958e7ff95f8",
+      "binary": "b302b7016127bc5c354104bf6fc6391ba8d50287182e95b4d72aa174ea4f0a05",
+      "bytes": 6984,
       "legacy_ops": [
         "load",
         "pcmpeqb",
@@ -6782,9 +6782,9 @@
       "path": "../Projects/Memory_AMMX/MEM-010.i",
       "source": "8063c6088871cfa9ca6f0528c4a28eaf2e296be786c6263ba246ae86c3832c89",
       "tag": "M7MEM-010",
-      "asm": "ed2525b34416ac0020d2c6964b6ce510abb571dac9f80eba13d13ee07ac0d66a",
-      "binary": "5428943ded8cc790bde35f51c633bec1f061d31181eb707c3c565dc8333bd0b3",
-      "bytes": 4276,
+      "asm": "c22c8b6ba91457377e2d2c0f436721bc8ce2d86ffc244411a46e167afd2d58bb",
+      "binary": "cd701fa153456231435dd7b4434256f1df2de08105d0fbe475da90738f2d1e29",
+      "bytes": 6944,
       "legacy_ops": [
         "store"
       ],
@@ -6799,9 +6799,9 @@
       "path": "../Projects/Memory_AMMX/MEM-011.i",
       "source": "9d6c227275056b7e1b16f25b3cccfaa108dad49736d764dddbb607d12da5dcd1",
       "tag": "M7MEM-011",
-      "asm": "76d553898765de7e726ad6f64ca0c647617de800dbe60df80c0d05307ae745dd",
-      "binary": "5686054329c3e68122fd4fc2695c766cdaaf78419538b3efc9848540c601cb30",
-      "bytes": 4308,
+      "asm": "6aeb754e7a3e80b6344d6c13ce28a170d11d3c7a7b7fccd142e3d88f0b7744be",
+      "binary": "05337fa96b71c95eb9253d2add59c238ddd90f1eff3310b0c2573d78b451e778",
+      "bytes": 6976,
       "legacy_ops": [
         "load",
         "store"
@@ -6817,9 +6817,9 @@
       "path": "../Projects/Memory_AMMX/MEM-012.i",
       "source": "a90f29fb61c9f99642b64da1e9849fe14f8ae3dbc6f875d07f070ee4dcf21b23",
       "tag": "M7MEM-012",
-      "asm": "344cb2b634e5a85012ad21a81cd2c8b9ab68eb321c3b3c41eb0b8136505db1ed",
-      "binary": "a978ef7befb5135afeb56bbf51d2c040d90e56e99aae83531d69b23e03c82d22",
-      "bytes": 4268,
+      "asm": "4e2370b5108c6fcc5526fe25a82b44193fa5f0840fc999d198fb5b0acf36ecf3",
+      "binary": "5c6da5d751bdfba934ed13a3065810f8748da1a7d03310a592441118f7ebccd9",
+      "bytes": 6936,
       "legacy_ops": [
         "load"
       ],
@@ -6834,9 +6834,9 @@
       "path": "../Projects/Memory_AMMX/MEM-013.i",
       "source": "20384e789e450a70e4a60891b550e9b1338c81403a91ff22b3b748ba00a60d39",
       "tag": "M7MEM-013",
-      "asm": "ec1d28ba95e5ded16f9610d928c22e79823ea28058587660136d778b6953023a",
-      "binary": "1f20b1f814b3413c5a6a92cc17f7535927b603c6131839c82446b28f5aae5a7e",
-      "bytes": 4276,
+      "asm": "8b7d2a6dd1760719fdcc263c35faad775918ef98cf1620b8d9c02d85dc6eea56",
+      "binary": "5c9bde992a67845cb27a22677671fe465cc4a8efe4e0df3e3ec471f136a9e6c9",
+      "bytes": 6944,
       "legacy_ops": [
         "load",
         "store"
@@ -6852,9 +6852,9 @@
       "path": "../Projects/Memory_AMMX/MEM-020.i",
       "source": "7808dae9284a56bf69fc7cb1e96297994b671706b36a5332582b91b50e655704",
       "tag": "M7MEM-020",
-      "asm": "e5fb51bc79d136b58ba41a8778cfb69938d8cd5361136aae75c1b42cee011b9f",
-      "binary": "619d05ce7f85e286d89cc2a2b394816eb512782a28af0e2b74df49d2744fdae2",
-      "bytes": 4308,
+      "asm": "545ae3e2a8e9f36397fdaad7581ceb1a467ec1a45e90aa1161efc31524142926",
+      "binary": "c869155a61132c06d44a86bd755b91bc3a67f2f3de28518469524e1a43f8fa1c",
+      "bytes": 6976,
       "legacy_ops": [
         "store"
       ],
@@ -6869,9 +6869,9 @@
       "path": "../Projects/Memory_AMMX/MEM-021.i",
       "source": "d1e4d3440d24e1b20caf3ccbe233a2769e15ebd66f46a57094ead67c28d02fb6",
       "tag": "M7MEM-021",
-      "asm": "b7841c48c07af2fa41e1a178ecb226c92ebe0177b25de9110a262890874d5b86",
-      "binary": "c65e25cc85aa88f02bb86497f70a04d90d1b1d45ad85608f69b6d0195151e3d6",
-      "bytes": 4372,
+      "asm": "5cc963c728d80cadc6b1c6b0c4de12630652a06d44de4bdc19eb777ec635cdd5",
+      "binary": "e7eda8dae9cbf1cda812b052f6d94992052210f21fe1d5d3d60f86bdd7ed07ac",
+      "bytes": 7040,
       "legacy_ops": [
         "load",
         "store"
@@ -6887,9 +6887,9 @@
       "path": "../Projects/Sort_AMMX/SRT-001.i",
       "source": "dccd55e0ef08c7b7a93fb5a37dbb96fac8b2eadfcdabdcbc0d1b7f2b378ecce6",
       "tag": "M7SRT-001",
-      "asm": "9f8ca0b93f2b3d0467859157eafced0b6af23d75d59e3960a6d4854042f2c8cf",
-      "binary": "2de715483d45afb8d036da9260d2332353efcd19972d4786af449eae8e72de39",
-      "bytes": 4308,
+      "asm": "d13efdb8a4f48869c8b61e4230d98e3deebc747174060e070dcfdf74351f9ebe",
+      "binary": "1301dee4e93d5142cfdad4c02b14ee58658b4d076b3d58c357056d11642f398d",
+      "bytes": 6976,
       "legacy_ops": [
         "load",
         "pmaxub",
@@ -6908,9 +6908,9 @@
       "path": "../Projects/Sort_AMMX/SRT-002.i",
       "source": "1bf498b297e7d00556ab7f83feda6225be751a3d2b070c5fff1be4ae40ef55d1",
       "tag": "M7SRT-002",
-      "asm": "805a68c0d51ce181cfc2ea7d0fee0b103afd3a25c4a8c79ed6dccd1983fa3cbb",
-      "binary": "984e0505797a7ba98b7e370a129bb92b3833750f0e9cd74d4440dca399fe1aab",
-      "bytes": 4276,
+      "asm": "04e7e94b03fb063430cfe365643117c76fb8ccfc75321bd579e44fa62f32d7c5",
+      "binary": "93c7f42cdb2465456f843a35b1e1400b89d4b33927f69f3125a56798514667d2",
+      "bytes": 6944,
       "legacy_ops": [
         "load",
         "pcmpgtw",
@@ -6927,9 +6927,9 @@
       "path": "../Projects/Sort_AMMX/SRT-003.i",
       "source": "9c7a1829edc5d6ef85451c04178857fbe041b62901e570951eee966099cb453a",
       "tag": "M7SRT-003",
-      "asm": "f03084627c807bf80b65342b916f123b124fb6afceb836c229941722b7264a0d",
-      "binary": "3d6fb55008b9475dc0d2aeb7a67a67953cb3f38a5d054ab93a2f6aa6b14aa66c",
-      "bytes": 4324,
+      "asm": "b1969a353e596469f39c2022c700c8f0a59dbfb9193a4b2c9229e4fde96416b3",
+      "binary": "74c11d5d79ab8501aa4ab1a7355182c2e8e1a385bec16138129ea8425d4d7985",
+      "bytes": 6992,
       "legacy_ops": [
         "load",
         "store"
@@ -6945,9 +6945,9 @@
       "path": "../Projects/Sort_AMMX/SRT-013.i",
       "source": "7329b25f2e8cf47e1f042fe97f760ba75d382ab70734efa1219a87326561bfe8",
       "tag": "M7SRT-013",
-      "asm": "7937632bdab538080a615fd41b612ba5dbe682b0dd8236d2dfbf1a7faec526ca",
-      "binary": "7c089e51541ae071cf7f9787faf3965003d56bbbcbf4a5637f4f31395d99af3d",
-      "bytes": 4404,
+      "asm": "e3a34d35e7a3f5f5f23db18fc3a3114d1edb7121de1f6e3368c818436560f18f",
+      "binary": "38fc1d786d5833d80eab69224dee1a43fdf52efda0d0a77ec0c4f5baeb889a4d",
+      "bytes": 7072,
       "legacy_ops": [
         "load",
         "store"

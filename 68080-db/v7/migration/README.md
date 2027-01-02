@@ -1,5 +1,7 @@
 # V7-Freigabe und Migration
 
+[Core 11350 · BFLYW und 154 Vektortests](VECTORS.md)
+
 [Core 11350 · weitere 18 C-Prüfungen und 72 Messläufe](scalar18.md)
 
 [Core 11350 · 46 C-Gegenproben und 188 v7-Messläufe](11350-20270102.md)
@@ -10,7 +12,7 @@
 eine Kopie je Fenster. V5 bleibt der historische Vergleich. V6, zehnfach
 entrollte Fenster, andere Cores und neue oder geänderte Kerne erhalten
 keine automatische Freigabe. Die [freigegebenen Stände](../release.json)
-sind über Quell- und Binärprüfsummen gebunden. Die Liste enthält zusätzlich [48 einzeln geprüfte Fälle](reviewed.json). Die ursprüngliche Gruppe umfasst 20 Fälle
+sind über Quell- und Binärprüfsummen gebunden. Die Liste enthält zusätzlich [202 einzeln geprüfte Fälle](reviewed.json). Die ursprüngliche Gruppe umfasst 20 Fälle
 aus dem [erweiterten Vergleich](../extended/README.md) und FFT-901,
 FFT-902 sowie DCT-011 aus dem [ersten Versuch](../README.md).
 Freigegeben ist die Messmethode für diese Mikrotests. Eine Optimierung
@@ -32,7 +34,7 @@ Ziel, Rohmediane und Zählerprüfung. Abweichende Profile mit `--board`,
 `--core`, `--os`, `--copies` werden abgewiesen. Das ist keine automatische
 Identifikation eines angeschlossenen Rechners. build_released.py gibt
 erst nach erfolgreichem Binärvergleich das jeweilige Programm samt Listing
-aus. Mit vasm 2.0f waren alle 71 Builds bytegleich zu den gemessenen
+aus. Mit vasm 2.0f waren alle 225 Builds bytegleich zu den gemessenen
 Programmen. Vor dem Einsatz tatsächliches Gerät und Listing prüfen.
 Für neue Läufe die Tags aus der Liste beibehalten, Logs getrennt in
 `measurements/v7-files` sichern und auf freie Laufnummern achten.

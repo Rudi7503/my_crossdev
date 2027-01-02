@@ -19,6 +19,13 @@ def audit():
         raise ValueError('Duplicate ID')
     first['qualified'].update(second['qualified'])
     first['scalar18_sha256']=second['evidence_sha256']
+    from migration.vector_audit import verify
+    for series_name in ('vec7','more'):
+        extra=verify(DB/(FOLDER+'-'+series_name))
+        if first['qualified'].keys() & extra['qualified'].keys():
+            raise ValueError('Duplicate vector release')
+        first['qualified'].update(extra['qualified'])
+        first[series_name+'_sha256']=extra['evidence_sha256']
     return first
 
 
@@ -75,5 +82,5 @@ def series(location,registry,report,sources):
 
 if __name__=='__main__':
     import sys
-    sys.path.insert(0,str(DB/'tools'))
+    sys.path[:0]=[str(DB/'tools'),str(DB/'v7')]
     print(json.dumps(audit(),indent=2))

@@ -36,7 +36,7 @@ Vor dem Benchmark wurden alle Store-Instruktionen auf der Vampire V4 Hardware ge
 | **`store`** | `store e0,(a0)` | `0xfe00 0x0004` | Bedingungsloser 64-Bit Vektor-Store | **100% Funktional** |
 | **`storec`** | `storec e0,d0,(a0)` | `0xfe00 0x0024` | Schreibt genau `d0` (1..8) Bytes in den Speicher | **100% Funktional** |
 | **`storem`** | `storem e0,d0,(a0)` | `0xfe00 0x0005` | Schreibt Bytes gesteuert durch 8-Bit Bitmaske in `d0` | **100% Funktional** |
-| **`storeilm`** | `storeilm e0,e2,(a0)` | `0xfe00 0x0025` | Schreibt Quellbytes nur dort, wo MSB in Maske `e2` gleich 0 ist | **100% Funktional** |
+| **`storeilm`** | `storeilm e0,e2,(a0)` | `0xfe00 0x0025` | Schreibt Quellbytes nur dort, wo [Bit 0 des jeweiligen Maskenbytes](v7/migration/VECTORS.md) auf Core 11350 gleich 0 ist | **100% Funktional** |
 | **`bsel`** | `bsel (a0),e2,e0` | `0xfe00 0x0029` | Bit-Selektion zwischen Speicher `(a0)` und Register `e0` | **100% Funktional** |
 | **`pcmpeq`** | `pcmpeqw e1,e0,e2` | `0xfe00 0x0020` | Vektorweiser Gleichheitsvergleich (Erzeugt `$FFFF` Masken) | **100% Funktional** |
 

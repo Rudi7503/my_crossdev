@@ -1,7 +1,7 @@
 <!-- 68080-db markdown v1 -->
 # 68080 Best Practices
 
-**117 Wissens-IDs · 127 Fassungen**
+**117 Wissens-IDs · 128 Fassungen**
 
 Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pflegen. Dokumentierte Messwerte gelten für den jeweiligen Versuchsaufbau. Bei Konflikten haben die [Sicherheitsregeln](../AGENTS.md) Vorrang.
 
@@ -15,14 +15,14 @@ Automatisch aus den [Einzelartikeln](knowledge/) erstellt. Änderungen dort pfle
 
 - [Entwürfe](#gruppe-2) · 11
 
-- [Historische und ersetzte Fassungen](#gruppe-3) · 10
+- [Historische und ersetzte Fassungen](#gruppe-3) · 11
 
 [Wiederherstellung](#wiederherstellung)
 
 ## Sicherheits- und Warnhinweise
 
 - **Warnung** · [BP-AMX-009 v1](#bp-amx-009-v1) · PAVGB und die abweichende Zuordnung von AMX-009 (Core 11350 · v4-standalone) · Offene Widersprüche
-- **Warnung** · [BP-AMX-011 v4](#bp-amx-011-v4) · BFLYW auf Core 11350 nur für vier Registerformen unter ApolloOS 9.5 (Core 11350 · v4-standalone) · Aktuelle Befunde
+- **Warnung** · [BP-AMX-011 v5](#bp-amx-011-v5) · BFLYW auf Core 11350 nur für vier Registerformen unter ApolloOS 9.5 (Core 11350 · v4-standalone) · Aktuelle Befunde
 - **Warnung** · [BP-EMAC-147 v1](#bp-emac-147-v1) · ACC2 und ACC3 vor Verwendung prüfen (Core 12900 · v4-unicorn) · Entwürfe
 - **Warnung** · [BP-FPU-105 v1](#bp-fpu-105-v1) · FFT-Schmetterlinge ohne BFLYW (Core 11350 · v4-standalone) · Aktuelle Befunde
 - **Warnung** · [BP-GRAPHICS-109 v1](#bp-graphics-109-v1) · MPEG-Vollblock hat eine Fehlertoleranz (Core 11350 · v4-standalone) · Aktuelle Befunde
@@ -207,11 +207,11 @@ Die verlinkten Protokolle betreffen die jeweiligen Teiltests. Gesamtzeiten stamm
 
 Quellen · [03-ammx.md](03-ammx.md) · [seq/AMX-010.i](seq/AMX-010.i) · [cores/core-11350/logs/AMX-010.run01.log](cores/core-11350/logs/AMX-010.run01.log)
 
-<a id="bp-amx-011-v4"></a>
+<a id="bp-amx-011-v5"></a>
 
 #### BFLYW auf Core 11350 nur für vier Registerformen unter ApolloOS 9.5
 
-[BP-AMX-011 v4](knowledge/ammx/bp-amx-011-v4.md) · **Warnung · Core 11350 · v4-standalone · documented**
+[BP-AMX-011 v5](knowledge/ammx/bp-amx-011-v5.md) · **Warnung · Core 11350 · v4-standalone · documented**
 
 Nur auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 im User-Modus
 bei gesetztem Apollo-Bit ($0800) und ABI-konformer Registerübergabe sind diese
@@ -231,7 +231,9 @@ Die Sequenz AMX-011 emuliert PACKSSWB. Sie belegt keine BFLYW-Freigabe. Die Frei
 
 Am 01.01.2027 bestanden alle vier Registerformen auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 den separat genehmigten Funktionstest nach Setzen des Apollo-Bits. Bei 4.259.840 Wortpaarprüfungen stimmten Summe und Differenz bitgenau mit C und PADDW/PSUBW überein. Die frühere Privilege Violation bleibt ungeklärt. Die Ausnahme ist beendet.
 
-Quellen · [tests/butterfly/exception/range-result.txt](tests/butterfly/exception/range-result.txt) · [tests/butterfly/README.md](tests/butterfly/README.md) · [tests/butterfly/exception/function.txt](tests/butterfly/exception/function.txt) · [measurements/v5-files/FFT-903.run01.log](measurements/v5-files/FFT-903.run01.log) · [03-ammx.md](03-ammx.md) · [13-fft.md](13-fft.md) · [32-harness-v6-and-bfly.md](32-harness-v6-and-bfly.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [seq/AMX-011.i](seq/AMX-011.i)
+Am 02.01.2027 bestanden auch FFT-003, FFT-004 und FFT-006 mit diesen Opcodes jeweils 1024 Zustandsvergleiche mit C. Auf 11350 bei 92 MHz maßen wir für die vollständigen Sequenzen 17, 15 und 14 Rohtakte je Fenster in vier v7-Läufen. Die Freigabe ist auf die vier genannten Formen begrenzt.
+
+Quellen · [v7/migration/VECTORS.md](v7/migration/VECTORS.md) · [v7/migration/vec7-results.md](v7/migration/vec7-results.md) · [tests/butterfly/exception/range-result.txt](tests/butterfly/exception/range-result.txt) · [tests/butterfly/README.md](tests/butterfly/README.md) · [tests/butterfly/exception/function.txt](tests/butterfly/exception/function.txt) · [measurements/v5-files/FFT-903.run01.log](measurements/v5-files/FFT-903.run01.log) · [03-ammx.md](03-ammx.md) · [13-fft.md](13-fft.md) · [32-harness-v6-and-bfly.md](32-harness-v6-and-bfly.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [seq/AMX-011.i](seq/AMX-011.i)
 
 <a id="fach-0-audio"></a>
 
@@ -1715,6 +1717,32 @@ Am 01.01.2027 bestanden alle vier Registerformen auf der V4 Standalone mit Core 
 
 Quellen · [tests/butterfly/exception/range-result.txt](tests/butterfly/exception/range-result.txt) · [tests/butterfly/README.md](tests/butterfly/README.md) · [tests/butterfly/exception/function.txt](tests/butterfly/exception/function.txt) · [measurements/v5-files/FFT-903.run01.log](measurements/v5-files/FFT-903.run01.log) · [03-ammx.md](03-ammx.md) · [13-fft.md](13-fft.md) · [32-harness-v6-and-bfly.md](32-harness-v6-and-bfly.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [seq/AMX-011.i](seq/AMX-011.i)
 
+<a id="bp-amx-011-v4"></a>
+
+#### BFLYW auf Core 11350 nur für vier Registerformen unter ApolloOS 9.5
+
+[BP-AMX-011 v4](knowledge/ammx/bp-amx-011-v4.md) · **Warnung · Core 11350 · v4-standalone · documented**
+
+Nur auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 im User-Modus
+bei gesetztem Apollo-Bit ($0800) und ABI-konformer Registerübergabe sind diese
+vier BFLYW-Formen freigegeben (BP-AMX-011):
+
+- `e1,e0,e2:e3` (`FE098A1D`)
+- `e3,e2,e12:e13` (`FE4BA41D`)
+- `e5,e0,e12:e13` (`FE4D841D`)
+- `e5,e6,e12:e13` (`FE4DE41D`)
+
+Opcode im Listing prüfen. Andere Registerbelegungen, Speicheroperanden und
+andere Zielprofile bleiben gesperrt. Bei unklaren Voraussetzungen oder außerhalb
+der Freigabe `paddw` und `psubw` verwenden. Der frühere Fehler `0x80000008`
+ist weiterhin ungeklärt.
+
+Die Sequenz AMX-011 emuliert PACKSSWB. Sie belegt keine BFLYW-Freigabe. Die Freigabe betrifft die Funktion. FFT-903 misst nur FE098A1D.
+
+Am 01.01.2027 bestanden alle vier Registerformen auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 den separat genehmigten Funktionstest nach Setzen des Apollo-Bits. Bei 4.259.840 Wortpaarprüfungen stimmten Summe und Differenz bitgenau mit C und PADDW/PSUBW überein. Die frühere Privilege Violation bleibt ungeklärt. Die Ausnahme ist beendet.
+
+Quellen · [tests/butterfly/exception/range-result.txt](tests/butterfly/exception/range-result.txt) · [tests/butterfly/README.md](tests/butterfly/README.md) · [tests/butterfly/exception/function.txt](tests/butterfly/exception/function.txt) · [measurements/v5-files/FFT-903.run01.log](measurements/v5-files/FFT-903.run01.log) · [03-ammx.md](03-ammx.md) · [13-fft.md](13-fft.md) · [32-harness-v6-and-bfly.md](32-harness-v6-and-bfly.md) · [34-complete-harness-v6-reference.md](34-complete-harness-v6-reference.md) · [../AGENTS.md](../AGENTS.md) · [seq/AMX-011.i](seq/AMX-011.i)
+
 <a id="fach-3-safety"></a>
 
 ### Sicherheit und Messung
@@ -2793,6 +2821,97 @@ Die Sequenz AMX-011 emuliert PACKSSWB. Sie belegt keine BFLYW-Freigabe. Die Frei
 Am 01.01.2027 bestanden alle vier Registerformen auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 den separat genehmigten Funktionstest nach Setzen des Apollo-Bits. Bei 4.259.840 Wortpaarprüfungen stimmten Summe und Differenz bitgenau mit C und PADDW/PSUBW überein. Die frühere Privilege Violation bleibt ungeklärt. Die Ausnahme ist beendet.
 
 ## Quellen und Grenzen
+
+- [Grenzwerttest](../../tests/butterfly/exception/range-result.txt)
+
+- [Funktionstest und Messkontext](../../tests/butterfly/README.md)
+- [UART und C-Vergleich](../../tests/butterfly/exception/function.txt)
+- [FFT-903](../../measurements/v5-files/FFT-903.run01.log)
+
+- [03-ammx.md](../../03-ammx.md)
+- [13-fft.md](../../13-fft.md)
+- [32-harness-v6-and-bfly.md](../../32-harness-v6-and-bfly.md)
+- [34-complete-harness-v6-reference.md](../../34-complete-harness-v6-reference.md)
+- [../AGENTS.md](../../../AGENTS.md)
+- [seq/AMX-011.i](../../seq/AMX-011.i)
+
+~~~~
+
+<!-- file ammx/bp-amx-011-v5.md 2909 0e5f26890301b512852d76ee38e8653be6d48bcb4cd260b17873599699187fd0 -->
+~~~~markdown
+---
+title: BFLYW auf Core 11350 nur für vier Registerformen unter ApolloOS 9.5
+type: pitfall
+owner: Rudi7503
+status: reviewed
+origin: ai-assisted
+basis:
+- other
+components:
+- cpu-68080
+applies_to:
+  core: Core 11350
+  os:
+  - any
+  board:
+  - v4-standalone
+tags:
+- butterfly
+- privilege
+- AMX-011
+- bflyw
+- paddw
+- psubw
+sources:
+- v7/migration/VECTORS.md
+- v7/migration/vec7-results.md
+- tests/butterfly/exception/range-result.txt
+- tests/butterfly/README.md
+- tests/butterfly/exception/function.txt
+- measurements/v5-files/FFT-903.run01.log
+- 03-ammx.md
+- 13-fft.md
+- 32-harness-v6-and-bfly.md
+- 34-complete-harness-v6-reference.md
+- ../AGENTS.md
+- seq/AMX-011.i
+apollo68080db:
+  schema: 1
+  id: BP-AMX-011
+  version: 5
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+---
+
+# BFLYW auf Core 11350 nur für vier Registerformen unter ApolloOS 9.5
+
+Nur auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 im User-Modus
+bei gesetztem Apollo-Bit ($0800) und ABI-konformer Registerübergabe sind diese
+vier BFLYW-Formen freigegeben (BP-AMX-011):
+
+- `e1,e0,e2:e3` (`FE098A1D`)
+- `e3,e2,e12:e13` (`FE4BA41D`)
+- `e5,e0,e12:e13` (`FE4D841D`)
+- `e5,e6,e12:e13` (`FE4DE41D`)
+
+Opcode im Listing prüfen. Andere Registerbelegungen, Speicheroperanden und
+andere Zielprofile bleiben gesperrt. Bei unklaren Voraussetzungen oder außerhalb
+der Freigabe `paddw` und `psubw` verwenden. Der frühere Fehler `0x80000008`
+ist weiterhin ungeklärt.
+
+Die Sequenz AMX-011 emuliert PACKSSWB. Sie belegt keine BFLYW-Freigabe. Die Freigabe betrifft die Funktion. FFT-903 misst nur FE098A1D.
+
+Am 01.01.2027 bestanden alle vier Registerformen auf der V4 Standalone mit Core 11350 und ApolloOS 9.5 den separat genehmigten Funktionstest nach Setzen des Apollo-Bits. Bei 4.259.840 Wortpaarprüfungen stimmten Summe und Differenz bitgenau mit C und PADDW/PSUBW überein. Die frühere Privilege Violation bleibt ungeklärt. Die Ausnahme ist beendet.
+
+Am 02.01.2027 bestanden auch FFT-003, FFT-004 und FFT-006 mit diesen Opcodes jeweils 1024 Zustandsvergleiche mit C. Auf 11350 bei 92 MHz maßen wir für die vollständigen Sequenzen 17, 15 und 14 Rohtakte je Fenster in vier v7-Läufen. Die Freigabe ist auf die vier genannten Formen begrenzt.
+
+## Quellen und Grenzen
+
+- [BFLYW mit v7](../../v7/migration/VECTORS.md)
 
 - [Grenzwerttest](../../tests/butterfly/exception/range-result.txt)
 
@@ -8784,4 +8903,4 @@ Ergänzende Quelle ist die lokale Sammlung 68080-best-practices.md vor der Migra
 
 </details>
 
-<!-- SHA256 ed2ac7c75e23922c363cc22f62359205e0c8a7f19ec6183de8fc543436a5a31d -->
+<!-- SHA256 cebf5ae27bc437879ecab0c69426bcc116d023651bdd251a5bf9dbd34694aa85 -->

@@ -50,6 +50,13 @@ def table():
 
 
 def candidate(k,src,tag,batch):
+    if k in json.loads((HERE/'vectors.json').read_text()):
+        from vector_time import generate_vector
+        return generate_vector(k,src)
+    return plain_candidate(k,src,tag,batch)
+
+
+def plain_candidate(k,src,tag,batch):
     # vasm macro labels must start in column one, directives must not.
     asm=generate('7',1,'\n'+src.rstrip()+'\n',tag)
     if k in batch:
@@ -163,6 +170,8 @@ def plan(target,records=None):
             state='released'
         elif k in batch:
             state='counter-review'
+        elif 'other-core' in item['checks'] or 'MEM-918'<=k<='MEM-935':
+            state='deferred-12900'
         else:
             state=item['stage']
         result[k]=dict(state=state,sha256_lf=item['source'],checks=item['checks'],

@@ -1,5 +1,5 @@
 format: 2
-digest: 771f54f3b0b772baa5e843e4eaa3eb99fa361857fd40856d2c0da83ba27f8878
+digest: 8418414bb0ec226f35767c68250ec184a16d8ed5b71555b29187e6085aecacd1
 articles:
 - id: BP-AMMX-120
   version: 1
@@ -542,6 +542,48 @@ articles:
   version: 4
   path: knowledge/ammx/bp-amx-011-v4.md
   sha256: b0a1ab00f5a4cc66aae577a4b795146ba173de6c486d87e5fee9671148d604dc
+  selected: false
+  title: BFLYW auf Core 11350 nur für vier Registerformen unter ApolloOS 9.5
+  status: reviewed
+  type: pitfall
+  applies_to:
+    core: Core 11350
+    os:
+    - any
+    board:
+    - v4-standalone
+  tags:
+  - butterfly
+  - privilege
+  - AMX-011
+  - bflyw
+  - paddw
+  - psubw
+  sources:
+  - tests/butterfly/exception/range-result.txt
+  - tests/butterfly/README.md
+  - tests/butterfly/exception/function.txt
+  - measurements/v5-files/FFT-903.run01.log
+  - 03-ammx.md
+  - 13-fft.md
+  - 32-harness-v6-and-bfly.md
+  - 34-complete-harness-v6-reference.md
+  - ../AGENTS.md
+  - seq/AMX-011.i
+  components:
+  - cpu-68080
+  basis:
+  - other
+  in_force: true
+  disputed: false
+  safety: warning
+  verification: documented
+  harness: null
+  superseded_by: null
+- id: BP-AMX-011
+  version: 5
+  path: knowledge/ammx/bp-amx-011-v5.md
+  sha256: 0e5f26890301b512852d76ee38e8653be6d48bcb4cd260b17873599699187fd0
   selected: true
   title: BFLYW auf Core 11350 nur für vier Registerformen unter ApolloOS 9.5
   status: reviewed
@@ -560,6 +602,8 @@ articles:
   - paddw
   - psubw
   sources:
+  - v7/migration/VECTORS.md
+  - v7/migration/vec7-results.md
   - tests/butterfly/exception/range-result.txt
   - tests/butterfly/README.md
   - tests/butterfly/exception/function.txt

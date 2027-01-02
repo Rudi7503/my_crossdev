@@ -42,10 +42,10 @@ $$u' = (u + t) \gg 1, \quad v' = (u - t) \gg 1$$
 
 ### C. 16-Bit Fixed-Point AMMX SIMD (`FFT-003.i`): 17 Takte für 2 Schmetterlinge (= 8.5 Takte / Butterfly!)
 AMMX verarbeitet **zwei Schmetterlinge parallel** in 64-Bit-Vektorregistern:
-1. **Parallel-Load:** `load (An), E0` lädt 4 Wörter (2 komplexe Zahlen) in **1 Takt**.
+1. **Parallel-Load:** `load (An), E0` lädt 4 Wörter (2 komplexe Zahlen) in einem Befehl. Die [v7-Messungen](v7/migration/VECTORS.md) erfassen jeweils die gesamte Kernsequenz.
 2. **Re-Normierung & Skalierung geschenkt:** `pmulh` multipliziert und schiebt gleichzeitig $\gg 16$. Da $Q1.15 \times Q1.15$ einen $\gg 15$-Shift und der Schmetterling ein $\gg 1$ verlangt, entspricht $\gg 16$ exakt dem kombinierten **Normierungs- und Halbierungsschritt** in einem einzigen Takt!
 3. **Vektor-Drehung (`VPERM` + `PMULH` + `PADDW`):** Real- und Imaginärteile werden dupliziert und mit den Drehfaktoren multipliziert.
-4. **Hardware-Schmetterling (`BFLYW`):** Ein einziger `bflyw E_T, E_U, E12:E13`-Befehl berechnet parallel alle 4 Additionen und 4 Subtraktionen für 2 komplette Schmetterlinge in **1 Takt**.
+4. **Hardware-Schmetterling (`BFLYW`):** Ein einziger `bflyw E_T, E_U, E12:E13`-Befehl berechnet parallel alle 4 Additionen und 4 Subtraktionen für 2 komplette Schmetterlinge in einem Befehl. Die [v7-Messungen](v7/migration/VECTORS.md) erfassen jeweils die gesamte Kernsequenz.
 - **Gemessenes Minimum:** **17 Takte** für 2 Schmetterlinge $\rightarrow$ **8.5 Takte pro Schmetterling**!
 
 ### D. Stufe 1 AMMX Vektorisierung (`FFT-004.i`): 15 Takte für 2 Schmetterlinge (= 7.5 Takte / Butterfly!)

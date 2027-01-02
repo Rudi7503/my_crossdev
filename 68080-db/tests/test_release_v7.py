@@ -39,13 +39,13 @@ class ReleaseTests(unittest.TestCase):
 
     def test_catalog_only(self):
         for k,state in [('DCT-002','released'),('MEM-004','counter-review'),
-                        ('BLT-006','project-review'),('FFT-003','review')]:
+                        ('BLT-006','released'),('FFT-003','released')]:
             row=call('kb_sequence',dict(id=k,catalog_only=True))
             self.assertEqual(row['state'],state)
             self.assertFalse(row['execution_authorized'])
             self.assertNotIn('text',row)
         with self.assertRaises(ValueError):
-            call('kb_sequence',dict(id='BLT-006',harness='v7'))
+            call('kb_sequence',dict(id='BST-007',harness='v7'))
 
     def test_inventory(self):
         with (DB/'v7/migration/screen.csv').open(encoding='utf8') as fp:

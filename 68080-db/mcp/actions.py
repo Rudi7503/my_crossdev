@@ -197,6 +197,12 @@ def caution(ident):
             "W3-T16": "Korrigierte Fassung wartet auf Nachmessung. Alte Messung ungültig."}.get(ident)
 
 
+def verified_source(root, relative):
+    if relative.startswith("../Projects/"):
+        return checked(root.parent, root.parent / relative[3:])
+    return checked(root, root / relative)
+
+
 def released_v7(root, ident):
     registry = root / "v7/release.json"
     if not registry.is_file():
@@ -205,9 +211,12 @@ def released_v7(root, ident):
     if not item:
         return None
     require(item["tag"] in ("H701"+ident, "X7"+ident, "M7"+ident), "Unexpected v7 tag")
-    require(item["path"] in ("seq/"+ident+".i", "tests/butterfly/seq/"+ident+".i"),
+    projects = ("Hurrican_AMMX","Optimization_Suite","DWT_AMMX","NOP_Calibration",
+                "Tree_Branchless","String_AMMX","Memory_AMMX","Sort_AMMX")
+    allowed = {"../Projects/"+p+"/"+ident+".i" for p in projects}
+    require(item["path"] in allowed | {"seq/"+ident+".i", "tests/butterfly/seq/"+ident+".i"},
             "Unexpected v7 source")
-    raw = checked(root, root / item["path"]).read_bytes().replace(b"\r\n", b"\n")
+    raw = verified_source(root, item["path"]).read_bytes().replace(b"\r\n", b"\n")
     require(sha256(raw).hexdigest() == item["sha256_lf"], "v7 source changed")
     return item
 
@@ -227,6 +236,8 @@ def sequence(root, id, harness=None, catalog_only=False):
         held = read("migration/reviewed.json")["held"].get(ident)
         item = released_v7(root, ident)
         state = "released" if item else "counter-review" if held else record["stage"]
+        if not item and ("other-core" in record["checks"] or "MEM-918" <= ident <= "MEM-935"):
+            state = "deferred-12900"
         return dict(id=ident, state=state, review_reason=held, warning=caution(ident),
                     board="v4-standalone", core=11350, os="ApolloOS 9.5", mhz=92,
                     copies=1, execution_authorized=False, source=record["path"],
@@ -237,7 +248,9 @@ def sequence(root, id, harness=None, catalog_only=False):
     if harness == "v7":
         item = released_v7(root, ident)
         require(item, "No released v7 source")
-        locations = [str(Path(item["path"]).parent)]
+        raw = verified_source(root, item["path"]).read_bytes()
+        return dict(id=ident, warning=caution(ident), sources=[dict(
+            path=item["path"], sha256=sha256(raw).hexdigest(), text=raw.decode("utf-8-sig"))])
     if harness == "v5":
         locations = ["seq"]
     if harness == "v6":
@@ -288,7 +301,9 @@ def measurements(root, id, core=None, run=None, harness=None, include_experiment
             if prefix.startswith("M7"):
                 folder = item["evidence"] if item else "measurements/v7-files/11350-20270102"
                 require(folder in ("measurements/v7-files/11350-20270102",
-                                   "measurements/v7-files/11350-20270102-scalar18"), "Invalid capture")
+                                   "measurements/v7-files/11350-20270102-scalar18",
+                                   "measurements/v7-files/11350-20270102-vec7",
+                                   "measurements/v7-files/11350-20270102-more"), "Invalid capture")
             directories = [root / folder]
             if item:
                 directories.append(root / "measurements/v7-files")
