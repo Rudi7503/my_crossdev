@@ -10,7 +10,8 @@ sys.path.insert(0,str(DB/'v7/migration'))
 sys.path.insert(0,str(DB/'mcp'))
 from actions import call
 from catalog import HERE,BASE,load,plan,text_hash
-from next_core import CONTROLS,CASES,scalar,compare
+from next_core import CONTROLS,CASES,scalar,compare,summarize
+from check_log import parse
 from history import identify
 
 
@@ -18,6 +19,25 @@ class CoreChange(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.records=load()
+
+    def test_v4_11350_capture(self):
+        root=DB/'measurements/v7-files/11350-20270102'
+        profile,stats=summarize(root)
+        self.assertEqual(profile,BASE)
+        self.assertEqual(stats['EMPTY'],1)
+        target=json.loads((root/'target.json').read_text())
+        batch=json.loads((HERE/'batch.json').read_text())
+        self.assertEqual(target['migration'],{k:self.records[k]['binary'] for k in batch})
+        self.assertEqual((root/'RefMigration7.txt').read_text().splitlines(),
+                         [k+' 0 PASS' for k in batch])
+        tags=['I7-'+k for k in CONTROLS]+[self.records[k]['tag'] for k in batch]
+        self.assertEqual(len(list(root.glob('*.log'))),188)
+        for tag in tags:
+            for run in range(1,5):
+                path=root/f'{tag}.run{run:02d}.log'
+                name,_,values,_,core=parse(path)
+                self.assertEqual((name,len(values),core),(tag,100,('1088','1','11350')))
+                self.assertEqual(path.read_text().count('PERF;100;'),1)
 
     def test_inventory(self):
         rows=plan(BASE,self.records)

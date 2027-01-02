@@ -1,5 +1,7 @@
 # V7-Migration und Core-Wechsel
 
+[Core 11350 · 46 C-Gegenproben und 188 v7-Messläufe](11350-20270102.md)
+
 ## Umfang
 
 Der [Buildkatalog](catalog.json) umfasst 414 unterschiedliche Quell-IDs.
@@ -13,7 +15,7 @@ und Prüfstufe gespeichert. Das Assemblieren prüft keine Laufzeitsemantik.
 | Stufe für V4 Standalone, 11350, ApolloOS 9.5, 92 MHz | Anzahl |
 |---|---:|
 | Für v7 ×1 freigegeben und bytegleich nachgebaut | 23 |
-| Zusätzlicher Referenzblock gebaut, Hardwareprüfung offen | 36 |
+| C-Test und Messung abgeschlossen, Einzelprüfung offen | 36 |
 | Weitere Referenzfälle zu implementieren | 79 |
 | Gesonderte technische Prüfung nötig | 173 |
 | Zusätzliche historische Projektquellen zu überprüfen | 103 |

@@ -1,5 +1,7 @@
 # V7-Freigabe und Migration
 
+[Core 11350 · 46 C-Gegenproben und 188 v7-Messläufe](11350-20270102.md)
+
 [Core-Wechsel, v7-Katalog und getrennte Hardwarefreigaben](CORE-CHANGE.md)
 
 **Geltungsbereich** · V4 Standalone, Core 11350, ApolloOS 9.5, 92 MHz,

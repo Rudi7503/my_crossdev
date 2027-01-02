@@ -1,0 +1,1 @@
+case=12 cases=1024 diff=0 PASS

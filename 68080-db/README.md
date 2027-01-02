@@ -1,5 +1,7 @@
 # 68080 Best-Practice-Datenbank & Performance-Archiv
 
+[Core 11350 · 46 C-Gegenproben und 188 v7-Messläufe](v7/migration/11350-20270102.md)
+
 [Core-Wechsel, v7-Katalog und getrennte Hardwarefreigaben](v7/migration/CORE-CHANGE.md)
 
 **Aktuell:** [V7 ×1 für 23 geprüfte Sequenzen, V5 als historischer Vergleich](v7/migration/README.md)
